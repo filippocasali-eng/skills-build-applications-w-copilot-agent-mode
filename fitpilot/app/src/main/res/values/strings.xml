@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FitPilot AI</string>
+    <string name="widget_label">Inizia allenamento</string>
+    <string name="widget_start">Inizia allenamento</string>
+    <string name="widget_description">Apri subito la sessione di oggi</string>
+    <string name="notif_channel_workout">Allenamento in corso</string>
+    <string name="notif_channel_rest">Fine recupero</string>
+    <string name="notif_channel_reminders">Promemoria</string>
+</resources>

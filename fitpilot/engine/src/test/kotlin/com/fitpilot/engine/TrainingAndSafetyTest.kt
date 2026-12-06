@@ -177,6 +177,7 @@ class TrainingEngineTest {
             }
         }
         assertTrue(a.rationale.isNotEmpty())
+        assertTrue(a.templates.flatMap { it.exercises }.all { it.slotKey.contains("#") })
         assertEquals(8, a.weekPlans.size)
         assertTrue(a.weeklySetsPerMuscle[Muscle.CHEST]!! > 0)
     }

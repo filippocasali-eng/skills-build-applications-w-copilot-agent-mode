@@ -126,6 +126,8 @@ data class PlannedExercise(
     val supersetGroup: Int? = null,
     val rationale: String = "",
     val alternatives: List<String> = emptyList(),
+    /** Stable slot identifier ("Upper A#hpush"): used to keep the same exercise when the program is regenerated. */
+    val slotKey: String = "",
 )
 
 @Serializable

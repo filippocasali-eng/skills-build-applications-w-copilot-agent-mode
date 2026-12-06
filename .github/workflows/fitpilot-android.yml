@@ -1,0 +1,198 @@
+name: FitPilot AI Android
+
+# Build, test and package the native Android app in fitpilot/.
+# Outputs: UNSIGNED release APK + debug APK + test/lint reports + Room schema, attached to a DRAFT release
+# (drafts are visible only to repository collaborators). The release APK is signed outside CI with the owner's key.
+on:
+  push:
+    paths: ["fitpilot/**", ".github/workflows/fitpilot-android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fitpilot-android-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.jvmargs=-Xmx4g
+
+jobs:
+  build:
+    name: Build, lint, unit tests, APKs
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    defaults:
+      run:
+        working-directory: fitpilot
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Engine tests + coverage gate (>= 85%)
+        run: |
+          set -o pipefail
+          ./gradlew :engine:test :engine:koverVerify :engine:koverXmlReport :engine:koverHtmlReport --continue 2>&1 | tee engine.log
+      - name: Compile app
+        run: |
+          set -o pipefail
+          ./gradlew :app:compileDebugKotlin --continue 2>&1 | tee compile.log
+      - name: Compiler errors
+        if: failure()
+        run: grep -E "^e: |What went wrong|Execution failed|Unresolved|> Task .* FAILED" compile.log engine.log | head -150 || true
+      - name: App unit tests (Robolectric)
+        run: |
+          set -o pipefail
+          ./gradlew :app:testDebugUnitTest --continue 2>&1 | tee apptest.log
+      - name: Unit test failures
+        if: failure()
+        run: grep -E "^e: |FAILED|AssertionError|Exception" apptest.log | head -120 || true
+      - name: Assemble debug + release (unsigned) + androidTest APKs
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleDebug :app:assembleRelease :app:assembleDebugAndroidTest 2>&1 | tee assemble.log
+      - name: Assemble errors
+        if: failure()
+        run: grep -E "^e: |What went wrong|error:|> Task .* FAILED" assemble.log | head -80 || true
+      - name: Lint
+        run: ./gradlew :app:lintDebug || true
+      - name: Test summary
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          t=f=e=s=0
+          for p in glob.glob('**/build/test-results/**/*.xml', recursive=True):
+              r=ET.parse(p).getroot()
+              t+=int(r.get('tests',0)); f+=int(r.get('failures',0)); e+=int(r.get('errors',0)); s+=int(r.get('skipped',0))
+              for tc in r.iter('testcase'):
+                  for x in list(tc):
+                      if x.tag in ('failure','error'): print('FAIL', tc.get('classname'), tc.get('name'), (x.get('message') or '')[:300])
+          print(f'TOTAL tests={t} failures={f} errors={e} skipped={s}')
+          PY
+      - name: Commit exported Room schema
+        if: always() && github.event_name == 'push'
+        run: |
+          if [ -n "$(git status --porcelain app/schemas)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add app/schemas
+            git commit -m "Update exported Room schema [skip ci]"
+            git push origin HEAD:${GITHUB_REF_NAME} || echo "Schema push skipped"
+          fi
+      - name: Package outputs
+        if: always()
+        run: |
+          mkdir -p out
+          cp app/build/outputs/apk/release/*.apk out/ 2>/dev/null || true
+          cp app/build/outputs/apk/debug/*.apk out/ 2>/dev/null || true
+          cp app/build/outputs/apk/androidTest/debug/*.apk out/ 2>/dev/null || true
+          (zip -qr out/reports.zip engine/build/reports app/build/reports app/build/test-results engine/build/test-results app/schemas *.log 2>/dev/null) || true
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fitpilot-build
+          path: fitpilot/out/
+          retention-days: 14
+
+  emulator-e2e:
+    name: End-to-end + screenshots on emulator
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: fitpilot
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Build APKs
+        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease
+      - name: Throwaway CI signing for the release smoke test (key never leaves the runner)
+        run: |
+          keytool -genkeypair -keystore ci.jks -storepass cipass -keypass cipass -alias ci -keyalg RSA -keysize 2048 -validity 2 -dname "CN=CI smoke" >/dev/null
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/zipalign -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk release-aligned.apk
+          $BT/apksigner sign --ks ci.jks --ks-pass pass:cipass --out release-ci-signed.apk release-aligned.apk
+          $BT/apksigner verify --verbose release-ci-signed.apk | head -5
+          $BT/aapt2 dump badging release-ci-signed.apk | head -5 || true
+      - name: Run on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          working-directory: fitpilot
+          script: |
+            adb logcat -c || true
+            ./gradlew :app:connectedDebugAndroidTest || touch e2e_failed
+            adb logcat -d -s FitPilotE2E:* AndroidRuntime:E TestRunner:* > e2e-logcat.txt || true
+            adb install -r app/build/outputs/apk/debug/app-debug.apk && adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk || true
+            adb shell pm clear com.fitpilot.ai.debug || true
+            adb shell am instrument -w -e class com.fitpilot.ai.ScreenshotTour com.fitpilot.ai.debug.test/androidx.test.runner.AndroidJUnitRunner > tour.txt 2>&1 || true
+            mkdir -p screens && adb pull /sdcard/Android/data/com.fitpilot.ai.debug/files/screens screens/ || true
+            adb install -r release-ci-signed.apk > smoke.txt 2>&1 || true
+            adb shell am start -W -n com.fitpilot.ai/.MainActivity >> smoke.txt 2>&1 || true
+            sleep 8
+            adb shell pidof com.fitpilot.ai >> smoke.txt 2>&1 || echo "NOT RUNNING" >> smoke.txt
+            adb logcat -d -s AndroidRuntime:E >> smoke.txt || true
+            test ! -f e2e_failed
+      - name: E2E evidence
+        if: always()
+        run: |
+          cat smoke.txt 2>/dev/null || true
+          tail -20 tour.txt 2>/dev/null || true
+          grep -h -E 'AndroidRuntime|Caused by|FitPilotE2E' e2e-logcat.txt 2>/dev/null | head -60 || true
+          mkdir -p out && cp smoke.txt tour.txt e2e-logcat.txt out/ 2>/dev/null || true
+          (cd screens && zip -qr ../out/screenshots.zip . ) 2>/dev/null || true
+          (zip -qr out/e2e-reports.zip app/build/reports/androidTests app/build/outputs/androidTest-results) 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fitpilot-e2e
+          path: fitpilot/out/
+          retention-days: 14
+
+  publish:
+    name: Publish to draft release
+    needs: [build, emulator-e2e]
+    if: always() && needs.build.result == 'success' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: fitpilot-build
+          path: dist
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: fitpilot-e2e
+          path: dist
+      - name: Publish (draft, collaborators only)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          E2E: ${{ needs.emulator-e2e.result }}
+        run: |
+          cd dist && ls -la && sha256sum *.apk | tee SHA256SUMS.txt
+          TAG=fitpilot-ci-${GITHUB_RUN_NUMBER}
+          gh release create "$TAG" * --draft --target "$GITHUB_SHA" \
+            --title "FitPilot AI CI build ${GITHUB_RUN_NUMBER}" \
+            --notes "Build CI da ${GITHUB_SHA::7}. APK release NON firmato (firma con la chiave del proprietario fuori dalla CI). E2E emulatore: ${E2E}."

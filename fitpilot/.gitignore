@@ -13,3 +13,4 @@ captures/
 signing/
 personal/
 keystore.properties
+app/src/main/assets/profile_preset.json

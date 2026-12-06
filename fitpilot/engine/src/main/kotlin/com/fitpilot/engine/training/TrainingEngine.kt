@@ -293,7 +293,7 @@ object TrainingEngine {
                     exerciseId = chosen.id, order = planned.size, role = slot.role, sets = sets,
                     repMin = sch.repMin, repMax = sch.repMax, targetRir = sch.rir, restSeconds = sch.restSec,
                     warmupSets = if (slot.role == SlotRole.MAIN && chosen.logging == com.fitpilot.engine.model.LoggingMode.WEIGHT_REPS) 2 else 0,
-                    rationale = explain(chosen, slot, p, req, key), alternatives = alternatives,
+                    rationale = explain(chosen, slot, p, req, key), alternatives = alternatives, slotKey = key,
                 )
             }
             WorkoutTemplate(dayIdx, def.name, def.focus, fitToDuration(planned, p.sessionMinutes))

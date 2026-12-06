@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- chevron / navigation arrow -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M54,28 L72,50 L63,50 L54,39 L45,50 L36,50 Z" />
+    <!-- dumbbell: plates -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M30,56 h6 a2,2 0 0 1 2,2 v16 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-16 a2,2 0 0 1 2,-2 z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M72,56 h6 a2,2 0 0 1 2,2 v16 a2,2 0 0 1 -2,2 h-6 a2,2 0 0 1 -2,-2 v-16 a2,2 0 0 1 2,-2 z" />
+    <path android:fillColor="#FFE6FFFB" android:pathData="M24,60 h4 v12 h-4 z M80,60 h4 v12 h-4 z" />
+    <!-- dumbbell: bar -->
+    <path android:fillColor="#FFFFFFFF" android:pathData="M38,63 h32 v6 h-32 z" />
+</vector>
