@@ -34,3 +34,8 @@ __pycache__/
 
 # Local tool caches
 .impeccable/
+
+# FitPilot release binaries are delivered privately, never committed
+dist/*.apk
+dist/*.zip
+dist/*.idsig
