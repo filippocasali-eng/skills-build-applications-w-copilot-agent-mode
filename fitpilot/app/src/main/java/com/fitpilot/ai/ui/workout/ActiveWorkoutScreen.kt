@@ -27,6 +27,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -314,6 +316,7 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
                                     set.rir, set.rpe, set.isWarmup, set.isDropSet, set.pain, set.side, set.note, restSeconds = null)
                             }
                         },
+                        onEdit = { updated -> haptics.confirm(); scope.launch { c.workouts.updateSet(updated) } },
                         onSwap = { showSwap = true },
                         onAddSet = { haptics.tick(); scope.launch { c.workouts.addSet(s.id, current.exerciseId) } },
                         onDetails = { nav.go(Routes.exerciseDetail(current.exerciseId)) },
@@ -504,7 +507,10 @@ private fun RestPanel(end: Long, total: Int, nowState: State<Long>, next: String
 private fun ExerciseCard(
     pe: PlannedExercise, ex: Exercise, sets: List<SetLogEntity>, gym: Gym?, rec: Recommendation?, prev: PrevPerf?, input: SetInput, safety: SafetyAssessment?, paired: List<String>,
     onWarmup: (Double, Int) -> Unit, onDelete: (SetLogEntity) -> Unit, onSwap: () -> Unit, onAddSet: () -> Unit, onDetails: () -> Unit,
+    onEdit: (SetLogEntity) -> Unit = {},
 ) {
+    var editing by remember { mutableStateOf<SetLogEntity?>(null) }
+    editing?.let { e -> EditSetDialog(e, ex.isTimed, onDismiss = { editing = null }) { editing = null; onEdit(it) } }
     val inc = gym?.increments ?: LoadIncrements()
     val work = sets.filter { !it.isWarmup }.sortedBy { it.completedAt }
     val warm = sets.filter { it.isWarmup }
@@ -565,6 +571,8 @@ private fun ExerciseCard(
                 val fg = if (set != null) MaterialTheme.colorScheme.onRecoveryContainer else MaterialTheme.colorScheme.onSurface
                 Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(14.dp)).background(bg)
                     .then(if (isNext) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(14.dp)) else Modifier)
+                    // A logged set is corrected by tapping its row (load, reps or seconds).
+                    .then(if (set != null) Modifier.clickable(onClickLabel = "Modifica serie ${i + 1}") { editing = set } else Modifier)
                     .padding(start = Spacing.m).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
                     Text("${i + 1}" + (set?.side?.takeIf { it.isNotEmpty() }?.let { if (it == "L") " sx" else " dx" } ?: ""), style = FitTheme.metrics.small, color = fg, modifier = Modifier.width(48.dp))
                     Text(p?.let { setText(it) } ?: "—", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
@@ -636,6 +644,26 @@ private fun PainDialog(onDismiss: () -> Unit, onSave: (BodyArea, Int) -> Unit) {
             Text("Non è una diagnosi: servirà a rendere più prudenti le prossime scelte.", style = MaterialTheme.typography.bodySmall)
         }
     }, confirmButton = { TextButton({ onSave(area, intensity) }) { Text("Registra") } }, dismissButton = { TextButton(onDismiss) { Text("Annulla") } })
+}
+
+@Composable
+private fun EditSetDialog(set: SetLogEntity, timed: Boolean, onDismiss: () -> Unit, onSave: (SetLogEntity) -> Unit) {
+    var w by remember { mutableStateOf(set.weightKg?.let { fmtNum(it, 2).trimEnd('0').trimEnd(',') }.orEmpty()) }
+    var r by remember { mutableStateOf((if (timed) set.durationSec else set.reps)?.toString().orEmpty()) }
+    val weight = w.replace(',', '.').toDoubleOrNull()?.takeIf { it in 0.0..1000.0 }
+    val count = r.toIntOrNull()?.takeIf { it in 0..if (timed) 36_000 else 500 }
+    val valid = (w.isBlank() || weight != null) && count != null
+    AlertDialog(onDismissRequest = onDismiss, title = { Text("Modifica serie ${set.setIndex}") }, text = {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            if (set.weightKg != null) OutlinedTextField(w, { w = it.take(7) }, label = { Text("Carico (kg)") }, singleLine = true,
+                isError = w.isNotBlank() && weight == null, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(r, { r = it.filter(Char::isDigit).take(5) }, label = { Text(if (timed) "Secondi" else "Ripetizioni") }, singleLine = true,
+                isError = r.isNotBlank() && count == null, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth())
+        }
+    }, confirmButton = {
+        TextButton({ onSave(if (timed) set.copy(weightKg = weight ?: set.weightKg, durationSec = count) else set.copy(weightKg = weight ?: set.weightKg, reps = count)) },
+            enabled = valid) { Text("Salva") }
+    }, dismissButton = { TextButton(onDismiss) { Text("Annulla") } })
 }
 
 @Composable

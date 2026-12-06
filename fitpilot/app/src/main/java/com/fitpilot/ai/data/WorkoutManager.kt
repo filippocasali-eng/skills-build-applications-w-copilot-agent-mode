@@ -82,6 +82,7 @@ class WorkoutManager(private val repo: FitRepository) {
     }
 
     suspend fun deleteSet(set: SetLogEntity) = dao.deleteSet(set)
+    suspend fun updateSet(set: SetLogEntity) = dao.updateSet(set)
 
     suspend fun startRest(sessionId: Long, seconds: Int) = mutate(sessionId) { it.copy(restEndsAt = repo.now() + seconds * 1000L, restTotalSec = seconds) }
     suspend fun adjustRest(sessionId: Long, deltaSec: Int) = mutate(sessionId) { s ->

@@ -1,4 +1,4 @@
-# Limiti noti — FitPilot AI 1.0.0
+# Limiti noti — FitPilot AI 1.1.0
 
 ## Non verificato su dispositivo fisico
 - Test automatici eseguiti su emulatore Android 14 (API 34, Pixel 6) in GitHub Actions. **Nessun test su un dispositivo Samsung reale** né su Android 8–13 fisici.

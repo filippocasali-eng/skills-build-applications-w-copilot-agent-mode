@@ -1,3 +1,30 @@
+# FitPilot AI 1.1.0 (versionCode 10100)
+
+Aggiornamento di design e usabilità. Si installa sopra la 1.0.0 (stessa chiave di firma, stesso database: nessuna migrazione,
+i dati restano).
+
+## Allenamento più veloce
+- **Inizia allenamento** con 1 tocco dalla schermata Oggi; **Serie completata** con 1 tocco, con carico e ripetizioni
+  già proposti (ultima prestazione e progressione).
+- **Recupero automatico** dopo ogni serie, con −15 s / +30 s / Salta e la serie successiva già indicata.
+- **Prestazione precedente** sempre visibile nella colonna "Precedente" della tabella serie (0 tocchi).
+- **Annulla** dopo ogni serie registrata o eliminata (snackbar), invece di dialoghi di conferma.
+- **Cambia esercizio** con 1 tocco; RIR ("ripetizioni in riserva") selezionabile sopra il pulsante principale.
+- Fine allenamento salvata anche se si esce subito dalla schermata; avviso se mancano serie previste.
+- Riepilogo: variazione di volume rispetto all'ultima volta, migliore serie per esercizio, **muscoli allenati** sulla figura.
+
+## Design "Ember & Graphite"
+- Nuova identità: un solo colore d'azione (Ember), teal per il recupero, oro solo per i record; tema chiaro e scuro curati.
+- Set di icone unico e coerente (disegnato in codice), nuova icona dell'app, splash e widget senza gradienti.
+- Meno card: elenchi raggruppati, numeri in evidenza, testi brevi in italiano semplice.
+- Tutti i comandi toccabili ≥ 48 dp (64 dp in palestra); contrasto minimo misurato 5,33:1.
+
+## Correzioni
+- Onboarding: toccare il testo di un'opzione ora la seleziona (prima reagiva solo il cerchio, e la scelta poteva non salvarsi).
+- Il pulsante Serie completata attende il caricamento dei dati della seduta (evitava serie a 1 kg con tocchi rapidissimi).
+- Un doppio tocco su Inizia non può aprire due sedute.
+- Per gli esercizi con manubri il carico è indicato "per manubrio"; nessun carico mostrato per esercizi a corpo libero.
+
 # FitPilot AI 1.0.0 (versionCode 10000)
 
 Prima versione.
