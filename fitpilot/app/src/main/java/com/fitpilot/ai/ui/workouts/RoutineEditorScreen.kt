@@ -61,7 +61,7 @@ fun RoutineEditorScreen(nav: NavHostController, entry: NavBackStackEntry, progra
 
     // Result from the library picker.
     val handle = entry.savedStateHandle
-    val picked by handle.getStateFlow<String?>(Routes.PICKED_EXERCISE, null).collectAsState()
+    val picked by remember(handle) { handle.getStateFlow<String?>(Routes.PICKED_EXERCISE, null) }.collectAsState()
     LaunchedEffect(picked, current?.id) {
         val id = picked ?: return@LaunchedEffect
         if (current == null) return@LaunchedEffect
@@ -95,16 +95,18 @@ fun RoutineEditorScreen(nav: NavHostController, entry: NavBackStackEntry, progra
                 return@LazyColumn
             }
             if (templates.size > 1) item {
-                Text("Seduta da modificare", style = MaterialTheme.typography.titleSmall)
-                SegmentedChoice(templates.map { it.name }, selIndex.coerceIn(0, templates.size - 1), { selIndex = it })
+                Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                    Text("Seduta da modificare", style = MaterialTheme.typography.titleSmall)
+                    SegmentedChoice(templates.map { it.name }, selIndex.coerceIn(0, templates.size - 1), { selIndex = it })
+                }
             }
-            item {
+            item { Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                 Text(
                     "${items.size} esercizi · circa ${DurationEstimator.minutes(items)} minuti. Le modifiche vengono salvate automaticamente.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (program != null && !program.isTemplate) InfoBanner("Stai modificando una seduta del programma attivo: le prossime sedute useranno questi esercizi.")
-            }
+            } }
             if (items.isEmpty()) item {
                 EmptyState("Nessun esercizio", "Aggiungi esercizi dalla libreria.")
             }

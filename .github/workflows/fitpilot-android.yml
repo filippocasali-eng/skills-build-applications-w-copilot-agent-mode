@@ -43,23 +43,27 @@ jobs:
           ./gradlew :app:compileDebugKotlin --continue 2>&1 | tee compile.log
       - name: Compiler errors
         if: failure()
-        run: grep -E "^e: |What went wrong|Execution failed|Unresolved|> Task .* FAILED" compile.log engine.log | head -150 || true
+        run: |
+          grep -E "^e: |What went wrong|Execution failed|Unresolved|> Task .* FAILED" compile.log engine.log | head -150 || true
       - name: App unit tests (Robolectric)
         run: |
           set -o pipefail
           ./gradlew :app:testDebugUnitTest --continue 2>&1 | tee apptest.log
       - name: Unit test failures
         if: failure()
-        run: grep -E "^e: |FAILED|AssertionError|Exception" apptest.log | head -120 || true
+        run: |
+          grep -E "^e: |FAILED|AssertionError|Exception" apptest.log | head -120 || true
       - name: Assemble debug + release (unsigned) + androidTest APKs
         run: |
           set -o pipefail
           ./gradlew :app:assembleDebug :app:assembleRelease :app:assembleDebugAndroidTest 2>&1 | tee assemble.log
       - name: Assemble errors
         if: failure()
-        run: grep -E "^e: |What went wrong|error:|> Task .* FAILED" assemble.log | head -80 || true
+        run: |
+          grep -E "^e: |What went wrong|error:|> Task .* FAILED" assemble.log | head -80 || true
       - name: Lint
-        run: ./gradlew :app:lintDebug || true
+        run: |
+          ./gradlew :app:lintDebug || true
       - name: Test summary
         if: always()
         run: |
@@ -121,7 +125,8 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Build APKs
-        run: ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease
+        run: |
+          ./gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:assembleRelease
       - name: Throwaway CI signing for the release smoke test (key never leaves the runner)
         run: |
           keytool -genkeypair -keystore ci.jks -storepass cipass -keypass cipass -alias ci -keyalg RSA -keysize 2048 -validity 2 -dname "CN=CI smoke" >/dev/null
