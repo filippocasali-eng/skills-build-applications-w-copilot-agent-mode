@@ -55,7 +55,7 @@ import kotlinx.coroutines.launch
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity) {
+fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: androidx.navigation.NavBackStackEntry) {
     val c = rememberContainer()
     val pid = rememberActivePid()
     val settings = rememberSettings()
@@ -94,14 +94,19 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity) {
     val now by ticker.collectAsState(initial = System.currentTimeMillis())
 
     // Result from the exercise library (add / swap).
-    val picked = nav.currentBackStackEntry?.savedStateHandle?.getStateFlow<String?>(Routes.PICKED_EXERCISE, null)?.collectAsState()
-    LaunchedEffect(picked?.value) {
-        val id = picked?.value ?: return@LaunchedEffect
-        nav.currentBackStackEntry?.savedStateHandle?.set(Routes.PICKED_EXERCISE, null)
-        val ex = lib[id] ?: return@LaunchedEffect
-        val swapTarget = pendingSwap
-        if (swapTarget != null) { c.workouts.swapExercise(s.id, swapTarget, ex, "scelto dalla libreria"); pendingSwap = null }
-        else { c.workouts.addExercise(s.id, ex); c.workouts.setCurrent(s.id, plan.size) }
+    // Read in an effect (never during composition): the entry's SavedStateHandle is only available once the entry is
+    // CREATED, which is not yet the case on the first composition right after navigating here.
+    val planSize by rememberUpdatedState(plan.size)
+    LaunchedEffect(entry, s.id) {
+        val handle = entry.savedStateHandle
+        handle.getStateFlow<String?>(Routes.PICKED_EXERCISE, null).collect { id ->
+            if (id == null) return@collect
+            handle[Routes.PICKED_EXERCISE] = null
+            val ex = c.repo.library.value[id] ?: return@collect
+            val swapTarget = pendingSwap
+            if (swapTarget != null) { c.workouts.swapExercise(s.id, swapTarget, ex, "scelto dalla libreria"); pendingSwap = null }
+            else { c.workouts.addExercise(s.id, ex); c.workouts.setCurrent(s.id, planSize) }
+        }
     }
 
     var showFinish by remember { mutableStateOf(false) }

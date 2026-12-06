@@ -54,7 +54,7 @@ import java.time.LocalTime
 fun NavGraphBuilder.todayGraph(nav: NavHostController, activity: MainActivity) {
     composable(Routes.TODAY) { TodayScreen(nav) }
     composable(Routes.CHECKIN) { CheckInScreen(nav) }
-    composable(Routes.ACTIVE_WORKOUT) { ActiveWorkoutScreen(nav, activity) }
+    composable(Routes.ACTIVE_WORKOUT) { e -> ActiveWorkoutScreen(nav, activity, e) }
     composable(Routes.WORKOUT_SUMMARY, arguments = listOf(navArgument("sessionId") { type = NavType.LongType })) { e ->
         WorkoutSummaryScreen(nav, e.arguments?.getLong("sessionId") ?: 0L)
     }

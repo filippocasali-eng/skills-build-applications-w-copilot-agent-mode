@@ -60,12 +60,14 @@ fun RoutineEditorScreen(nav: NavHostController, entry: NavBackStackEntry, progra
     }
 
     // Result from the library picker.
-    val handle = entry.savedStateHandle
-    val picked by remember(handle) { handle.getStateFlow<String?>(Routes.PICKED_EXERCISE, null) }.collectAsState()
+    // SavedStateHandle is read inside an effect, never during composition (the entry may not be CREATED yet).
+    var picked by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(entry) { entry.savedStateHandle.getStateFlow<String?>(Routes.PICKED_EXERCISE, null).collect { picked = it } }
     LaunchedEffect(picked, current?.id) {
         val id = picked ?: return@LaunchedEffect
         if (current == null) return@LaunchedEffect
-        handle.remove<String>(Routes.PICKED_EXERCISE)
+        entry.savedStateHandle.remove<String>(Routes.PICKED_EXERCISE)
+        picked = null
         val ex = lib[id]
         when {
             ex == null -> snackbar.showSnackbar("Esercizio non trovato.")

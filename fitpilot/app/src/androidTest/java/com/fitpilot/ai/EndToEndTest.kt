@@ -33,7 +33,9 @@ class EndToEndTest {
     }
 
     @Test
-    fun onboardingWorkoutAndNavigation() {
+    fun onboardingWorkoutAndNavigation() = try { flow() } catch (t: Throwable) { Log.e(TAG, "E2E failure", t); throw t }
+
+    private fun flow() {
         rule.completeOnboarding()
         Log.i(TAG, "onboarding ok")
         rule.clickText("INIZIA ALLENAMENTO")
