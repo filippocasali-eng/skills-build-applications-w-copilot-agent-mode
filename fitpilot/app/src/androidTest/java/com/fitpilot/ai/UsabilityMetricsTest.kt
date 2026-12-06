@@ -83,12 +83,20 @@ class UsabilityMetricsTest {
      * (ViewConfiguration.minimumTouchTargetSize) centred on it, as long as no other target takes those touches first.
      * So a target passes if it is >= 48 dp in both directions, or if its 48 dp touch square does not overlap any other
      * clickable node. Visual sizes are also reported, so the evidence shows both numbers.
+     * Pairs made of one scrolling node and one fixed node (navigation bar, bottom action panel, snackbar) are not
+     * counted: the fixed layer is drawn on top and takes the touch, and the scrolled node can be scrolled clear of it.
      */
     private fun auditTargets(screen: String) {
         rule.waitForIdle()
         val density = ctx.resources.displayMetrics.density
         val min = 48f * density
         val nodes = rule.onAllNodes(hasClickAction()).fetchSemanticsNodes().filter { it.size.width > 0 && it.size.height > 0 }
+        fun scrolled(n: androidx.compose.ui.semantics.SemanticsNode): Boolean {
+            var p = n.parent
+            while (p != null) { if (p.config.contains(androidx.compose.ui.semantics.SemanticsActions.ScrollBy)) return true; p = p.parent }
+            return false
+        }
+        val inScroll = nodes.map { scrolled(it) }
         val rects = nodes.map { n ->
             val p = n.positionInRoot
             android.graphics.RectF(p.x, p.y, p.x + n.size.width, p.y + n.size.height)
@@ -102,7 +110,7 @@ class UsabilityMetricsTest {
             val tw = maxOf(r.width(), min); val th = maxOf(r.height(), min)
             val touch = android.graphics.RectF(cx - tw / 2, cy - th / 2, cx + tw / 2, cy + th / 2)
             val clash = rects.indices.firstOrNull { j ->
-                j != i && android.graphics.RectF(touch).intersect(rects[j]) && !rects[j].contains(r) && !r.contains(rects[j])
+                j != i && inScroll[i] == inScroll[j] && android.graphics.RectF(touch).intersect(rects[j]) && !rects[j].contains(r) && !r.contains(rects[j])
             }
             if (clash != null) {
                 fail++

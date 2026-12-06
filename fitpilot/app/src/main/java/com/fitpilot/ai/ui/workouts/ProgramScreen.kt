@@ -104,7 +104,8 @@ fun ProgramScreen(nav: NavHostController) {
                         Column(Modifier.fillMaxWidth()) {
                             Text("${i + 1}. ${exName(lib, pe.exerciseId)}" + (pe.supersetGroup?.let { " (superserie $it)" } ?: ""),
                                 style = MaterialTheme.typography.titleSmall,
-                                modifier = Modifier.clickable { nav.go(Routes.exerciseDetail(pe.exerciseId)) }.padding(vertical = 4.dp))
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClickLabel = "Dettagli esercizio") { nav.go(Routes.exerciseDetail(pe.exerciseId)) }
+                                    .wrapContentHeight(Alignment.CenterVertically))
                             Text(prescriptionText(pe, ex), style = MaterialTheme.typography.bodySmall)
                             if (pe.rationale.isNotBlank()) Expandable("Perché questo esercizio") {
                                 Text(pe.rationale, style = MaterialTheme.typography.bodySmall)

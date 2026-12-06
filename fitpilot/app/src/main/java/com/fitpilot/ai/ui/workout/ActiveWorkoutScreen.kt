@@ -520,7 +520,8 @@ private fun ExerciseCard(
 
     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(24.dp)) {
         Column(Modifier.fillMaxWidth().padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-            Text(ex.nameIt, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
+            Text(ex.nameIt, style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.heightIn(min = 48.dp).clickable(onClickLabel = "Dettagli esercizio", onClick = onDetails).semantics { heading() })
             FlowRowCompat {
                 Pill("${pe.sets} serie × ${pe.repMin}–${pe.repMax}" + if (timed) " s" else " rip.", icon = FitIcons.Dumbbell)
                 Pill("~${pe.targetRir} rip. in riserva")
@@ -533,7 +534,6 @@ private fun ExerciseCard(
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                 FilledTonalButton(onSwap, Modifier.heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 14.dp)) { Icon(FitIcons.Swap, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Cambia esercizio") }
                 FilledTonalButton(onAddSet, Modifier.heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 14.dp)) { Icon(FitIcons.Plus, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Aggiungi serie") }
-                IconButton(onDetails, Modifier.size(48.dp)) { Icon(FitIcons.Info, "Dettagli esercizio") }
             }
             rec?.let { r ->
                 Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(14.dp)) {

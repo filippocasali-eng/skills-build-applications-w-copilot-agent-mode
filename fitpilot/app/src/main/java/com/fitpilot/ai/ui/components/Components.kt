@@ -151,10 +151,10 @@ fun Stepper(label: String, value: String, onMinus: () -> Unit, onPlus: () -> Uni
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(label.uppercase(ItLocale), style = FitTheme.metrics.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(Spacing.xs))
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             FilledTonalIconButton(onClick = { haptics.tick(); onMinus() }, modifier = Modifier.size(GymTouch - 8.dp)) { Icon(FitIcons.Minus, contentDescription = "Diminuisci $label") }
             Text(value, style = FitTheme.metrics.medium, textAlign = TextAlign.Center, maxLines = 1,
-                modifier = Modifier.widthIn(min = 92.dp).padding(horizontal = 6.dp).let { if (onClickValue != null) it.clip(MaterialTheme.shapes.small).clickable(onClickLabel = "Inserisci valore esatto", onClick = onClickValue) else it }
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).wrapContentHeight().padding(horizontal = 2.dp).let { if (onClickValue != null) it.clip(MaterialTheme.shapes.small).clickable(onClickLabel = "Inserisci valore esatto", onClick = onClickValue) else it }
                     .semantics { contentDescription = "$label: $value" })
             FilledTonalIconButton(onClick = { haptics.tick(); onPlus() }, modifier = Modifier.size(GymTouch - 8.dp)) { Icon(FitIcons.Plus, contentDescription = "Aumenta $label") }
         }
@@ -197,7 +197,7 @@ fun FlowRowCompat(modifier: Modifier = Modifier, content: @Composable () -> Unit
 fun Expandable(title: String, initiallyExpanded: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
     var open by rememberSaveable { mutableStateOf(initiallyExpanded) }
     Column(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { open = !open }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
             Icon(if (open) FitIcons.ChevronUp else FitIcons.ChevronDown, contentDescription = if (open) "Comprimi" else "Espandi")
         }

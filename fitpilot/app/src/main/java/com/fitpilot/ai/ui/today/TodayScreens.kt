@@ -250,11 +250,11 @@ private fun WorkoutHero(nav: NavHostController, p: TodayPlan, canStart: Boolean,
                 Text("Quanto tempo hai oggi?", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                     listOf(20, 30, 45, 60, 90).forEach { m ->
-                        FilterChip(selected = minutes == m, onClick = { haptics.tick(); onMinutes(if (minutes == m) null else m) }, label = { Text("$m min") })
+                        FilterChip(selected = minutes == m, onClick = { haptics.tick(); onMinutes(if (minutes == m) null else m) }, label = { Text("$m min") }, modifier = Modifier.heightIn(min = 48.dp))
                     }
                 }
             }
-            TextButton(onClick = { nav.go(Routes.PROGRAM) }, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text("Perché questi esercizi?") }
+            TextButton(onClick = { nav.go(Routes.PROGRAM) }, modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = 48.dp)) { Text("Perché questi esercizi?") }
         }
     }
 }
@@ -374,7 +374,7 @@ fun CheckInScreen(nav: NavHostController) {
                 SectionCard(title = "Tempo disponibile") {
                     FlowRowCompat {
                         listOf(20, 30, 45, 60, 90).forEach { m ->
-                            FilterChip(minutes == m, { minutes = if (minutes == m) null else m }, { Text("$m min") }, Modifier.padding(end = Spacing.s))
+                            FilterChip(minutes == m, { minutes = if (minutes == m) null else m }, { Text("$m min") }, Modifier.padding(end = Spacing.s).heightIn(min = 48.dp))
                         }
                     }
                 }
