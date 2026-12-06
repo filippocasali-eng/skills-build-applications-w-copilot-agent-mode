@@ -122,7 +122,8 @@ class UiTour {
             runBlocking {
                 val s = c.workouts.active() ?: return@runBlocking
                 val pe = c.workouts.plan(s).first()
-                c.workouts.logSet(s.id, pe.exerciseId, 1, 40.0, pe.repMax, rir = 2, restSeconds = pe.restSeconds)
+                val w = c.repo.todayPlan(c.settings.current().activeProfileId)?.recommendations?.get(pe.exerciseId)?.weightKg ?: 20.0
+                c.workouts.logSet(s.id, pe.exerciseId, 1, w, pe.repMax, rir = 2, restSeconds = pe.restSeconds)
             }
             rule.waitForIdle(); Thread.sleep(1500); shot("light_21_recupero")
             runBlocking { c.settings.update { it.copy(themeMode = ThemeMode.DARK) } }
