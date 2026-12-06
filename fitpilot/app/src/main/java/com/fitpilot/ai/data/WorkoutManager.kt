@@ -147,7 +147,7 @@ class WorkoutManager(private val repo: FitRepository) {
         val ended = s.copy(status = "COMPLETED", endedAt = now, restEndsAt = null, pausedAt = null, pausedAccumMs = s.pausedAccumMs + pausedExtra,
             sessionRpe = sessionRpe?.coerceIn(1, 10), notes = notes.take(1000))
         val lib = repo.library.value
-        val day = LocalDate.ofInstant(Instant.ofEpochMilli(s.startedAt), repo.zone()).toEpochDay()
+        val day = Instant.ofEpochMilli(s.startedAt).atZone(repo.zone()).toLocalDate().toEpochDay()
         val previous = repo.sessionSummaries(s.profileId)
         val summary = SessionSummary(s.id, day, s.startedAt, now, s.templateName, sets.map { it.toRecord() }, sessionRpe, s.gymId)
         val records = AnalyticsEngine.newRecords(summary, previous, lib)

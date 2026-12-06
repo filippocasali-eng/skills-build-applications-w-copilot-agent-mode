@@ -93,7 +93,7 @@ class HealthConnectManager(private val context: Context, private val repo: FitRe
                 if (r.metadata.dataOrigin.packageName == context.packageName) return@forEach // our own writes
                 val kg = r.weight.inKilograms
                 if (kg in 25.0..350.0) {
-                    val id = tracking.insertMeasurement(MeasurementEntity(profileId = pid, epochDay = LocalDate.ofInstant(r.time, zone).toEpochDay(), type = MeasureType.WEIGHT.name,
+                    val id = tracking.insertMeasurement(MeasurementEntity(profileId = pid, epochDay = r.time.atZone(zone).toLocalDate().toEpochDay(), type = MeasureType.WEIGHT.name,
                         value = kg, source = "HC:" + r.metadata.dataOrigin.packageName, externalId = r.metadata.id, createdAt = repo.now()))
                     if (id > 0) weights++
                 }
@@ -105,7 +105,7 @@ class HealthConnectManager(private val context: Context, private val repo: FitRe
                 if (r.metadata.dataOrigin.packageName == context.packageName) return@forEach
                 val pct = r.percentage.value
                 if (pct in 2.0..70.0) {
-                    val id = tracking.insertMeasurement(MeasurementEntity(profileId = pid, epochDay = LocalDate.ofInstant(r.time, zone).toEpochDay(), type = MeasureType.BODY_FAT.name,
+                    val id = tracking.insertMeasurement(MeasurementEntity(profileId = pid, epochDay = r.time.atZone(zone).toLocalDate().toEpochDay(), type = MeasureType.BODY_FAT.name,
                         value = pct, source = "HC:" + r.metadata.dataOrigin.packageName, externalId = r.metadata.id, createdAt = repo.now()))
                     if (id > 0) fat++
                 }
@@ -113,8 +113,8 @@ class HealthConnectManager(private val context: Context, private val repo: FitRe
         }.onFailure { errors += "massa grassa" }
 
         // Daily aggregates (Health Connect de-duplicates overlapping sources in aggregations).
-        val startDay = LocalDate.ofInstant(since, zone)
-        val range = TimeRangeFilter.between(startDay.atStartOfDay(), LocalDateTime.ofInstant(now, zone))
+        val startDay = since.atZone(zone).toLocalDate()
+        val range = TimeRangeFilter.between(startDay.atStartOfDay(), now.atZone(zone).toLocalDateTime())
         val daily = mutableMapOf<Long, DailyHealthEntity>()
         fun day(d: Long) = daily.getOrPut(d) { DailyHealthEntity(pid, d, null, null, null, null, null, "", repo.now()) }
         val metrics = buildSet {

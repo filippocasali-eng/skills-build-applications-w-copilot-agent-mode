@@ -299,7 +299,7 @@ class FitRepository(
         val sessions = db.workouts().completed(pid)
         val sets = db.workouts().allCompletedSets(pid).groupBy { it.sessionId }
         return sessions.map { s ->
-            SessionSummary(s.id, LocalDate.ofInstant(java.time.Instant.ofEpochMilli(s.startedAt), zone()).toEpochDay(), s.startedAt, s.endedAt ?: s.startedAt,
+            SessionSummary(s.id, java.time.Instant.ofEpochMilli(s.startedAt).atZone(zone()).toLocalDate().toEpochDay(), s.startedAt, s.endedAt ?: s.startedAt,
                 s.templateName, sets[s.id].orEmpty().map { it.toRecord() }, s.sessionRpe, s.gymId)
         }
     }
@@ -319,7 +319,7 @@ class FitRepository(
         return sessions.mapNotNull { s ->
             val list = sets[s.id] ?: return@mapNotNull null
             val pe = Codec.plannedList(s.planJson).firstOrNull { it.exerciseId == exerciseId }
-            ExercisePerformance(exerciseId, LocalDate.ofInstant(java.time.Instant.ofEpochMilli(s.startedAt), zone()).toEpochDay(), s.gymId,
+            ExercisePerformance(exerciseId, java.time.Instant.ofEpochMilli(s.startedAt).atZone(zone()).toLocalDate().toEpochDay(), s.gymId,
                 list.map { it.toRecord() }, pe?.sets ?: list.count { !it.isWarmup }, pe?.repMin ?: 8, pe?.repMax ?: 12, pe?.targetRir ?: 2)
         }.sortedByDescending { it.dateEpochDay }
     }

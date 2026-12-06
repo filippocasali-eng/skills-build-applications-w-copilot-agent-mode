@@ -58,7 +58,7 @@ fun HistoryScreen(nav: NavHostController) {
                 val sets = bySession[s.id].orEmpty()
                 val work = sets.filter { !it.isWarmup }
                 val volume = sets.sumOf { AnalyticsEngine.setVolume(it.toRecord()) }
-                val day = LocalDate.ofInstant(Instant.ofEpochMilli(s.startedAt), c.repo.zone()).toEpochDay()
+                val day = Instant.ofEpochMilli(s.startedAt).atZone(c.repo.zone()).toLocalDate().toEpochDay()
                 SectionCard(title = s.templateName, onClick = { nav.navigate(Routes.sessionDetail(s.id)) }) {
                     Text(fmtDay(day, "EEEE d MMMM yyyy"), style = MaterialTheme.typography.bodyMedium)
                     Text("Durata ${fmtDuration(c.workouts.elapsedMs(s, s.endedAt ?: s.startedAt))} · ${work.size} serie · " +
@@ -97,7 +97,7 @@ fun SessionDetailScreen(nav: NavHostController, sessionId: Long) {
                 return@LazyColumn
             }
             val plan = Codec.plannedList(s.planJson)
-            val day = LocalDate.ofInstant(Instant.ofEpochMilli(s.startedAt), c.repo.zone()).toEpochDay()
+            val day = Instant.ofEpochMilli(s.startedAt).atZone(c.repo.zone()).toLocalDate().toEpochDay()
             val work = sets.filter { !it.isWarmup }
             val volume = sets.sumOf { AnalyticsEngine.setVolume(it.toRecord()) }
             item {
