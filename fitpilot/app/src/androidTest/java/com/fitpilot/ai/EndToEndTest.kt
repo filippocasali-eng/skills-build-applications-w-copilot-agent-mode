@@ -38,8 +38,10 @@ class EndToEndTest {
     private fun flow() {
         rule.completeOnboarding()
         Log.i(TAG, "onboarding ok")
-        rule.clickText("INIZIA ALLENAMENTO")
-        rule.waitText("SERIE COMPLETATA", 20_000)
+        rule.clickTextNoScroll("INIZIA ALLENAMENTO")
+        Log.i(TAG, "start clicked")
+        rule.waitText("SERIE COMPLETATA", 30_000)
+        Log.i(TAG, "gym mode open")
         rule.clickText("SERIE COMPLETATA")
         rule.waitText("Recupero", 10_000)
         rule.clickTextNoScroll("Salta")

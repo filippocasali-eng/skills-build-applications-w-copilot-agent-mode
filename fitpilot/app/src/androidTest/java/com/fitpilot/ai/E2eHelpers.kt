@@ -14,20 +14,12 @@ typealias Rule = AndroidComposeTestRule<*, *>
 private fun Rule.hasTextNow(text: String, substring: Boolean) =
     onAllNodesWithText(text, substring = substring, ignoreCase = true).fetchSemanticsNodes().isNotEmpty()
 
-/** Waits for [text]; lazy lists only compose visible items, so it also scrolls scrollable containers towards it.
+/** Waits for [text] to be in the semantics tree.
  *  On timeout it saves a screenshot and dumps the semantics tree to logcat before failing. */
 fun Rule.waitText(text: String, timeout: Long = 15_000, substring: Boolean = true) {
     try {
         waitUntil(timeout) {
-            if (hasTextNow(text, substring)) true
-            else {
-                runCatching {
-                    val scrollables = onAllNodes(hasScrollToNodeAction())
-                    val n = scrollables.fetchSemanticsNodes().size
-                    for (i in 0 until n) runCatching { scrollables[i].performScrollToNode(hasText(text, substring = substring, ignoreCase = true)) }
-                }
-                hasTextNow(text, substring)
-            }
+            hasTextNow(text, substring)
         }
     } catch (e: Throwable) {
         val safeName = "fail_" + text.filter { it.isLetterOrDigit() }.take(24)
@@ -63,6 +55,8 @@ fun Rule.completeOnboarding() {
     clickTextNoScroll("Continua")
     clickText("Intermedio", substring = true)
     clickTextNoScroll("Continua")
+    // Close the keyboard left open by the name field before leaving onboarding.
+    runCatching { InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("input keyevent 111").close() }
     clickTextNoScroll("Crea il mio programma")
     waitText("INIZIA ALLENAMENTO", 30_000)
 }
