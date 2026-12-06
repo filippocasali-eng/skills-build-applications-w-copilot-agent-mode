@@ -143,7 +143,7 @@ class NutritionRepository(private val context: Context, private val repo: FitRep
 
     suspend fun deletePlan(id: Long) = dao.deletePlan(id)
 
-    /** Aggregated shopping list from the meal plan in [from..to]. Prices are indicative tiers, not live prices. */
+    /** Aggregated shopping list from the meal plan between from and to (inclusive). Prices are indicative tiers, not live prices. */
     suspend fun shoppingList(pid: Long, from: Long, to: Long): List<ShoppingItem> {
         val recipes = recipes(pid).associateBy { it.recipe.id }
         val portions = dao.plan(pid).filter { it.epochDay in from..to }.flatMap { p ->
