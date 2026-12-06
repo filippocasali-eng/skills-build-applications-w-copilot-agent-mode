@@ -61,7 +61,12 @@ fun DataScreen(nav: NavHostController) {
         scope.launch {
             val r = runCatching { block() }
             busy = null
-            r.fold({ msg -> if (msg != null) { message = msg } }, { message = "Operazione non riuscita: controlla il file e riprova." })
+            if (r.isFailure) {
+                message = "Operazione non riuscita: controlla il file e riprova."
+            } else {
+                val msg = r.getOrNull()
+                if (msg != null) message = msg
+            }
         }
     }
 
@@ -76,8 +81,8 @@ fun DataScreen(nav: NavHostController) {
                 }
                 password = ""
                 password2 = ""
-                if (pw != null) "Backup salvato e protetto da password. Conserva la password: senza di essa il backup non è recuperabile."
-                else "Backup salvato. Conservalo in un luogo sicuro (es. cloud personale o computer)."
+                val text = if (pw != null) "Backup salvato e protetto da password. Conserva la password: senza di essa il backup non è recuperabile." else "Backup salvato. Conservalo in un luogo sicuro (es. cloud personale o computer)."
+                text
             }
         }
     }

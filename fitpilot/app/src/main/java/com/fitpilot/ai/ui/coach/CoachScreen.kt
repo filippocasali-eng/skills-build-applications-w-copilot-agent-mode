@@ -104,9 +104,11 @@ fun CoachScreen(nav: NavHostController) {
     val listState = rememberLazyListState()
     val generativeAvailable = settings.coachProvider != CoachProvider.NONE && settings.coachConsent
 
-    LaunchedEffect(messages.size, busy) {
-        val total = listState.layoutInfo.totalItemsCount
-        if (total > 0) listState.animateScrollToItem(total - 1)
+    // Item count of the LazyColumn below (banner, optional toggle, optional empty state, messages, progress, warning).
+    val itemCount = 1 + (if (generativeAvailable) 1 else 0) + (if (messages.isEmpty() && !busy) 1 else 0) +
+        messages.size + (if (busy) 1 else 0) + (if (warning != null) 1 else 0)
+    LaunchedEffect(messages.size, busy, warning) {
+        if (messages.isNotEmpty()) listState.animateScrollToItem(itemCount - 1)
     }
 
     fun send(text: String) {
