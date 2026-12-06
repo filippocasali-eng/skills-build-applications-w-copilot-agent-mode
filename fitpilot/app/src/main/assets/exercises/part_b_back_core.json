@@ -1,0 +1,4746 @@
+[
+ {
+  "id": "pull_up",
+  "nameIt": "Trazioni alla sbarra",
+  "nameEn": "Pull-Up",
+  "synonyms": [
+   "Trazioni presa prona",
+   "Pull-up"
+  ],
+  "description": "Esercizio fondamentale a corpo libero per dorsali e parte alta della schiena. Sviluppa forza relativa nella trazione verticale.",
+  "primaryMuscles": [
+   "LATS"
+  ],
+  "secondaryMuscles": [
+   "UPPER_BACK",
+   "BICEPS",
+   "FOREARMS",
+   "REAR_DELTS"
+  ],
+  "pattern": "VERTICAL_PULL",
+  "equipment": [
+   "PULL_UP_BAR"
+  ],
+  "difficulty": "INTERMEDIATE",
+  "type": "COMPOUND",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Afferra la sbarra con presa prona poco più larga delle spalle e parti a braccia distese.",
+   "Abbassa leggermente le spalle allontanandole dalle orecchie e contrai l'addome.",
+   "Tira portando i gomiti verso i fianchi finché il mento supera la sbarra.",
+   "Scendi in modo controllato fino a distendere di nuovo le braccia."
+  ],
+  "commonMistakes": [
+   "Usare slanci delle gambe per salire",
+   "Fermarsi a metà discesa riducendo l'ampiezza",
+   "Spingere il mento in avanti per superare la sbarra"
+  ],
+  "safety": "Usa una sbarra stabile e ben fissata, scendi sempre in modo controllato e interrompi la serie se la tecnica peggiora.",
+  "jointStress": {
+   "SHOULDER": 1,
+   "ELBOW": 1
+  },
+  "defaultRepRange": [
+   5,
+   10
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "chin_up",
+  "nameIt": "Trazioni presa supina",
+  "nameEn": "Chin-Up",
+  "synonyms": [
+   "Chin-up",
+   "Trazioni inverse"
+  ],
+  "description": "Trazione alla sbarra con palmi rivolti verso di sé: coinvolge di più i bicipiti ed è spesso più accessibile della presa prona.",
+  "primaryMuscles": [
+   "LATS",
+   "BICEPS"
+  ],
+  "secondaryMuscles": [
+   "UPPER_BACK",
+   "FOREARMS"
+  ],
+  "pattern": "VERTICAL_PULL",
+  "equipment": [
+   "PULL_UP_BAR"
+  ],
+  "difficulty": "INTERMEDIATE",
+  "type": "COMPOUND",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Afferra la sbarra con presa supina alla larghezza delle spalle.",
+   "Parti a braccia tese, spalle attive e gambe ferme.",
+   "Sali portando il petto verso la sbarra fino a superarla con il mento.",
+   "Ridiscendi lentamente fino alla completa estensione dei gomiti."
+  ],
+  "commonMistakes": [
+   "Distendere le braccia solo parzialmente",
+   "Inarcare troppo la zona lombare",
+   "Scendere di colpo lasciandosi cadere"
+  ],
+  "safety": "Usa una sbarra stabile e ben fissata, scendi sempre in modo controllato e interrompi la serie se la tecnica peggiora.",
+  "jointStress": {
+   "SHOULDER": 1,
+   "ELBOW": 1
+  },
+  "defaultRepRange": [
+   5,
+   10
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "neutral_grip_pull_up",
+  "nameIt": "Trazioni presa neutra",
+  "nameEn": "Neutral-Grip Pull-Up",
+  "synonyms": [
+   "Trazioni presa parallela",
+   "Hammer pull-up"
+  ],
+  "description": "Trazione con i palmi che si guardano, spesso più comoda per spalle e gomiti. Allena dorsali, bicipiti e brachioradiale.",
+  "primaryMuscles": [
+   "LATS"
+  ],
+  "secondaryMuscles": [
+   "BICEPS",
+   "FOREARMS",
+   "UPPER_BACK"
+  ],
+  "pattern": "VERTICAL_PULL",
+  "equipment": [
+   "PULL_UP_BAR"
+  ],
+  "difficulty": "INTERMEDIATE",
+  "type": "COMPOUND",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Afferra le maniglie parallele della sbarra con i palmi rivolti l'uno verso l'altro.",
+   "Attiva le scapole e mantieni il busto compatto.",
+   "Tira fino a portare il mento all'altezza delle maniglie.",
+   "Torna giù controllando la discesa fino a braccia distese."
+  ],
+  "commonMistakes": [
+   "Oscillare con il corpo",
+   "Ripetizioni a metà ampiezza",
+   "Spalle sollevate verso le orecchie"
+  ],
+  "safety": "Usa una sbarra stabile e ben fissata, scendi sempre in modo controllato e interrompi la serie se la tecnica peggiora.",
+  "jointStress": {
+   "SHOULDER": 1,
+   "ELBOW": 1
+  },
+  "defaultRepRange": [
+   5,
+   10
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "wide_grip_pull_up",
+  "nameIt": "Trazioni presa larga",
+  "nameEn": "Wide-Grip Pull-Up",
+  "synonyms": [
+   "Trazioni larghe"
+  ],
+  "description": "Variante con presa ampia che enfatizza i dorsali riducendo il contributo dei bicipiti. Richiede buona mobilità di spalla.",
+  "primaryMuscles": [
+   "LATS"
+  ],
+  "secondaryMuscles": [
+   "UPPER_BACK",
+   "REAR_DELTS",
+   "BICEPS"
+  ],
+  "pattern": "VERTICAL_PULL",
+  "equipment": [
+   "PULL_UP_BAR"
+  ],
+  "difficulty": "ADVANCED",
+  "type": "COMPOUND",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Afferra la sbarra con presa prona circa una volta e mezza la larghezza delle spalle.",
+   "Parti appeso con spalle attive e addome contratto.",
+   "Tira portando i gomiti in basso e verso l'esterno fino ad avvicinare il petto alla sbarra.",
+   "Scendi in modo lento e controllato."
+  ],
+  "commonMistakes": [
+   "Presa eccessivamente larga che limita il movimento",
+   "Uso dello slancio",
+   "Perdita del controllo in discesa"
+  ],
+  "safety": "Usa una sbarra stabile e ben fissata, scendi sempre in modo controllato e interrompi la serie se la tecnica peggiora.",
+  "jointStress": {
+   "SHOULDER": 2,
+   "ELBOW": 1
+  },
+  "defaultRepRange": [
+   4,
+   8
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "assisted_pull_up_machine",
+  "nameIt": "Trazioni alla macchina assistita",
+  "nameEn": "Machine-Assisted Pull-Up",
+  "synonyms": [
+   "Gravitron",
+   "Trazioni assistite"
+  ],
+  "description": "Trazione su macchina con contrappeso che riduce il carico corporeo: ideale per imparare la tecnica e progredire verso le trazioni libere.",
+  "primaryMuscles": [
+   "LATS"
+  ],
+  "secondaryMuscles": [
+   "BICEPS",
+   "UPPER_BACK",
+   "FOREARMS"
+  ],
+  "pattern": "VERTICAL_PULL",
+  "equipment": [
+   "MACHINE"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "COMPOUND",
+  "logging": "ASSISTED_REPS",
+  "loadType": "ASSISTED",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Seleziona il peso di assistenza: più è alto, più la macchina ti aiuta.",
+   "Sali sulla pedana o sul cuscinetto e afferra le maniglie.",
+   "Tira fino a portare il mento sopra le maniglie mantenendo il petto aperto.",
+   "Scendi lentamente fino a braccia distese prima della ripetizione successiva."
+  ],
+  "commonMistakes": [
+   "Usare un'assistenza troppo alta che rende l'esercizio inefficace",
+   "Ridurre l'ampiezza nella fase bassa",
+   "Scendere troppo velocemente"
+  ],
+  "safety": "Sali e scendi dalla pedana con attenzione e mantieni i piedi ben appoggiati durante tutta la serie.",
+  "jointStress": {
+   "SHOULDER": 1,
+   "ELBOW": 1
+  },
+  "defaultRepRange": [
+   8,
+   12
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "band_assisted_pull_up",
+  "nameIt": "Trazioni assistite con elastico",
+  "nameEn": "Band-Assisted Pull-Up",
+  "synonyms": [
+   "Trazioni con elastico"
+  ],
+  "description": "Trazione alla sbarra con un elastico che sostiene parte del peso corporeo. Ottima progressione per chi si allena anche a casa.",
+  "primaryMuscles": [
+   "LATS"
+  ],
+  "secondaryMuscles": [
+   "BICEPS",
+   "UPPER_BACK",
+   "FOREARMS"
+  ],
+  "pattern": "VERTICAL_PULL",
+  "equipment": [
+   "PULL_UP_BAR",
+   "RESISTANCE_BAND"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "COMPOUND",
+  "logging": "ASSISTED_REPS",
+  "loadType": "BAND",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Aggancia l'elastico alla sbarra e inserisci un piede o le ginocchia nell'anello.",
+   "Afferra la sbarra e scendi a braccia distese con l'elastico in tensione.",
+   "Tira fino a superare la sbarra con il mento.",
+   "Ridiscendi controllando il ritorno dell'elastico."
+  ],
+  "commonMistakes": [
+   "Farsi spingere dall'elastico senza attivare la schiena",
+   "Uscire dall'elastico in modo brusco",
+   "Non distendere le braccia in basso"
+  ],
+  "safety": "Controlla che l'elastico sia integro e ben fissato prima dell'uso e scendi dalla sbarra con calma.",
+  "jointStress": {
+   "SHOULDER": 1,
+   "ELBOW": 1
+  },
+  "defaultRepRange": [
+   6,
+   12
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "negative_pull_up",
+  "nameIt": "Trazioni negative",
+  "nameEn": "Negative Pull-Up",
+  "synonyms": [
+   "Trazioni eccentriche"
+  ],
+  "description": "Si esegue solo la fase di discesa della trazione, lentamente. Aiuta a costruire la forza necessaria per le trazioni complete.",
+  "primaryMuscles": [
+   "LATS"
+  ],
+  "secondaryMuscles": [
+   "BICEPS",
+   "UPPER_BACK",
+   "FOREARMS"
+  ],
+  "pattern": "VERTICAL_PULL",
+  "equipment": [
+   "PULL_UP_BAR",
+   "BOX"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "COMPOUND",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Sali su un rialzo e porta il mento sopra la sbarra con presa prona.",
+   "Stacca i piedi mantenendo la posizione alta con gomiti piegati.",
+   "Scendi lentamente in 3-5 secondi fino a braccia distese.",
+   "Torna sul rialzo e ripeti."
+  ],
+  "commonMistakes": [
+   "Lasciarsi cadere nell'ultimo tratto",
+   "Discese troppo rapide",
+   "Spalle passive in basso"
+  ],
+  "safety": "Usa una sbarra stabile e ben fissata, scendi sempre in modo controllato e interrompi la serie se la tecnica peggiora.",
+  "jointStress": {
+   "SHOULDER": 1,
+   "ELBOW": 1
+  },
+  "defaultRepRange": [
+   3,
+   6
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "scapular_pull_up",
+  "nameIt": "Trazioni scapolari",
+  "nameEn": "Scapular Pull-Up",
+  "synonyms": [
+   "Scapular pull",
+   "Depressioni scapolari alla sbarra"
+  ],
+  "description": "Movimento breve in cui da appeso si abbassano e avvicinano le scapole senza piegare i gomiti. Migliora il controllo delle scapole.",
+  "primaryMuscles": [
+   "UPPER_BACK",
+   "LATS"
+  ],
+  "secondaryMuscles": [
+   "TRAPS",
+   "FOREARMS"
+  ],
+  "pattern": "VERTICAL_PULL",
+  "equipment": [
+   "PULL_UP_BAR"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "ISOLATION",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Appenditi alla sbarra con presa prona e braccia distese.",
+   "Senza piegare i gomiti, abbassa le spalle allontanandole dalle orecchie.",
+   "Mantieni la contrazione per un istante sollevando leggermente il corpo.",
+   "Torna lentamente nella posizione appesa."
+  ],
+  "commonMistakes": [
+   "Piegare i gomiti trasformandolo in una trazione",
+   "Movimento troppo veloce",
+   "Oscillare con il corpo"
+  ],
+  "safety": "Usa una sbarra stabile e ben fissata, scendi sempre in modo controllato e interrompi la serie se la tecnica peggiora.",
+  "jointStress": {
+   "SHOULDER": 1
+  },
+  "defaultRepRange": [
+   8,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "lat_pulldown_wide_grip",
+  "nameIt": "Lat machine presa larga",
+  "nameEn": "Wide-Grip Lat Pulldown",
+  "synonyms": [
+   "Lat machine avanti",
+   "Lat pulldown"
+  ],
+  "description": "Trazione verticale al cavo con barra lunga, base dell'allenamento dei dorsali e alternativa regolabile alle trazioni.",
+  "primaryMuscles": [
+   "LATS"
+  ],
+  "secondaryMuscles": [
+   "UPPER_BACK",
+   "BICEPS",
+   "REAR_DELTS"
+  ],
+  "pattern": "VERTICAL_PULL",
+  "equipment": [
+   "CABLE",
+   "MACHINE"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "COMPOUND",
+  "logging": "WEIGHT_REPS",
+  "loadType": "CABLE",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Regola il cuscinetto in modo che blocchi le cosce e siediti con piedi a terra.",
+   "Afferra la barra con presa prona larga e inclina leggermente il busto indietro.",
+   "Tira la barra verso la parte alta del petto portando i gomiti in basso.",
+   "Risali lentamente fino a braccia quasi distese mantenendo le spalle controllate."
+  ],
+  "commonMistakes": [
+   "Inclinarsi molto indietro trasformandolo in un rematore",
+   "Tirare con le sole braccia",
+   "Lasciar risalire il peso di colpo"
+  ],
+  "safety": "Regola sedile e appoggi prima di iniziare e accompagna sempre il carico nel ritorno, senza lasciarlo cadere.",
+  "jointStress": {
+   "SHOULDER": 1
+  },
+  "defaultRepRange": [
+   8,
+   12
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "lat_pulldown_close_neutral",
+  "nameIt": "Lat machine presa stretta neutra",
+  "nameEn": "Close Neutral-Grip Lat Pulldown",
+  "synonyms": [
+   "Lat machine con triangolo",
+   "Pulldown presa stretta"
+  ],
+  "description": "Variante con maniglia a triangolo e palmi affrontati: permette un buon allungamento dei dorsali e una presa comoda.",
+  "primaryMuscles": [
+   "LATS"
+  ],
+  "secondaryMuscles": [
+   "BICEPS",
+   "UPPER_BACK",
+   "FOREARMS"
+  ],
+  "pattern": "VERTICAL_PULL",
+  "equipment": [
+   "CABLE",
+   "MACHINE"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "COMPOUND",
+  "logging": "WEIGHT_REPS",
+  "loadType": "CABLE",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Aggancia la maniglia a triangolo e siediti con le cosce bloccate.",
+   "Afferra la maniglia con i palmi rivolti l'uno verso l'altro.",
+   "Tira la maniglia verso lo sterno tenendo il petto alto e i gomiti vicini al corpo.",
+   "Accompagna la risalita fino a sentire l'allungamento dei dorsali."
+  ],
+  "commonMistakes": [
+   "Curvare la schiena in avanti nella fase di trazione",
+   "Ampiezza incompleta in alto",
+   "Strattonare il carico"
+  ],
+  "safety": "Regola sedile e appoggi prima di iniziare e accompagna sempre il carico nel ritorno, senza lasciarlo cadere.",
+  "jointStress": {
+   "SHOULDER": 1
+  },
+  "defaultRepRange": [
+   8,
+   12
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "lat_pulldown_reverse_grip",
+  "nameIt": "Lat machine presa inversa",
+  "nameEn": "Reverse-Grip Lat Pulldown",
+  "synonyms": [
+   "Lat machine presa supina"
+  ],
+  "description": "Pulldown con palmi rivolti verso di sé e presa alla larghezza delle spalle: maggior coinvolgimento dei bicipiti e della parte bassa dei dorsali.",
+  "primaryMuscles": [
+   "LATS"
+  ],
+  "secondaryMuscles": [
+   "BICEPS",
+   "UPPER_BACK"
+  ],
+  "pattern": "VERTICAL_PULL",
+  "equipment": [
+   "CABLE",
+   "MACHINE"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "COMPOUND",
+  "logging": "WEIGHT_REPS",
+  "loadType": "CABLE",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Siediti con le cosce sotto il cuscinetto e afferra la barra con presa supina.",
+   "Mantieni le mani alla larghezza delle spalle e il busto leggermente inclinato.",
+   "Tira la barra verso il petto portando i gomiti vicino ai fianchi.",
+   "Torna su lentamente fino a distendere le braccia."
+  ],
+  "commonMistakes": [
+   "Presa troppo stretta che stressa i polsi",
+   "Muovere il busto avanti e indietro",
+   "Fermarsi prima della completa estensione"
+  ],
+  "safety": "Regola sedile e appoggi prima di iniziare e accompagna sempre il carico nel ritorno, senza lasciarlo cadere.",
+  "jointStress": {
+   "SHOULDER": 1,
+   "ELBOW": 1
+  },
+  "defaultRepRange": [
+   8,
+   12
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "lat_pulldown_behind_neck",
+  "nameIt": "Lat machine dietro la nuca",
+  "nameEn": "Behind-the-Neck Lat Pulldown",
+  "synonyms": [
+   "Lat machine dietro"
+  ],
+  "description": "Variante storica in cui la barra scende dietro la testa. Richiede grande mobilità di spalla: per molti è preferibile la versione avanti.",
+  "primaryMuscles": [
+   "LATS"
+  ],
+  "secondaryMuscles": [
+   "UPPER_BACK",
+   "REAR_DELTS",
+   "BICEPS"
+  ],
+  "pattern": "VERTICAL_PULL",
+  "equipment": [
+   "CABLE",
+   "MACHINE"
+  ],
+  "difficulty": "ADVANCED",
+  "type": "COMPOUND",
+  "logging": "WEIGHT_REPS",
+  "loadType": "CABLE",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Siediti con le cosce bloccate e afferra la barra con presa larga.",
+   "Inclina leggermente la testa in avanti mantenendo il collo rilassato.",
+   "Tira la barra dietro la nuca solo fin dove la mobilità delle spalle lo consente.",
+   "Risali in modo controllato a braccia distese."
+  ],
+  "commonMistakes": [
+   "Spingere la testa in avanti con forza",
+   "Scendere oltre la propria mobilità",
+   "Usare carichi eccessivi"
+  ],
+  "safety": "Esegui questa variante solo se hai piena mobilità di spalla e senza dolore, con carichi moderati.",
+  "jointStress": {
+   "SHOULDER": 2,
+   "NECK": 1
+  },
+  "defaultRepRange": [
+   8,
+   12
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "single_arm_lat_pulldown",
+  "nameIt": "Lat machine a un braccio",
+  "nameEn": "Single-Arm Lat Pulldown",
+  "synonyms": [
+   "Pulldown monolaterale al cavo"
+  ],
+  "description": "Trazione verticale monolaterale al cavo con maniglia singola: utile per correggere squilibri e ottenere un ampio allungamento.",
+  "primaryMuscles": [
+   "LATS"
+  ],
+  "secondaryMuscles": [
+   "BICEPS",
+   "UPPER_BACK",
+   "OBLIQUES"
+  ],
+  "pattern": "VERTICAL_PULL",
+  "equipment": [
+   "CABLE"
+  ],
+  "difficulty": "INTERMEDIATE",
+  "type": "COMPOUND",
+  "logging": "WEIGHT_REPS",
+  "loadType": "CABLE",
+  "unilateral": true,
+  "homeFriendly": false,
+  "instructions": [
+   "Aggancia una maniglia singola al cavo alto e siediti o inginocchiati di fronte alla colonna.",
+   "Afferra la maniglia con il braccio disteso in alto.",
+   "Tira portando il gomito verso il fianco senza ruotare il busto.",
+   "Torna lentamente su lasciando allungare il dorsale, poi cambia lato a fine serie."
+  ],
+  "commonMistakes": [
+   "Ruotare il busto per aiutarsi",
+   "Spalla che sale verso l'orecchio",
+   "Movimento troppo rapido"
+  ],
+  "safety": "Regola sedile e appoggi prima di iniziare e accompagna sempre il carico nel ritorno, senza lasciarlo cadere.",
+  "jointStress": {
+   "SHOULDER": 1
+  },
+  "defaultRepRange": [
+   10,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "machine_lat_pulldown",
+  "nameIt": "Lat machine convergente",
+  "nameEn": "Machine Lat Pulldown",
+  "synonyms": [
+   "Pulldown alla macchina",
+   "Lat machine iso-laterale"
+  ],
+  "description": "Pulldown su macchina a leve con traiettoria guidata, spesso a bracci indipendenti. Facile da imparare e da caricare.",
+  "primaryMuscles": [
+   "LATS"
+  ],
+  "secondaryMuscles": [
+   "UPPER_BACK",
+   "BICEPS"
+  ],
+  "pattern": "VERTICAL_PULL",
+  "equipment": [
+   "MACHINE"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "COMPOUND",
+  "logging": "WEIGHT_REPS",
+  "loadType": "MACHINE",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Regola il sedile in modo da raggiungere le maniglie a braccia distese.",
+   "Blocca le cosce sotto i cuscinetti e afferra le impugnature.",
+   "Tira le leve verso il basso portando i gomiti ai fianchi.",
+   "Ritorna in alto con controllo senza far toccare i pesi."
+  ],
+  "commonMistakes": [
+   "Sedile regolato male",
+   "Spingere il busto all'indietro",
+   "Fase di ritorno non controllata"
+  ],
+  "safety": "Regola sedile e appoggi prima di iniziare e accompagna sempre il carico nel ritorno, senza lasciarlo cadere.",
+  "jointStress": {
+   "SHOULDER": 1
+  },
+  "defaultRepRange": [
+   8,
+   12
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "band_lat_pulldown",
+  "nameIt": "Lat pulldown con elastico",
+  "nameEn": "Band Lat Pulldown",
+  "synonyms": [
+   "Pulldown con elastico"
+  ],
+  "description": "Trazione verticale con elastico fissato in alto: soluzione semplice per allenare i dorsali a casa.",
+  "primaryMuscles": [
+   "LATS"
+  ],
+  "secondaryMuscles": [
+   "UPPER_BACK",
+   "BICEPS"
+  ],
+  "pattern": "VERTICAL_PULL",
+  "equipment": [
+   "RESISTANCE_BAND"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "COMPOUND",
+  "logging": "WEIGHT_REPS",
+  "loadType": "BAND",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Fissa l'elastico in un punto alto e stabile.",
+   "Inginocchiati o siediti di fronte all'ancoraggio afferrando le estremità a braccia tese.",
+   "Tira portando i gomiti verso i fianchi e il petto in fuori.",
+   "Torna su lentamente resistendo alla trazione dell'elastico."
+  ],
+  "commonMistakes": [
+   "Ancoraggio instabile",
+   "Rilasciare l'elastico troppo velocemente",
+   "Inarcare la schiena"
+  ],
+  "safety": "Verifica che l'ancoraggio regga e che l'elastico non sia usurato prima di ogni serie.",
+  "jointStress": {
+   "SHOULDER": 1
+  },
+  "defaultRepRange": [
+   12,
+   20
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "straight_arm_cable_pulldown",
+  "nameIt": "Pulldown a braccia tese al cavo",
+  "nameEn": "Straight-Arm Cable Pulldown",
+  "synonyms": [
+   "Pullover al cavo in piedi",
+   "Straight-arm pulldown"
+  ],
+  "description": "Esercizio di isolamento per i dorsali in cui le braccia restano quasi tese, riducendo il contributo dei bicipiti.",
+  "primaryMuscles": [
+   "LATS"
+  ],
+  "secondaryMuscles": [
+   "TRICEPS",
+   "ABS",
+   "REAR_DELTS"
+  ],
+  "pattern": "VERTICAL_PULL",
+  "equipment": [
+   "CABLE"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "ISOLATION",
+  "logging": "WEIGHT_REPS",
+  "loadType": "CABLE",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Aggancia una barra dritta o una corda al cavo alto e mettiti in piedi di fronte alla colonna.",
+   "Inclina leggermente il busto in avanti con le braccia tese e i gomiti appena flessi.",
+   "Porta la barra verso le cosce con un arco ampio, contraendo i dorsali.",
+   "Risali lentamente fino all'altezza degli occhi."
+  ],
+  "commonMistakes": [
+   "Piegare i gomiti trasformandolo in un push-down",
+   "Muovere il busto per spingere il peso",
+   "Risalita troppo rapida"
+  ],
+  "safety": "Regola sedile e appoggi prima di iniziare e accompagna sempre il carico nel ritorno, senza lasciarlo cadere.",
+  "jointStress": {
+   "SHOULDER": 1
+  },
+  "defaultRepRange": [
+   10,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "band_straight_arm_pulldown",
+  "nameIt": "Pulldown a braccia tese con elastico",
+  "nameEn": "Band Straight-Arm Pulldown",
+  "synonyms": [
+   "Pullover con elastico"
+  ],
+  "description": "Versione con elastico del pulldown a braccia tese: utile come attivazione dei dorsali o lavoro a casa.",
+  "primaryMuscles": [
+   "LATS"
+  ],
+  "secondaryMuscles": [
+   "TRICEPS",
+   "ABS"
+  ],
+  "pattern": "VERTICAL_PULL",
+  "equipment": [
+   "RESISTANCE_BAND"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "ISOLATION",
+  "logging": "WEIGHT_REPS",
+  "loadType": "BAND",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Fissa l'elastico in alto e afferralo con le braccia tese davanti a te.",
+   "Inclina leggermente il busto e contrai l'addome.",
+   "Spingi le mani verso le cosce mantenendo i gomiti quasi tesi.",
+   "Torna lentamente alla posizione iniziale."
+  ],
+  "commonMistakes": [
+   "Gomiti troppo piegati",
+   "Schiena inarcata",
+   "Ritorno non controllato"
+  ],
+  "safety": "Controlla l'ancoraggio dell'elastico e tieni il viso lontano dalla sua traiettoria.",
+  "jointStress": {
+   "SHOULDER": 1
+  },
+  "defaultRepRange": [
+   12,
+   20
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "dumbbell_pullover",
+  "nameIt": "Pullover con manubrio",
+  "nameEn": "Dumbbell Pullover",
+  "synonyms": [
+   "Pullover su panca"
+  ],
+  "description": "Esercizio classico su panca che allena dorsali e petto attraverso un ampio arco di movimento sopra la testa.",
+  "primaryMuscles": [
+   "LATS"
+  ],
+  "secondaryMuscles": [
+   "CHEST",
+   "TRICEPS",
+   "ABS"
+  ],
+  "pattern": "VERTICAL_PULL",
+  "equipment": [
+   "DUMBBELL",
+   "BENCH"
+  ],
+  "difficulty": "INTERMEDIATE",
+  "type": "ISOLATION",
+  "logging": "WEIGHT_REPS",
+  "loadType": "DUMBBELL",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Sdraiati sulla panca e tieni un manubrio con entrambe le mani sopra il petto.",
+   "Mantieni i gomiti leggermente piegati e l'addome contratto.",
+   "Porta il manubrio dietro la testa con un arco controllato finché senti l'allungamento.",
+   "Riporta il manubrio sopra il petto usando i dorsali."
+  ],
+  "commonMistakes": [
+   "Scendere oltre la mobilità della spalla",
+   "Piegare e distendere i gomiti",
+   "Inarcare molto la zona lombare"
+  ],
+  "safety": "Usa un manubrio ben serrato, impugnalo saldamente e scegli un carico moderato.",
+  "jointStress": {
+   "SHOULDER": 1
+  },
+  "defaultRepRange": [
+   10,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "barbell_pullover",
+  "nameIt": "Pullover con bilanciere",
+  "nameEn": "Barbell Pullover",
+  "synonyms": [
+   "Pullover con bilanciere su panca"
+  ],
+  "description": "Variante con bilanciere o barra EZ del pullover, con presa alla larghezza delle spalle per allenare dorsali e dentati.",
+  "primaryMuscles": [
+   "LATS"
+  ],
+  "secondaryMuscles": [
+   "CHEST",
+   "TRICEPS"
+  ],
+  "pattern": "VERTICAL_PULL",
+  "equipment": [
+   "BARBELL",
+   "BENCH"
+  ],
+  "difficulty": "INTERMEDIATE",
+  "type": "ISOLATION",
+  "logging": "WEIGHT_REPS",
+  "loadType": "BARBELL",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Sdraiati sulla panca e tieni il bilanciere sopra il petto con presa prona alla larghezza delle spalle.",
+   "Piega leggermente i gomiti e mantienili fissi.",
+   "Porta il bilanciere dietro la testa in modo controllato.",
+   "Riportalo sopra il petto contraendo i dorsali."
+  ],
+  "commonMistakes": [
+   "Carico troppo pesante",
+   "Gomiti che si aprono",
+   "Movimento brusco nel punto di massimo allungamento"
+  ],
+  "safety": "Inizia con un carico leggero e, se possibile, fatti assistere nel passaggio del bilanciere.",
+  "jointStress": {
+   "SHOULDER": 1,
+   "ELBOW": 1
+  },
+  "defaultRepRange": [
+   10,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "machine_pullover",
+  "nameIt": "Pullover alla macchina",
+  "nameEn": "Machine Pullover",
+  "synonyms": [
+   "Pullover machine"
+  ],
+  "description": "Pullover su macchina dedicata che offre una resistenza costante ai dorsali lungo tutto l'arco di movimento.",
+  "primaryMuscles": [
+   "LATS"
+  ],
+  "secondaryMuscles": [
+   "UPPER_BACK",
+   "TRICEPS"
+  ],
+  "pattern": "VERTICAL_PULL",
+  "equipment": [
+   "MACHINE"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "ISOLATION",
+  "logging": "WEIGHT_REPS",
+  "loadType": "MACHINE",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Regola il sedile in modo che le spalle siano allineate al perno della macchina.",
+   "Appoggia i gomiti sui cuscinetti e porta le braccia in alto.",
+   "Spingi i cuscinetti verso il basso fino ai fianchi con i dorsali.",
+   "Risali lentamente fino all'allungamento."
+  ],
+  "commonMistakes": [
+   "Spalle non allineate con il perno",
+   "Uso eccessivo delle braccia",
+   "Ritorno senza controllo"
+  ],
+  "safety": "Regola sedile e appoggi prima di iniziare e accompagna sempre il carico nel ritorno, senza lasciarlo cadere.",
+  "jointStress": {
+   "SHOULDER": 1
+  },
+  "defaultRepRange": [
+   10,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "barbell_bent_over_row",
+  "nameIt": "Rematore con bilanciere",
+  "nameEn": "Barbell Bent-Over Row",
+  "synonyms": [
+   "Bent-over row",
+   "Rematore busto flesso"
+  ],
+  "description": "Esercizio base per lo spessore della schiena: allena dorsali, romboidi e trapezio richiedendo stabilità di anca e zona lombare.",
+  "primaryMuscles": [
+   "LATS",
+   "UPPER_BACK"
+  ],
+  "secondaryMuscles": [
+   "REAR_DELTS",
+   "BICEPS",
+   "LOWER_BACK",
+   "HAMSTRINGS"
+  ],
+  "pattern": "HORIZONTAL_PULL",
+  "equipment": [
+   "BARBELL"
+  ],
+  "difficulty": "INTERMEDIATE",
+  "type": "COMPOUND",
+  "logging": "WEIGHT_REPS",
+  "loadType": "BARBELL",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Afferra il bilanciere con presa prona poco più larga delle spalle.",
+   "Piega le anche portando il busto inclinato di circa 45 gradi, ginocchia leggermente flesse e schiena neutra.",
+   "Tira il bilanciere verso l'ombelico portando i gomiti indietro.",
+   "Abbassa in modo controllato fino a braccia distese mantenendo la posizione del busto."
+  ],
+  "commonMistakes": [
+   "Arrotondare la schiena",
+   "Sollevare il busto a ogni ripetizione",
+   "Usare lo slancio delle anche"
+  ],
+  "safety": "Mantieni la schiena in posizione neutra per tutta la serie e scegli un carico che ti permetta di non perdere la postura.",
+  "jointStress": {
+   "LOWER_BACK": 2,
+   "ELBOW": 1
+  },
+  "defaultRepRange": [
+   6,
+   10
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "barbell_underhand_row",
+  "nameIt": "Rematore con bilanciere presa supina",
+  "nameEn": "Underhand Barbell Row",
+  "synonyms": [
+   "Yates row",
+   "Rematore presa inversa"
+  ],
+  "description": "Rematore con presa supina e busto più eretto: coinvolge maggiormente i bicipiti e la parte bassa dei dorsali.",
+  "primaryMuscles": [
+   "LATS",
+   "UPPER_BACK"
+  ],
+  "secondaryMuscles": [
+   "BICEPS",
+   "LOWER_BACK",
+   "REAR_DELTS"
+  ],
+  "pattern": "HORIZONTAL_PULL",
+  "equipment": [
+   "BARBELL"
+  ],
+  "difficulty": "INTERMEDIATE",
+  "type": "COMPOUND",
+  "logging": "WEIGHT_REPS",
+  "loadType": "BARBELL",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Afferra il bilanciere con presa supina alla larghezza delle spalle.",
+   "Inclina il busto di circa 30 gradi mantenendo la schiena neutra.",
+   "Tira il bilanciere verso la parte bassa dell'addome con i gomiti vicini al corpo.",
+   "Abbassa lentamente fino a braccia distese."
+  ],
+  "commonMistakes": [
+   "Busto che si raddrizza sempre di più",
+   "Strappi con la schiena",
+   "Polsi piegati all'indietro"
+  ],
+  "safety": "Mantieni la schiena in posizione neutra per tutta la serie e scegli un carico che ti permetta di non perdere la postura.",
+  "jointStress": {
+   "LOWER_BACK": 2,
+   "ELBOW": 1
+  },
+  "defaultRepRange": [
+   6,
+   10
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "pendlay_row",
+  "nameIt": "Pendlay row",
+  "nameEn": "Pendlay Row",
+  "synonyms": [
+   "Rematore Pendlay",
+   "Rematore da terra"
+  ],
+  "description": "Rematore esplosivo con busto parallelo al pavimento, in cui il bilanciere riparte da terra a ogni ripetizione.",
+  "primaryMuscles": [
+   "UPPER_BACK",
+   "LATS"
+  ],
+  "secondaryMuscles": [
+   "REAR_DELTS",
+   "LOWER_BACK",
+   "BICEPS",
+   "HAMSTRINGS"
+  ],
+  "pattern": "HORIZONTAL_PULL",
+  "equipment": [
+   "BARBELL"
+  ],
+  "difficulty": "ADVANCED",
+  "type": "COMPOUND",
+  "logging": "WEIGHT_REPS",
+  "loadType": "BARBELL",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Posiziona il bilanciere a terra sopra la metà del piede e afferralo con presa prona.",
+   "Piega le anche fino ad avere il busto quasi parallelo al pavimento, schiena neutra.",
+   "Tira il bilanciere in modo esplosivo verso la parte bassa del petto.",
+   "Riappoggialo a terra in modo controllato e resetta la posizione prima della ripetizione successiva."
+  ],
+  "commonMistakes": [
+   "Sollevare il busto durante la trazione",
+   "Arrotondare la colonna",
+   "Lasciar rimbalzare il bilanciere"
+  ],
+  "safety": "Mantieni la schiena in posizione neutra per tutta la serie e scegli un carico che ti permetta di non perdere la postura.",
+  "jointStress": {
+   "LOWER_BACK": 2,
+   "ELBOW": 1
+  },
+  "defaultRepRange": [
+   5,
+   8
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "dumbbell_single_arm_row",
+  "nameIt": "Rematore con manubrio a un braccio",
+  "nameEn": "Single-Arm Dumbbell Row",
+  "synonyms": [
+   "Rematore manubrio su panca",
+   "One-arm row"
+  ],
+  "description": "Rematore monolaterale con appoggio su panca: allena i dorsali con ampio range e scarica la zona lombare.",
+  "primaryMuscles": [
+   "LATS",
+   "UPPER_BACK"
+  ],
+  "secondaryMuscles": [
+   "REAR_DELTS",
+   "BICEPS",
+   "FOREARMS"
+  ],
+  "pattern": "HORIZONTAL_PULL",
+  "equipment": [
+   "DUMBBELL",
+   "BENCH"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "COMPOUND",
+  "logging": "WEIGHT_REPS",
+  "loadType": "DUMBBELL",
+  "unilateral": true,
+  "homeFriendly": true,
+  "instructions": [
+   "Appoggia mano e ginocchio dello stesso lato sulla panca, schiena piatta.",
+   "Tieni il manubrio con l'altra mano a braccio disteso sotto la spalla.",
+   "Tira il manubrio verso l'anca portando il gomito indietro.",
+   "Abbassa lentamente fino all'allungamento e completa la serie prima di cambiare lato."
+  ],
+  "commonMistakes": [
+   "Ruotare il busto per sollevare il peso",
+   "Tirare verso la spalla anziché verso l'anca",
+   "Schiena incurvata"
+  ],
+  "safety": "Mantieni la schiena in posizione neutra per tutta la serie e scegli un carico che ti permetta di non perdere la postura.",
+  "jointStress": {
+   "LOWER_BACK": 1
+  },
+  "defaultRepRange": [
+   8,
+   12
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "dumbbell_bent_over_row",
+  "nameIt": "Rematore con due manubri",
+  "nameEn": "Two-Arm Dumbbell Bent-Over Row",
+  "synonyms": [
+   "Rematore manubri busto flesso"
+  ],
+  "description": "Rematore a busto flesso con due manubri, che consente ai polsi di muoversi liberamente e richiede stabilità del tronco.",
+  "primaryMuscles": [
+   "LATS",
+   "UPPER_BACK"
+  ],
+  "secondaryMuscles": [
+   "REAR_DELTS",
+   "BICEPS",
+   "LOWER_BACK"
+  ],
+  "pattern": "HORIZONTAL_PULL",
+  "equipment": [
+   "DUMBBELL"
+  ],
+  "difficulty": "INTERMEDIATE",
+  "type": "COMPOUND",
+  "logging": "WEIGHT_REPS",
+  "loadType": "DUMBBELL",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Tieni un manubrio per mano e piega le anche fino a inclinare il busto di circa 45 gradi.",
+   "Mantieni la schiena neutra e le braccia distese sotto le spalle.",
+   "Tira i manubri verso i fianchi stringendo le scapole.",
+   "Abbassa in modo controllato senza cambiare l'inclinazione del busto."
+  ],
+  "commonMistakes": [
+   "Perdere la posizione neutra della schiena",
+   "Usare lo slancio",
+   "Ampiezza ridotta"
+  ],
+  "safety": "Mantieni la schiena in posizione neutra per tutta la serie e scegli un carico che ti permetta di non perdere la postura.",
+  "jointStress": {
+   "LOWER_BACK": 1
+  },
+  "defaultRepRange": [
+   8,
+   12
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "chest_supported_dumbbell_row",
+  "nameIt": "Rematore con manubri su panca inclinata",
+  "nameEn": "Chest-Supported Dumbbell Row",
+  "synonyms": [
+   "Rematore con appoggio al petto",
+   "Incline dumbbell row"
+  ],
+  "description": "Rematore prono su panca inclinata che elimina il carico sulla zona lombare e isola la parte alta della schiena.",
+  "primaryMuscles": [
+   "UPPER_BACK",
+   "LATS"
+  ],
+  "secondaryMuscles": [
+   "REAR_DELTS",
+   "BICEPS",
+   "TRAPS"
+  ],
+  "pattern": "HORIZONTAL_PULL",
+  "equipment": [
+   "DUMBBELL",
+   "BENCH"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "COMPOUND",
+  "logging": "WEIGHT_REPS",
+  "loadType": "DUMBBELL",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Regola la panca a circa 30-45 gradi e sdraiati prono con il petto sullo schienale.",
+   "Lascia pendere i manubri con le braccia distese.",
+   "Tira i manubri verso i fianchi avvicinando le scapole.",
+   "Abbassa lentamente fino a braccia distese."
+  ],
+  "commonMistakes": [
+   "Staccare il petto dalla panca",
+   "Alzare le spalle verso le orecchie",
+   "Movimento troppo corto"
+  ],
+  "safety": "Sali e scendi dalla panca appoggiando prima i manubri a terra, senza torsioni del busto.",
+  "jointStress": {},
+  "defaultRepRange": [
+   8,
+   12
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "seal_row",
+  "nameIt": "Seal row",
+  "nameEn": "Seal Row",
+  "synonyms": [
+   "Rematore su panca alta",
+   "Rematore prono con bilanciere"
+  ],
+  "description": "Rematore con bilanciere sdraiati proni su una panca alta: isola la schiena senza alcun contributo delle gambe.",
+  "primaryMuscles": [
+   "UPPER_BACK",
+   "LATS"
+  ],
+  "secondaryMuscles": [
+   "REAR_DELTS",
+   "BICEPS"
+  ],
+  "pattern": "HORIZONTAL_PULL",
+  "equipment": [
+   "BARBELL",
+   "BENCH"
+  ],
+  "difficulty": "INTERMEDIATE",
+  "type": "COMPOUND",
+  "logging": "WEIGHT_REPS",
+  "loadType": "BARBELL",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Sdraiati proni su una panca rialzata con il bilanciere sotto di te.",
+   "Afferra il bilanciere con presa prona e braccia distese.",
+   "Tira il bilanciere fino a toccare il sotto della panca stringendo le scapole.",
+   "Abbassa lentamente mantenendo il petto appoggiato."
+  ],
+  "commonMistakes": [
+   "Sollevare la testa e il petto dalla panca",
+   "Gomiti troppo aperti",
+   "Ritorno troppo rapido"
+  ],
+  "safety": "Assicurati che la panca rialzata sia stabile e non scivoli prima di iniziare.",
+  "jointStress": {
+   "ELBOW": 1
+  },
+  "defaultRepRange": [
+   8,
+   12
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "seated_cable_row",
+  "nameIt": "Pulley basso",
+  "nameEn": "Seated Cable Row",
+  "synonyms": [
+   "Rematore al cavo seduto",
+   "Pulley con triangolo"
+  ],
+  "description": "Rematore seduto al cavo basso con maniglia a triangolo: allena dorsali e centro della schiena con resistenza costante.",
+  "primaryMuscles": [
+   "LATS",
+   "UPPER_BACK"
+  ],
+  "secondaryMuscles": [
+   "BICEPS",
+   "REAR_DELTS",
+   "LOWER_BACK"
+  ],
+  "pattern": "HORIZONTAL_PULL",
+  "equipment": [
+   "CABLE",
+   "MACHINE"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "COMPOUND",
+  "logging": "WEIGHT_REPS",
+  "loadType": "CABLE",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Siediti con i piedi sulla pedana e le ginocchia leggermente flesse.",
+   "Afferra il triangolo con il busto eretto e le braccia tese.",
+   "Tira la maniglia verso l'addome portando i gomiti indietro e il petto in fuori.",
+   "Distendi le braccia lentamente lasciando avanzare le scapole senza curvare la schiena."
+  ],
+  "commonMistakes": [
+   "Oscillare con il busto avanti e indietro",
+   "Schiena arrotondata nel ritorno",
+   "Spalle sollevate"
+  ],
+  "safety": "Regola sedile e appoggi prima di iniziare e accompagna sempre il carico nel ritorno, senza lasciarlo cadere.",
+  "jointStress": {
+   "LOWER_BACK": 1
+  },
+  "defaultRepRange": [
+   8,
+   12
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "seated_cable_row_wide_grip",
+  "nameIt": "Pulley presa larga",
+  "nameEn": "Wide-Grip Seated Cable Row",
+  "synonyms": [
+   "Pulley con barra larga"
+  ],
+  "description": "Rematore seduto al cavo con barra lunga e presa ampia: enfatizza romboidi, trapezio medio e deltoidi posteriori.",
+  "primaryMuscles": [
+   "UPPER_BACK"
+  ],
+  "secondaryMuscles": [
+   "LATS",
+   "REAR_DELTS",
+   "BICEPS"
+  ],
+  "pattern": "HORIZONTAL_PULL",
+  "equipment": [
+   "CABLE",
+   "MACHINE"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "COMPOUND",
+  "logging": "WEIGHT_REPS",
+  "loadType": "CABLE",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Aggancia una barra lunga al cavo basso e siediti con i piedi sulla pedana.",
+   "Afferra la barra con presa prona larga e busto eretto.",
+   "Tira la barra verso la parte bassa del petto con i gomiti aperti.",
+   "Ritorna lentamente fino a distendere le braccia."
+  ],
+  "commonMistakes": [
+   "Inclinarsi indietro a ogni ripetizione",
+   "Polsi piegati",
+   "Ritorno senza controllo"
+  ],
+  "safety": "Regola sedile e appoggi prima di iniziare e accompagna sempre il carico nel ritorno, senza lasciarlo cadere.",
+  "jointStress": {
+   "LOWER_BACK": 1
+  },
+  "defaultRepRange": [
+   10,
+   12
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "single_arm_cable_row",
+  "nameIt": "Rematore al cavo a un braccio",
+  "nameEn": "Single-Arm Cable Row",
+  "synonyms": [
+   "Rematore monolaterale al cavo"
+  ],
+  "description": "Rematore al cavo con maniglia singola, eseguibile seduti o in piedi: allena la schiena e chiede controllo anti-rotazione.",
+  "primaryMuscles": [
+   "LATS",
+   "UPPER_BACK"
+  ],
+  "secondaryMuscles": [
+   "BICEPS",
+   "REAR_DELTS",
+   "OBLIQUES"
+  ],
+  "pattern": "HORIZONTAL_PULL",
+  "equipment": [
+   "CABLE"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "COMPOUND",
+  "logging": "WEIGHT_REPS",
+  "loadType": "CABLE",
+  "unilateral": true,
+  "homeFriendly": false,
+  "instructions": [
+   "Aggancia una maniglia singola al cavo all'altezza del busto.",
+   "Mettiti in posizione stabile con il braccio teso verso la colonna.",
+   "Tira la maniglia verso il fianco senza ruotare il busto.",
+   "Ritorna lentamente e completa la serie prima di cambiare braccio."
+  ],
+  "commonMistakes": [
+   "Ruotare il tronco per aiutarsi",
+   "Spalla che si alza",
+   "Movimento a scatti"
+  ],
+  "safety": "Regola sedile e appoggi prima di iniziare e accompagna sempre il carico nel ritorno, senza lasciarlo cadere.",
+  "jointStress": {},
+  "defaultRepRange": [
+   10,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "machine_chest_supported_row",
+  "nameIt": "Rematore alla macchina",
+  "nameEn": "Chest-Supported Machine Row",
+  "synonyms": [
+   "Row machine",
+   "Rematore con appoggio al petto alla macchina"
+  ],
+  "description": "Rematore su macchina con appoggio per il petto: traiettoria guidata, ideale per principianti e per carichi elevati senza stress lombare.",
+  "primaryMuscles": [
+   "UPPER_BACK",
+   "LATS"
+  ],
+  "secondaryMuscles": [
+   "REAR_DELTS",
+   "BICEPS"
+  ],
+  "pattern": "HORIZONTAL_PULL",
+  "equipment": [
+   "MACHINE"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "COMPOUND",
+  "logging": "WEIGHT_REPS",
+  "loadType": "MACHINE",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Regola sedile e appoggio in modo da raggiungere le maniglie con le braccia tese.",
+   "Appoggia il petto al cuscinetto e afferra le impugnature.",
+   "Tira le maniglie verso di te portando i gomiti indietro.",
+   "Ritorna lentamente senza staccare il petto dall'appoggio."
+  ],
+  "commonMistakes": [
+   "Staccare il petto per usare il corpo",
+   "Regolazione errata dell'altezza",
+   "Ampiezza ridotta"
+  ],
+  "safety": "Regola sedile e appoggi prima di iniziare e accompagna sempre il carico nel ritorno, senza lasciarlo cadere.",
+  "jointStress": {},
+  "defaultRepRange": [
+   8,
+   12
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "t_bar_row",
+  "nameIt": "Rematore T-bar",
+  "nameEn": "T-Bar Row",
+  "synonyms": [
+   "T-bar row",
+   "Rematore con landmine"
+  ],
+  "description": "Rematore con bilanciere ancorato a un'estremità (landmine) e maniglia a V: permette carichi elevati per lo spessore della schiena.",
+  "primaryMuscles": [
+   "UPPER_BACK",
+   "LATS"
+  ],
+  "secondaryMuscles": [
+   "REAR_DELTS",
+   "BICEPS",
+   "LOWER_BACK",
+   "HAMSTRINGS"
+  ],
+  "pattern": "HORIZONTAL_PULL",
+  "equipment": [
+   "BARBELL",
+   "PLATE"
+  ],
+  "difficulty": "INTERMEDIATE",
+  "type": "COMPOUND",
+  "logging": "WEIGHT_REPS",
+  "loadType": "PLATE_LOADED",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Ancora un'estremità del bilanciere e carica i dischi sull'altra; posiziona la maniglia a V sotto la barra.",
+   "Mettiti a cavallo della barra, piega le anche e mantieni la schiena neutra.",
+   "Tira la barra verso il petto stringendo le scapole.",
+   "Abbassa in modo controllato fino a braccia distese."
+  ],
+  "commonMistakes": [
+   "Busto che si raddrizza troppo",
+   "Schiena arrotondata",
+   "Usare dischi grandi che limitano l'ampiezza"
+  ],
+  "safety": "Mantieni la schiena in posizione neutra per tutta la serie e scegli un carico che ti permetta di non perdere la postura.",
+  "jointStress": {
+   "LOWER_BACK": 2
+  },
+  "defaultRepRange": [
+   6,
+   10
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "chest_supported_t_bar_row",
+  "nameIt": "T-bar con appoggio al petto",
+  "nameEn": "Chest-Supported T-Bar Row",
+  "synonyms": [
+   "T-bar machine",
+   "Rematore T-bar su panca"
+  ],
+  "description": "Rematore su macchina a dischi con appoggio del petto: stessa traiettoria del T-bar classico con carico lombare ridotto.",
+  "primaryMuscles": [
+   "UPPER_BACK",
+   "LATS"
+  ],
+  "secondaryMuscles": [
+   "REAR_DELTS",
+   "BICEPS"
+  ],
+  "pattern": "HORIZONTAL_PULL",
+  "equipment": [
+   "MACHINE",
+   "PLATE"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "COMPOUND",
+  "logging": "WEIGHT_REPS",
+  "loadType": "PLATE_LOADED",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Carica i dischi e regola la pedana in modo che il petto poggi sul cuscinetto.",
+   "Afferra le maniglie con la presa desiderata e solleva la leva dal supporto.",
+   "Tira verso il petto portando i gomiti indietro.",
+   "Abbassa lentamente fino a braccia distese."
+  ],
+  "commonMistakes": [
+   "Spingere con le gambe",
+   "Staccare il petto dal cuscinetto",
+   "Ritorno troppo veloce"
+  ],
+  "safety": "Regola sedile e appoggi prima di iniziare e accompagna sempre il carico nel ritorno, senza lasciarlo cadere.",
+  "jointStress": {},
+  "defaultRepRange": [
+   8,
+   12
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "inverted_row",
+  "nameIt": "Rematore inverso",
+  "nameEn": "Inverted Row",
+  "synonyms": [
+   "Australian pull-up",
+   "Trazioni orizzontali"
+  ],
+  "description": "Trazione orizzontale a corpo libero sotto una barra bassa: ottima per principianti e come progressione verso le trazioni.",
+  "primaryMuscles": [
+   "UPPER_BACK",
+   "LATS"
+  ],
+  "secondaryMuscles": [
+   "BICEPS",
+   "REAR_DELTS",
+   "ABS",
+   "GLUTES"
+  ],
+  "pattern": "HORIZONTAL_PULL",
+  "equipment": [
+   "BARBELL",
+   "SQUAT_RACK"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "COMPOUND",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Fissa un bilanciere nel rack all'altezza della vita e sdraiati sotto di esso.",
+   "Afferra la barra con presa prona e tieni il corpo rigido dai talloni alle spalle.",
+   "Tira il petto verso la barra stringendo le scapole.",
+   "Scendi in modo controllato fino a braccia distese."
+  ],
+  "commonMistakes": [
+   "Far cedere le anche",
+   "Spingere il mento verso la barra",
+   "Ripetizioni a metà"
+  ],
+  "safety": "Verifica che la barra sia ben bloccata nei supporti prima di appenderti.",
+  "jointStress": {
+   "SHOULDER": 1
+  },
+  "defaultRepRange": [
+   8,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "suspension_trainer_row",
+  "nameIt": "Rematore al TRX",
+  "nameEn": "Suspension Trainer Row",
+  "synonyms": [
+   "TRX row",
+   "Rematore in sospensione"
+  ],
+  "description": "Rematore a corpo libero con cinghie in sospensione: l'intensità si regola semplicemente variando l'inclinazione del corpo.",
+  "primaryMuscles": [
+   "UPPER_BACK",
+   "LATS"
+  ],
+  "secondaryMuscles": [
+   "BICEPS",
+   "REAR_DELTS",
+   "ABS"
+  ],
+  "pattern": "HORIZONTAL_PULL",
+  "equipment": [
+   "SUSPENSION_TRAINER"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "COMPOUND",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Afferra le maniglie e inclinati all'indietro con le braccia tese e il corpo rigido.",
+   "Avvicina i piedi all'ancoraggio per aumentare la difficoltà.",
+   "Tira il petto verso le maniglie portando i gomiti indietro.",
+   "Torna lentamente alla posizione iniziale."
+  ],
+  "commonMistakes": [
+   "Bacino che cede verso il basso",
+   "Polsi piegati",
+   "Discesa incontrollata"
+  ],
+  "safety": "Controlla che il punto di ancoraggio sia solido e che le cinghie siano regolate alla stessa lunghezza.",
+  "jointStress": {
+   "SHOULDER": 1
+  },
+  "defaultRepRange": [
+   8,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "band_seated_row",
+  "nameIt": "Rematore con elastico",
+  "nameEn": "Band Seated Row",
+  "synonyms": [
+   "Rematore seduto con elastico"
+  ],
+  "description": "Rematore da seduti a terra con elastico avvolto ai piedi o ancorato davanti: semplice e adatto all'allenamento a casa.",
+  "primaryMuscles": [
+   "UPPER_BACK",
+   "LATS"
+  ],
+  "secondaryMuscles": [
+   "BICEPS",
+   "REAR_DELTS"
+  ],
+  "pattern": "HORIZONTAL_PULL",
+  "equipment": [
+   "RESISTANCE_BAND"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "COMPOUND",
+  "logging": "WEIGHT_REPS",
+  "loadType": "BAND",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Siediti a terra con le gambe tese e avvolgi l'elastico sotto le piante dei piedi.",
+   "Afferra le estremità con le braccia tese e il busto eretto.",
+   "Tira verso l'addome stringendo le scapole.",
+   "Torna lentamente resistendo alla tensione."
+  ],
+  "commonMistakes": [
+   "Schiena incurvata",
+   "Rilascio troppo rapido",
+   "Elastico che scivola dai piedi"
+  ],
+  "safety": "Fissa bene l'elastico ai piedi e verifica che non sia danneggiato.",
+  "jointStress": {},
+  "defaultRepRange": [
+   12,
+   20
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "kettlebell_row",
+  "nameIt": "Rematore con kettlebell",
+  "nameEn": "Single-Arm Kettlebell Row",
+  "synonyms": [
+   "Kettlebell row"
+  ],
+  "description": "Rematore monolaterale con kettlebell, con appoggio o in posizione sfalsata: alternativa pratica per allenare la schiena a casa.",
+  "primaryMuscles": [
+   "LATS",
+   "UPPER_BACK"
+  ],
+  "secondaryMuscles": [
+   "BICEPS",
+   "REAR_DELTS",
+   "OBLIQUES"
+  ],
+  "pattern": "HORIZONTAL_PULL",
+  "equipment": [
+   "KETTLEBELL"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "COMPOUND",
+  "logging": "WEIGHT_REPS",
+  "loadType": "KETTLEBELL",
+  "unilateral": true,
+  "homeFriendly": true,
+  "instructions": [
+   "Mettiti in posizione sfalsata con una mano appoggiata sul ginocchio anteriore o su un supporto.",
+   "Afferra la kettlebell con l'altra mano mantenendo la schiena neutra.",
+   "Tira la kettlebell verso l'anca portando il gomito indietro.",
+   "Abbassa lentamente e completa la serie prima di cambiare lato."
+  ],
+  "commonMistakes": [
+   "Torsione del busto",
+   "Schiena arrotondata",
+   "Tirare verso la spalla"
+  ],
+  "safety": "Mantieni la schiena in posizione neutra per tutta la serie e scegli un carico che ti permetta di non perdere la postura.",
+  "jointStress": {
+   "LOWER_BACK": 1
+  },
+  "defaultRepRange": [
+   8,
+   12
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "meadows_row",
+  "nameIt": "Meadows row",
+  "nameEn": "Meadows Row",
+  "synonyms": [
+   "Rematore landmine a un braccio"
+  ],
+  "description": "Rematore monolaterale con presa all'estremità di un bilanciere ancorato: ampio allungamento per dorsali e parte alta della schiena.",
+  "primaryMuscles": [
+   "LATS",
+   "UPPER_BACK"
+  ],
+  "secondaryMuscles": [
+   "REAR_DELTS",
+   "BICEPS",
+   "FOREARMS",
+   "LOWER_BACK"
+  ],
+  "pattern": "HORIZONTAL_PULL",
+  "equipment": [
+   "BARBELL",
+   "PLATE"
+  ],
+  "difficulty": "ADVANCED",
+  "type": "COMPOUND",
+  "logging": "WEIGHT_REPS",
+  "loadType": "PLATE_LOADED",
+  "unilateral": true,
+  "homeFriendly": false,
+  "instructions": [
+   "Mettiti perpendicolare al bilanciere ancorato, con il piede anteriore vicino all'estremità caricata.",
+   "Appoggia l'avambraccio sul ginocchio anteriore e afferra la punta della barra con presa prona.",
+   "Tira la barra in alto e indietro portando il gomito sopra il busto.",
+   "Abbassa in modo controllato e cambia lato a fine serie."
+  ],
+  "commonMistakes": [
+   "Ruotare il busto per sollevare il peso",
+   "Schiena arrotondata",
+   "Carico eccessivo che riduce l'ampiezza"
+  ],
+  "safety": "Mantieni la schiena in posizione neutra per tutta la serie e scegli un carico che ti permetta di non perdere la postura.",
+  "jointStress": {
+   "LOWER_BACK": 1,
+   "ELBOW": 1
+  },
+  "defaultRepRange": [
+   8,
+   12
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "smith_machine_row",
+  "nameIt": "Rematore al Smith machine",
+  "nameEn": "Smith Machine Row",
+  "synonyms": [
+   "Rematore al multipower"
+  ],
+  "description": "Rematore a busto flesso con bilanciere guidato: traiettoria stabile e facilità nel riporre il carico.",
+  "primaryMuscles": [
+   "LATS",
+   "UPPER_BACK"
+  ],
+  "secondaryMuscles": [
+   "REAR_DELTS",
+   "BICEPS",
+   "LOWER_BACK"
+  ],
+  "pattern": "HORIZONTAL_PULL",
+  "equipment": [
+   "SMITH_MACHINE"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "COMPOUND",
+  "logging": "WEIGHT_REPS",
+  "loadType": "SMITH",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Regola i fermi del Smith machine all'altezza delle ginocchia.",
+   "Afferra la barra con presa prona, piega le anche e mantieni la schiena neutra.",
+   "Sblocca la barra e tirala verso l'ombelico.",
+   "Abbassa lentamente e riaggancia la barra a fine serie."
+  ],
+  "commonMistakes": [
+   "Posizione dei piedi troppo lontana dalla barra",
+   "Schiena arrotondata",
+   "Uso dello slancio"
+  ],
+  "safety": "Mantieni la schiena in posizione neutra per tutta la serie e scegli un carico che ti permetta di non perdere la postura.",
+  "jointStress": {
+   "LOWER_BACK": 1
+  },
+  "defaultRepRange": [
+   8,
+   12
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "renegade_row",
+  "nameIt": "Rematore renegade",
+  "nameEn": "Renegade Row",
+  "synonyms": [
+   "Plank row",
+   "Rematore in plank"
+  ],
+  "description": "Rematore alternato in posizione di plank sui manubri: combina il lavoro della schiena con la stabilità anti-rotazione del core.",
+  "primaryMuscles": [
+   "UPPER_BACK",
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "LATS",
+   "OBLIQUES",
+   "TRICEPS",
+   "CHEST"
+  ],
+  "pattern": "HORIZONTAL_PULL",
+  "equipment": [
+   "DUMBBELL"
+  ],
+  "difficulty": "INTERMEDIATE",
+  "type": "COMPOUND",
+  "logging": "WEIGHT_REPS",
+  "loadType": "DUMBBELL",
+  "unilateral": true,
+  "homeFriendly": true,
+  "instructions": [
+   "Mettiti in plank a braccia tese con le mani sui manubri e i piedi più larghi delle anche.",
+   "Contrai addome e glutei per bloccare il bacino.",
+   "Tira un manubrio verso il fianco senza ruotare le anche.",
+   "Riappoggialo con controllo e alterna il lato."
+  ],
+  "commonMistakes": [
+   "Ruotare il bacino a ogni ripetizione",
+   "Bacino che cede",
+   "Manubri instabili o rotondi"
+  ],
+  "safety": "Usa manubri a base piatta e un carico che ti permetta di mantenere il corpo stabile.",
+  "jointStress": {
+   "WRIST": 1,
+   "SHOULDER": 1
+  },
+  "defaultRepRange": [
+   6,
+   12
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "machine_high_row",
+  "nameIt": "Rematore alto alla macchina",
+  "nameEn": "Machine High Row",
+  "synonyms": [
+   "High row",
+   "Iso-lateral high row"
+  ],
+  "description": "Trazione su macchina con traiettoria dall'alto verso il basso e indietro, a metà tra pulldown e rematore.",
+  "primaryMuscles": [
+   "LATS",
+   "UPPER_BACK"
+  ],
+  "secondaryMuscles": [
+   "REAR_DELTS",
+   "BICEPS"
+  ],
+  "pattern": "HORIZONTAL_PULL",
+  "equipment": [
+   "MACHINE"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "COMPOUND",
+  "logging": "WEIGHT_REPS",
+  "loadType": "MACHINE",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Regola il sedile in modo da raggiungere le maniglie a braccia tese.",
+   "Blocca le cosce sotto il cuscinetto e afferra le impugnature.",
+   "Tira verso il basso e indietro portando i gomiti dietro al busto.",
+   "Ritorna lentamente fino all'allungamento."
+  ],
+  "commonMistakes": [
+   "Inclinare troppo il busto",
+   "Usare carichi che impediscono il controllo",
+   "Spalle che salgono"
+  ],
+  "safety": "Regola sedile e appoggi prima di iniziare e accompagna sempre il carico nel ritorno, senza lasciarlo cadere.",
+  "jointStress": {},
+  "defaultRepRange": [
+   8,
+   12
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "barbell_shrug",
+  "nameIt": "Scrollate con bilanciere",
+  "nameEn": "Barbell Shrug",
+  "synonyms": [
+   "Shrug con bilanciere"
+  ],
+  "description": "Esercizio di isolamento per il trapezio superiore che consiste nell'elevare le spalle sostenendo un bilanciere.",
+  "primaryMuscles": [
+   "TRAPS"
+  ],
+  "secondaryMuscles": [
+   "FOREARMS",
+   "UPPER_BACK"
+  ],
+  "pattern": "SHRUG",
+  "equipment": [
+   "BARBELL"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "ISOLATION",
+  "logging": "WEIGHT_REPS",
+  "loadType": "BARBELL",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Tieni il bilanciere davanti alle cosce con presa prona alla larghezza delle spalle.",
+   "Mantieni braccia distese e busto eretto.",
+   "Solleva le spalle verso le orecchie e mantieni un istante.",
+   "Abbassa lentamente fino al completo rilascio."
+  ],
+  "commonMistakes": [
+   "Ruotare le spalle in cerchio",
+   "Piegare i gomiti",
+   "Spingere la testa in avanti"
+  ],
+  "safety": "Usa un carico gestibile senza strappi e tieni il collo in posizione neutra durante tutto il movimento.",
+  "jointStress": {
+   "NECK": 1
+  },
+  "defaultRepRange": [
+   10,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "dumbbell_shrug",
+  "nameIt": "Scrollate con manubri",
+  "nameEn": "Dumbbell Shrug",
+  "synonyms": [
+   "Shrug con manubri"
+  ],
+  "description": "Scrollate con un manubrio per mano ai lati del corpo: traiettoria naturale e adatta anche all'allenamento a casa.",
+  "primaryMuscles": [
+   "TRAPS"
+  ],
+  "secondaryMuscles": [
+   "FOREARMS"
+  ],
+  "pattern": "SHRUG",
+  "equipment": [
+   "DUMBBELL"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "ISOLATION",
+  "logging": "WEIGHT_REPS",
+  "loadType": "DUMBBELL",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Stai in piedi con un manubrio per mano lungo i fianchi.",
+   "Mantieni il busto dritto e lo sguardo in avanti.",
+   "Alza le spalle il più possibile verso le orecchie.",
+   "Abbassa lentamente controllando il peso."
+  ],
+  "commonMistakes": [
+   "Usare slancio con le gambe",
+   "Movimento troppo corto",
+   "Collo proteso in avanti"
+  ],
+  "safety": "Usa un carico gestibile senza strappi e tieni il collo in posizione neutra durante tutto il movimento.",
+  "jointStress": {
+   "NECK": 1
+  },
+  "defaultRepRange": [
+   10,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "trap_bar_shrug",
+  "nameIt": "Scrollate con trap bar",
+  "nameEn": "Trap Bar Shrug",
+  "synonyms": [
+   "Shrug con trap bar",
+   "Shrug con esagonale"
+  ],
+  "description": "Scrollate con bilanciere esagonale: il carico resta allineato al corpo permettendo di usare pesi elevati con comodità.",
+  "primaryMuscles": [
+   "TRAPS"
+  ],
+  "secondaryMuscles": [
+   "FOREARMS",
+   "UPPER_BACK"
+  ],
+  "pattern": "SHRUG",
+  "equipment": [
+   "TRAP_BAR"
+  ],
+  "difficulty": "INTERMEDIATE",
+  "type": "ISOLATION",
+  "logging": "WEIGHT_REPS",
+  "loadType": "PLATE_LOADED",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Entra nella trap bar e sollevala dal pavimento con schiena neutra.",
+   "In piedi, mantieni braccia distese e spalle rilassate.",
+   "Eleva le spalle verso le orecchie e mantieni brevemente.",
+   "Abbassa lentamente; a fine serie riappoggia la barra piegando le gambe."
+  ],
+  "commonMistakes": [
+   "Sollevare la barra da terra con la schiena curva",
+   "Piegare le braccia",
+   "Rimbalzare in basso"
+  ],
+  "safety": "Usa un carico gestibile senza strappi e tieni il collo in posizione neutra durante tutto il movimento.",
+  "jointStress": {
+   "NECK": 1,
+   "LOWER_BACK": 1
+  },
+  "defaultRepRange": [
+   8,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "smith_machine_shrug",
+  "nameIt": "Scrollate al Smith machine",
+  "nameEn": "Smith Machine Shrug",
+  "synonyms": [
+   "Shrug al multipower"
+  ],
+  "description": "Scrollate con bilanciere guidato: traiettoria fissa e facile da riporre, utile per lavorare sul trapezio in sicurezza.",
+  "primaryMuscles": [
+   "TRAPS"
+  ],
+  "secondaryMuscles": [
+   "FOREARMS"
+  ],
+  "pattern": "SHRUG",
+  "equipment": [
+   "SMITH_MACHINE"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "ISOLATION",
+  "logging": "WEIGHT_REPS",
+  "loadType": "SMITH",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Regola la barra all'altezza delle cosce e afferrala con presa prona.",
+   "Sblocca la barra mantenendo il corpo eretto vicino ad essa.",
+   "Alza le spalle verso le orecchie e mantieni un istante.",
+   "Abbassa lentamente e riaggancia la barra a fine serie."
+  ],
+  "commonMistakes": [
+   "Corpo troppo distante dalla barra",
+   "Movimento a scatti",
+   "Gomiti piegati"
+  ],
+  "safety": "Usa un carico gestibile senza strappi e tieni il collo in posizione neutra durante tutto il movimento.",
+  "jointStress": {
+   "NECK": 1
+  },
+  "defaultRepRange": [
+   10,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "cable_shrug",
+  "nameIt": "Scrollate al cavo",
+  "nameEn": "Cable Shrug",
+  "synonyms": [
+   "Shrug ai cavi"
+  ],
+  "description": "Scrollate con barra o maniglie al cavo basso: offre una tensione costante sul trapezio lungo tutto il movimento.",
+  "primaryMuscles": [
+   "TRAPS"
+  ],
+  "secondaryMuscles": [
+   "FOREARMS"
+  ],
+  "pattern": "SHRUG",
+  "equipment": [
+   "CABLE"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "ISOLATION",
+  "logging": "WEIGHT_REPS",
+  "loadType": "CABLE",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Aggancia una barra dritta al cavo basso e afferrala con le braccia tese.",
+   "Fai un piccolo passo indietro mantenendo il busto eretto.",
+   "Eleva le spalle verso le orecchie.",
+   "Abbassa con controllo fino all'allungamento."
+  ],
+  "commonMistakes": [
+   "Inclinarsi in avanti",
+   "Spalle che ruotano",
+   "Ritorno troppo rapido"
+  ],
+  "safety": "Usa un carico gestibile senza strappi e tieni il collo in posizione neutra durante tutto il movimento.",
+  "jointStress": {
+   "NECK": 1
+  },
+  "defaultRepRange": [
+   12,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "back_extension_45",
+  "nameIt": "Hyperextension a 45 gradi",
+  "nameEn": "45-Degree Back Extension",
+  "synonyms": [
+   "Iperestensioni a 45°",
+   "Back extension"
+  ],
+  "description": "Estensione del busto su panca inclinata a 45 gradi: rinforza erettori spinali, glutei e femorali.",
+  "primaryMuscles": [
+   "LOWER_BACK",
+   "GLUTES"
+  ],
+  "secondaryMuscles": [
+   "HAMSTRINGS"
+  ],
+  "pattern": "HIP_EXTENSION",
+  "equipment": [
+   "MACHINE"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "COMPOUND",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Regola il cuscinetto in modo che il bordo sia appena sotto le creste iliache.",
+   "Blocca i talloni e incrocia le braccia sul petto.",
+   "Scendi piegando le anche mantenendo la schiena neutra.",
+   "Risali fino ad allineare busto e gambe, senza iperestendere la zona lombare."
+  ],
+  "commonMistakes": [
+   "Inarcare la schiena oltre la linea del corpo",
+   "Movimento troppo rapido",
+   "Cuscinetto regolato troppo in alto"
+  ],
+  "safety": "Risali solo fino all'allineamento del corpo e aggiungi carico esterno solo dopo aver consolidato la tecnica.",
+  "jointStress": {
+   "LOWER_BACK": 1
+  },
+  "defaultRepRange": [
+   10,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "back_extension_90",
+  "nameIt": "Iperestensioni su panca romana",
+  "nameEn": "Roman Chair Back Extension",
+  "synonyms": [
+   "Iperestensioni a 90°",
+   "Hyperextension orizzontale"
+  ],
+  "description": "Estensione del busto su panca orizzontale (90 gradi): range più ampio e impegno maggiore degli erettori rispetto alla versione a 45 gradi.",
+  "primaryMuscles": [
+   "LOWER_BACK"
+  ],
+  "secondaryMuscles": [
+   "GLUTES",
+   "HAMSTRINGS"
+  ],
+  "pattern": "HIP_EXTENSION",
+  "equipment": [
+   "MACHINE"
+  ],
+  "difficulty": "INTERMEDIATE",
+  "type": "COMPOUND",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Posizionati prono sulla panca con le anche sul cuscinetto e i talloni bloccati.",
+   "Incrocia le braccia sul petto o tienile vicino alle tempie.",
+   "Scendi in modo controllato flettendo le anche.",
+   "Risali fino a portare il busto in linea con le gambe."
+  ],
+  "commonMistakes": [
+   "Slanciarsi verso l'alto",
+   "Iperestensione lombare a fine movimento",
+   "Mani che tirano la testa"
+  ],
+  "safety": "Muoviti lentamente e senza strappi, fermandoti all'allineamento busto-gambe.",
+  "jointStress": {
+   "LOWER_BACK": 1
+  },
+  "defaultRepRange": [
+   10,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "reverse_hyperextension_machine",
+  "nameIt": "Reverse hyper alla macchina",
+  "nameEn": "Reverse Hyperextension (Machine)",
+  "synonyms": [
+   "Reverse hyper",
+   "Iperestensioni inverse alla macchina"
+  ],
+  "description": "Il busto resta fermo sulla macchina mentre le gambe si estendono all'indietro: lavora glutei, femorali ed erettori con trazione della colonna.",
+  "primaryMuscles": [
+   "GLUTES",
+   "LOWER_BACK"
+  ],
+  "secondaryMuscles": [
+   "HAMSTRINGS"
+  ],
+  "pattern": "HIP_EXTENSION",
+  "equipment": [
+   "MACHINE",
+   "PLATE"
+  ],
+  "difficulty": "INTERMEDIATE",
+  "type": "COMPOUND",
+  "logging": "WEIGHT_REPS",
+  "loadType": "PLATE_LOADED",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Sdraiati prono sul piano della macchina con le anche sul bordo e afferra le maniglie.",
+   "Aggancia le caviglie alla cinghia del pendolo.",
+   "Solleva le gambe all'indietro fino ad allinearle al busto contraendo i glutei.",
+   "Lascia scendere il pendolo in modo controllato, senza farlo oscillare liberamente."
+  ],
+  "commonMistakes": [
+   "Usare slancio eccessivo",
+   "Iperestendere la schiena in alto",
+   "Carico troppo pesante"
+  ],
+  "safety": "Controlla il pendolo in entrambe le fasi e inizia con carichi leggeri.",
+  "jointStress": {
+   "LOWER_BACK": 1
+  },
+  "defaultRepRange": [
+   10,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "reverse_hyperextension_bench",
+  "nameIt": "Iperestensioni inverse su panca",
+  "nameEn": "Bench Reverse Hyperextension",
+  "synonyms": [
+   "Reverse hyper su panca"
+  ],
+  "description": "Versione a corpo libero della reverse hyper, sdraiati proni su una panca alta: buona per glutei e zona lombare anche senza macchine dedicate.",
+  "primaryMuscles": [
+   "GLUTES",
+   "LOWER_BACK"
+  ],
+  "secondaryMuscles": [
+   "HAMSTRINGS"
+  ],
+  "pattern": "HIP_EXTENSION",
+  "equipment": [
+   "BENCH"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "ISOLATION",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Sdraiati prono su una panca stabile con le anche sul bordo e le gambe fuori.",
+   "Afferra i lati della panca per stabilizzarti.",
+   "Solleva le gambe tese fino all'altezza del busto contraendo i glutei.",
+   "Abbassale lentamente senza toccare terra con slancio."
+  ],
+  "commonMistakes": [
+   "Sollevare le gambe troppo in alto",
+   "Movimento con slancio",
+   "Panca instabile"
+  ],
+  "safety": "Usa una panca ben stabile e solleva le gambe solo fino all'allineamento con il busto.",
+  "jointStress": {
+   "LOWER_BACK": 1
+  },
+  "defaultRepRange": [
+   12,
+   20
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "superman",
+  "nameIt": "Superman",
+  "nameEn": "Superman",
+  "synonyms": [
+   "Superman a terra",
+   "Estensioni a terra"
+  ],
+  "description": "Esercizio a corpo libero da proni che rinforza gli estensori della schiena e i glutei; adatto ai principianti e a casa.",
+  "primaryMuscles": [
+   "LOWER_BACK"
+  ],
+  "secondaryMuscles": [
+   "GLUTES",
+   "UPPER_BACK",
+   "HAMSTRINGS"
+  ],
+  "pattern": "HIP_EXTENSION",
+  "equipment": [
+   "MAT"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "CORE",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Sdraiati prono sul tappetino con braccia distese in avanti.",
+   "Contrai glutei e addome.",
+   "Solleva contemporaneamente braccia, petto e gambe di pochi centimetri.",
+   "Mantieni 1-2 secondi e torna giù lentamente."
+  ],
+  "commonMistakes": [
+   "Sollevarsi troppo inarcando la schiena",
+   "Testa reclinata all'indietro",
+   "Movimenti veloci"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {
+   "LOWER_BACK": 1
+  },
+  "defaultRepRange": [
+   10,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "machine_back_extension",
+  "nameIt": "Back extension alla macchina",
+  "nameEn": "Seated Back Extension Machine",
+  "synonyms": [
+   "Lower back machine",
+   "Estensioni lombari alla macchina"
+  ],
+  "description": "Estensione del busto da seduti su macchina con selettore: permette di dosare il carico in modo preciso.",
+  "primaryMuscles": [
+   "LOWER_BACK"
+  ],
+  "secondaryMuscles": [
+   "GLUTES"
+  ],
+  "pattern": "HIP_EXTENSION",
+  "equipment": [
+   "MACHINE"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "ISOLATION",
+  "logging": "WEIGHT_REPS",
+  "loadType": "MACHINE",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Regola il sedile e l'appoggio in modo che il rullo sia sulla parte alta della schiena.",
+   "Blocca i piedi e incrocia le braccia sul petto.",
+   "Spingi all'indietro il rullo estendendo il busto in modo controllato.",
+   "Ritorna lentamente nella posizione iniziale."
+  ],
+  "commonMistakes": [
+   "Usare slancio",
+   "Estendere oltre la posizione eretta",
+   "Carico eccessivo"
+  ],
+  "safety": "Usa carichi moderati e movimenti lenti, senza forzare l'estensione finale.",
+  "jointStress": {
+   "LOWER_BACK": 1
+  },
+  "defaultRepRange": [
+   10,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "plank",
+  "nameIt": "Plank",
+  "nameEn": "Forearm Plank",
+  "synonyms": [
+   "Plank sugli avambracci",
+   "Tenuta prona"
+  ],
+  "description": "Esercizio isometrico di base per il core che allena la capacità di resistere all'estensione della colonna.",
+  "primaryMuscles": [
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "OBLIQUES",
+   "GLUTES",
+   "FRONT_DELTS"
+  ],
+  "pattern": "CORE_ANTI_EXTENSION",
+  "equipment": [
+   "MAT"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "CORE",
+  "logging": "DURATION",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Appoggia gli avambracci a terra con i gomiti sotto le spalle.",
+   "Distendi le gambe appoggiandoti sulle punte dei piedi.",
+   "Allinea testa, busto e gambe contraendo addome e glutei.",
+   "Mantieni la posizione respirando in modo regolare."
+  ],
+  "commonMistakes": [
+   "Bacino che cede verso il basso",
+   "Glutei troppo alti",
+   "Trattenere il respiro"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {
+   "SHOULDER": 1
+  },
+  "defaultRepRange": [
+   20,
+   60
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "high_plank",
+  "nameIt": "Plank a braccia tese",
+  "nameEn": "High Plank",
+  "synonyms": [
+   "Plank sulle mani",
+   "Straight-arm plank"
+  ],
+  "description": "Tenuta isometrica in posizione di piegamento: allena core, spalle e stabilità del cingolo scapolare.",
+  "primaryMuscles": [
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "FRONT_DELTS",
+   "TRICEPS",
+   "CHEST",
+   "GLUTES"
+  ],
+  "pattern": "CORE_ANTI_EXTENSION",
+  "equipment": [
+   "MAT"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "CORE",
+  "logging": "DURATION",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Appoggia le mani a terra sotto le spalle e distendi le gambe.",
+   "Spingi il pavimento allontanando le scapole.",
+   "Mantieni il corpo in linea contraendo addome e glutei.",
+   "Tieni la posizione per il tempo stabilito."
+  ],
+  "commonMistakes": [
+   "Gomiti iperestesi e bloccati",
+   "Bacino che cade",
+   "Spalle troppo avanti rispetto alle mani"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {
+   "WRIST": 1,
+   "SHOULDER": 1
+  },
+  "defaultRepRange": [
+   20,
+   60
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "side_plank",
+  "nameIt": "Plank laterale",
+  "nameEn": "Side Plank",
+  "synonyms": [
+   "Side plank",
+   "Tenuta laterale"
+  ],
+  "description": "Tenuta isometrica sul fianco che allena gli obliqui e la stabilità laterale del tronco.",
+  "primaryMuscles": [
+   "OBLIQUES"
+  ],
+  "secondaryMuscles": [
+   "ABS",
+   "GLUTES",
+   "ABDUCTORS"
+  ],
+  "pattern": "CORE_LATERAL",
+  "equipment": [
+   "MAT"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "CORE",
+  "logging": "DURATION",
+  "loadType": "BODYWEIGHT",
+  "unilateral": true,
+  "homeFriendly": true,
+  "instructions": [
+   "Sdraiati sul fianco e appoggia l'avambraccio con il gomito sotto la spalla.",
+   "Sovrapponi i piedi o mettili uno davanti all'altro.",
+   "Solleva il bacino fino ad allineare testa, busto e gambe.",
+   "Mantieni la posizione e poi ripeti sull'altro lato."
+  ],
+  "commonMistakes": [
+   "Bacino che scende",
+   "Busto ruotato in avanti",
+   "Spalla collassata sul gomito"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {
+   "SHOULDER": 1
+  },
+  "defaultRepRange": [
+   20,
+   45
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "side_plank_knee",
+  "nameIt": "Plank laterale sulle ginocchia",
+  "nameEn": "Kneeling Side Plank",
+  "synonyms": [
+   "Side plank facilitato"
+  ],
+  "description": "Versione semplificata del plank laterale con appoggio sulle ginocchia: ideale per principianti.",
+  "primaryMuscles": [
+   "OBLIQUES"
+  ],
+  "secondaryMuscles": [
+   "ABS",
+   "GLUTES"
+  ],
+  "pattern": "CORE_LATERAL",
+  "equipment": [
+   "MAT"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "CORE",
+  "logging": "DURATION",
+  "loadType": "BODYWEIGHT",
+  "unilateral": true,
+  "homeFriendly": true,
+  "instructions": [
+   "Sdraiati sul fianco con le ginocchia piegate a 90 gradi.",
+   "Appoggia l'avambraccio con il gomito sotto la spalla.",
+   "Solleva il bacino fino ad allineare spalle, anche e ginocchia.",
+   "Mantieni e ripeti sull'altro lato."
+  ],
+  "commonMistakes": [
+   "Anche spinte indietro",
+   "Bacino che cede",
+   "Collo piegato verso il basso"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {},
+  "defaultRepRange": [
+   20,
+   45
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "plank_shoulder_tap",
+  "nameIt": "Plank con tocco spalla",
+  "nameEn": "Plank Shoulder Tap",
+  "synonyms": [
+   "Shoulder tap"
+  ],
+  "description": "Dal plank a braccia tese si tocca alternativamente la spalla opposta: allena la stabilità anti-rotazione del core.",
+  "primaryMuscles": [
+   "ABS",
+   "OBLIQUES"
+  ],
+  "secondaryMuscles": [
+   "FRONT_DELTS",
+   "TRICEPS",
+   "GLUTES"
+  ],
+  "pattern": "CORE_ROTATION",
+  "equipment": [
+   "MAT"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "CORE",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Mettiti in plank a braccia tese con i piedi alla larghezza delle anche.",
+   "Contrai addome e glutei.",
+   "Solleva una mano e tocca la spalla opposta senza far ruotare il bacino.",
+   "Riappoggia la mano e alterna il lato."
+  ],
+  "commonMistakes": [
+   "Bacino che oscilla da un lato all'altro",
+   "Ritmo troppo veloce",
+   "Piedi troppo vicini"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {
+   "WRIST": 1,
+   "SHOULDER": 1
+  },
+  "defaultRepRange": [
+   10,
+   20
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "plank_up_down",
+  "nameIt": "Plank su e giù",
+  "nameEn": "Plank Up-Down",
+  "synonyms": [
+   "Up-down plank",
+   "Plank walk-up"
+  ],
+  "description": "Si passa alternativamente dal plank sugli avambracci a quello sulle mani: allena core, spalle e tricipiti.",
+  "primaryMuscles": [
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "TRICEPS",
+   "FRONT_DELTS",
+   "OBLIQUES"
+  ],
+  "pattern": "CORE_ANTI_EXTENSION",
+  "equipment": [
+   "MAT"
+  ],
+  "difficulty": "INTERMEDIATE",
+  "type": "CORE",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Parti in plank sugli avambracci con i piedi leggermente divaricati.",
+   "Appoggia una mano e poi l'altra, salendo in plank a braccia tese.",
+   "Riscendi sugli avambracci un braccio alla volta.",
+   "Alterna il braccio che inizia il movimento."
+  ],
+  "commonMistakes": [
+   "Bacino che ruota e oscilla",
+   "Glutei troppo alti",
+   "Movimento affrettato"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {
+   "WRIST": 1,
+   "SHOULDER": 1,
+   "ELBOW": 1
+  },
+  "defaultRepRange": [
+   8,
+   16
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "suspension_body_saw",
+  "nameIt": "Body saw al TRX",
+  "nameEn": "Suspension Trainer Body Saw",
+  "synonyms": [
+   "Body saw",
+   "Plank in sospensione"
+  ],
+  "description": "Plank sugli avambracci con i piedi nelle cinghie, spostando il corpo avanti e indietro: intensa sfida anti-estensione.",
+  "primaryMuscles": [
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "FRONT_DELTS",
+   "OBLIQUES",
+   "LATS"
+  ],
+  "pattern": "CORE_ANTI_EXTENSION",
+  "equipment": [
+   "SUSPENSION_TRAINER"
+  ],
+  "difficulty": "ADVANCED",
+  "type": "CORE",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Inserisci i piedi nelle staffe del TRX e mettiti in plank sugli avambracci.",
+   "Contrai addome e glutei mantenendo il corpo in linea.",
+   "Spingi il corpo indietro dalle spalle di pochi centimetri.",
+   "Ritorna in avanti senza far cedere il bacino."
+  ],
+  "commonMistakes": [
+   "Escursione eccessiva che inarca la schiena",
+   "Bacino che scende",
+   "Movimento troppo rapido"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {
+   "SHOULDER": 1,
+   "LOWER_BACK": 1
+  },
+  "defaultRepRange": [
+   8,
+   12
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "dead_bug",
+  "nameIt": "Dead bug",
+  "nameEn": "Dead Bug",
+  "synonyms": [
+   "Scarafaggio morto"
+  ],
+  "description": "Esercizio a terra di controllo del core in cui si estendono braccio e gamba opposti mantenendo la zona lombare ferma.",
+  "primaryMuscles": [
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "OBLIQUES",
+   "HIP_FLEXORS"
+  ],
+  "pattern": "CORE_ANTI_EXTENSION",
+  "equipment": [
+   "MAT"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "CORE",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Sdraiati supino con braccia tese verso il soffitto e anche e ginocchia a 90 gradi.",
+   "Avvicina le costole al bacino mantenendo la zona lombare a contatto con il tappetino.",
+   "Estendi lentamente un braccio dietro la testa e la gamba opposta verso il pavimento.",
+   "Torna al centro e alterna il lato."
+  ],
+  "commonMistakes": [
+   "Schiena che si stacca dal pavimento",
+   "Movimento troppo veloce",
+   "Trattenere il respiro"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {},
+  "defaultRepRange": [
+   8,
+   12
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "bird_dog",
+  "nameIt": "Bird dog",
+  "nameEn": "Bird Dog",
+  "synonyms": [
+   "Quadrupedia braccio-gamba opposti"
+  ],
+  "description": "Esercizio in quadrupedia che sviluppa stabilità del tronco e coordinazione, coinvolgendo estensori della schiena e glutei.",
+  "primaryMuscles": [
+   "LOWER_BACK",
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "GLUTES",
+   "UPPER_BACK",
+   "OBLIQUES"
+  ],
+  "pattern": "CORE_ANTI_EXTENSION",
+  "equipment": [
+   "MAT"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "CORE",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Mettiti in quadrupedia con mani sotto le spalle e ginocchia sotto le anche.",
+   "Mantieni la schiena neutra e l'addome attivo.",
+   "Estendi un braccio in avanti e la gamba opposta indietro fino all'allineamento con il busto.",
+   "Mantieni un istante, torna giù e alterna il lato."
+  ],
+  "commonMistakes": [
+   "Inarcare la zona lombare",
+   "Ruotare il bacino",
+   "Sollevare la gamba troppo in alto"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {},
+  "defaultRepRange": [
+   8,
+   12
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "cable_pallof_press",
+  "nameIt": "Pallof press al cavo",
+  "nameEn": "Cable Pallof Press",
+  "synonyms": [
+   "Pallof press",
+   "Press anti-rotazione al cavo"
+  ],
+  "description": "Esercizio anti-rotazione in cui si spinge una maniglia lontano dal petto resistendo alla trazione laterale del cavo.",
+  "primaryMuscles": [
+   "OBLIQUES",
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "GLUTES",
+   "FRONT_DELTS"
+  ],
+  "pattern": "CORE_ROTATION",
+  "equipment": [
+   "CABLE"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "CORE",
+  "logging": "WEIGHT_REPS",
+  "loadType": "CABLE",
+  "unilateral": true,
+  "homeFriendly": false,
+  "instructions": [
+   "Regola il cavo all'altezza del petto e mettiti di fianco alla colonna.",
+   "Afferra la maniglia con entrambe le mani al centro del petto, piedi alla larghezza delle spalle.",
+   "Spingi le mani in avanti fino a distendere le braccia senza ruotare il busto.",
+   "Riporta le mani al petto in modo controllato e cambia lato a fine serie."
+  ],
+  "commonMistakes": [
+   "Lasciarsi ruotare verso la colonna",
+   "Posizione troppo vicina al cavo",
+   "Inclinare il busto lateralmente"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {},
+  "defaultRepRange": [
+   10,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "band_pallof_press",
+  "nameIt": "Pallof press con elastico",
+  "nameEn": "Band Pallof Press",
+  "synonyms": [
+   "Pallof press elastico"
+  ],
+  "description": "Versione con elastico del Pallof press, pratica per allenare la stabilità anti-rotazione a casa.",
+  "primaryMuscles": [
+   "OBLIQUES",
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "GLUTES"
+  ],
+  "pattern": "CORE_ROTATION",
+  "equipment": [
+   "RESISTANCE_BAND"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "CORE",
+  "logging": "WEIGHT_REPS",
+  "loadType": "BAND",
+  "unilateral": true,
+  "homeFriendly": true,
+  "instructions": [
+   "Fissa l'elastico all'altezza del petto a un supporto stabile.",
+   "Mettiti di fianco all'ancoraggio tenendo l'elastico al petto con due mani.",
+   "Distendi le braccia in avanti resistendo alla rotazione.",
+   "Torna al petto lentamente e cambia lato a fine serie."
+  ],
+  "commonMistakes": [
+   "Elastico troppo morbido",
+   "Busto che ruota",
+   "Ginocchia bloccate in iperestensione"
+  ],
+  "safety": "Verifica la tenuta dell'ancoraggio e lo stato dell'elastico prima di ogni utilizzo.",
+  "jointStress": {},
+  "defaultRepRange": [
+   10,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "ab_wheel_rollout_kneeling",
+  "nameIt": "Ab wheel dalle ginocchia",
+  "nameEn": "Kneeling Ab Wheel Rollout",
+  "synonyms": [
+   "Ruota per addominali",
+   "Rollout"
+  ],
+  "description": "Si fa rotolare la ruota in avanti dalle ginocchia mantenendo il tronco rigido: esercizio molto efficace di anti-estensione.",
+  "primaryMuscles": [
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "LATS",
+   "OBLIQUES",
+   "HIP_FLEXORS"
+  ],
+  "pattern": "CORE_ANTI_EXTENSION",
+  "equipment": [
+   "AB_WHEEL",
+   "MAT"
+  ],
+  "difficulty": "INTERMEDIATE",
+  "type": "CORE",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Inginocchiati sul tappetino e afferra la ruota sotto le spalle.",
+   "Contrai l'addome e mantieni il bacino leggermente retroverso.",
+   "Fai rotolare la ruota in avanti solo fin dove riesci a non inarcare la schiena.",
+   "Ritorna tirando con addome e dorsali."
+  ],
+  "commonMistakes": [
+   "Inarcare la zona lombare in avanti",
+   "Glutei che restano alti al ritorno",
+   "Escursione eccessiva troppo presto"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {
+   "LOWER_BACK": 1,
+   "SHOULDER": 1
+  },
+  "defaultRepRange": [
+   6,
+   12
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "ab_wheel_rollout_standing",
+  "nameIt": "Ab wheel in piedi",
+  "nameEn": "Standing Ab Wheel Rollout",
+  "synonyms": [
+   "Rollout in piedi"
+  ],
+  "description": "Variante avanzata del rollout partendo in piedi: richiede grande forza del core e dei dorsali.",
+  "primaryMuscles": [
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "LATS",
+   "OBLIQUES",
+   "HIP_FLEXORS",
+   "TRICEPS"
+  ],
+  "pattern": "CORE_ANTI_EXTENSION",
+  "equipment": [
+   "AB_WHEEL"
+  ],
+  "difficulty": "ADVANCED",
+  "type": "CORE",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "In piedi, piega le anche e appoggia la ruota a terra davanti ai piedi.",
+   "Contrai fortemente addome e glutei.",
+   "Fai rotolare la ruota in avanti mantenendo il corpo rigido fino quasi a sfiorare il pavimento.",
+   "Ritorna nella posizione di partenza senza perdere l'allineamento."
+  ],
+  "commonMistakes": [
+   "Cedimento lombare",
+   "Mancanza di controllo in fondo",
+   "Tentarlo senza aver padroneggiato la versione in ginocchio"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {
+   "LOWER_BACK": 2,
+   "SHOULDER": 1
+  },
+  "defaultRepRange": [
+   3,
+   8
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "barbell_rollout",
+  "nameIt": "Rollout con bilanciere",
+  "nameEn": "Barbell Rollout",
+  "synonyms": [
+   "Rollout bilanciere"
+  ],
+  "description": "Rollout eseguito con un bilanciere con dischi rotondi al posto della ruota: stessa sfida anti-estensione.",
+  "primaryMuscles": [
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "LATS",
+   "OBLIQUES",
+   "HIP_FLEXORS"
+  ],
+  "pattern": "CORE_ANTI_EXTENSION",
+  "equipment": [
+   "BARBELL",
+   "PLATE",
+   "MAT"
+  ],
+  "difficulty": "INTERMEDIATE",
+  "type": "CORE",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Carica il bilanciere con dischi rotondi e inginocchiati dietro di esso.",
+   "Afferra la barra alla larghezza delle spalle con addome contratto.",
+   "Fai rotolare il bilanciere in avanti mantenendo il bacino retroverso.",
+   "Torna indietro senza inarcare la schiena."
+  ],
+  "commonMistakes": [
+   "Schiena che si inarca",
+   "Escursione troppo ampia",
+   "Bacino che arretra prima del busto"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {
+   "LOWER_BACK": 1,
+   "SHOULDER": 1
+  },
+  "defaultRepRange": [
+   6,
+   12
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "suspension_fallout",
+  "nameIt": "Fallout al TRX",
+  "nameEn": "Suspension Trainer Fallout",
+  "synonyms": [
+   "TRX rollout",
+   "Fallout"
+  ],
+  "description": "Anti-estensione in piedi con le cinghie: le braccia salgono sopra la testa mentre il corpo si inclina in avanti come un'asse.",
+  "primaryMuscles": [
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "LATS",
+   "FRONT_DELTS",
+   "OBLIQUES"
+  ],
+  "pattern": "CORE_ANTI_EXTENSION",
+  "equipment": [
+   "SUSPENSION_TRAINER"
+  ],
+  "difficulty": "INTERMEDIATE",
+  "type": "CORE",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Afferra le maniglie con le braccia tese davanti a te, rivolto lontano dall'ancoraggio.",
+   "Inclinati in avanti mantenendo il corpo rigido dalle caviglie alla testa.",
+   "Porta le braccia sopra la testa lasciando avanzare il corpo in modo controllato.",
+   "Riporta le braccia davanti usando addome e dorsali."
+  ],
+  "commonMistakes": [
+   "Inarcare la schiena",
+   "Piegare le anche",
+   "Inclinazione eccessiva rispetto al proprio livello"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {
+   "SHOULDER": 1,
+   "LOWER_BACK": 1
+  },
+  "defaultRepRange": [
+   8,
+   12
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "crunch",
+  "nameIt": "Crunch",
+  "nameEn": "Crunch",
+  "synonyms": [
+   "Crunch a terra",
+   "Addominali crunch"
+  ],
+  "description": "Esercizio di base per il retto dell'addome con flessione breve del busto, adatto a tutti i livelli.",
+  "primaryMuscles": [
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "OBLIQUES"
+  ],
+  "pattern": "CORE_FLEXION",
+  "equipment": [
+   "MAT"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "CORE",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Sdraiati supino con ginocchia piegate e piedi appoggiati.",
+   "Porta le mani vicino alle tempie o incrociate sul petto.",
+   "Solleva le scapole da terra avvicinando le costole al bacino.",
+   "Torna giù lentamente senza appoggiare del tutto la testa."
+  ],
+  "commonMistakes": [
+   "Tirare la testa con le mani",
+   "Sollevarsi con slancio",
+   "Espirare nel momento sbagliato"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {
+   "NECK": 1
+  },
+  "defaultRepRange": [
+   12,
+   20
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "bicycle_crunch",
+  "nameIt": "Crunch bicicletta",
+  "nameEn": "Bicycle Crunch",
+  "synonyms": [
+   "Bicycle",
+   "Crunch incrociato"
+  ],
+  "description": "Crunch con rotazione alternata e pedalata delle gambe: coinvolge in modo marcato obliqui e retto dell'addome.",
+  "primaryMuscles": [
+   "OBLIQUES",
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "HIP_FLEXORS"
+  ],
+  "pattern": "CORE_ROTATION",
+  "equipment": [
+   "MAT"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "CORE",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Sdraiati supino con mani alle tempie e gambe sollevate a 90 gradi.",
+   "Solleva le scapole da terra.",
+   "Porta un gomito verso il ginocchio opposto mentre distendi l'altra gamba.",
+   "Alterna il lato in modo controllato."
+  ],
+  "commonMistakes": [
+   "Muovere solo i gomiti senza ruotare il busto",
+   "Ritmo troppo veloce",
+   "Schiena che si inarca con la gamba distesa"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {
+   "NECK": 1
+  },
+  "defaultRepRange": [
+   12,
+   24
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "reverse_crunch",
+  "nameIt": "Crunch inverso",
+  "nameEn": "Reverse Crunch",
+  "synonyms": [
+   "Reverse crunch"
+  ],
+  "description": "Crunch in cui è il bacino ad avvicinarsi al petto: enfatizza la porzione inferiore dell'addome.",
+  "primaryMuscles": [
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "HIP_FLEXORS",
+   "OBLIQUES"
+  ],
+  "pattern": "CORE_FLEXION",
+  "equipment": [
+   "MAT"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "CORE",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Sdraiati supino con le braccia lungo i fianchi e le ginocchia piegate sopra le anche.",
+   "Contrai l'addome e arrotonda il bacino sollevandolo leggermente da terra.",
+   "Porta le ginocchia verso il petto senza slancio.",
+   "Torna giù lentamente fino all'appoggio del bacino."
+  ],
+  "commonMistakes": [
+   "Usare lo slancio delle gambe",
+   "Spingere con le mani a terra",
+   "Scendere di colpo"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {},
+  "defaultRepRange": [
+   10,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "decline_crunch",
+  "nameIt": "Crunch su panca declinata",
+  "nameEn": "Decline Crunch",
+  "synonyms": [
+   "Crunch declinato"
+  ],
+  "description": "Crunch eseguito su panca declinata con piedi bloccati: aumenta la resistenza rispetto al crunch a terra.",
+  "primaryMuscles": [
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "OBLIQUES",
+   "HIP_FLEXORS"
+  ],
+  "pattern": "CORE_FLEXION",
+  "equipment": [
+   "BENCH"
+  ],
+  "difficulty": "INTERMEDIATE",
+  "type": "CORE",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Blocca i piedi sotto i rulli della panca declinata e sdraiati.",
+   "Porta le mani al petto o alle tempie.",
+   "Arrotola il busto verso l'alto avvicinando le costole al bacino.",
+   "Ritorna lentamente senza appoggiare completamente le spalle."
+  ],
+  "commonMistakes": [
+   "Tirare la testa con le mani",
+   "Salire con la schiena dritta usando i flessori dell'anca",
+   "Discesa incontrollata"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {
+   "NECK": 1
+  },
+  "defaultRepRange": [
+   10,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "machine_crunch",
+  "nameIt": "Crunch alla macchina",
+  "nameEn": "Machine Crunch",
+  "synonyms": [
+   "Ab crunch machine",
+   "Abdominal machine"
+  ],
+  "description": "Crunch da seduti su macchina con selettore: permette di caricare progressivamente gli addominali in modo semplice.",
+  "primaryMuscles": [
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "OBLIQUES"
+  ],
+  "pattern": "CORE_FLEXION",
+  "equipment": [
+   "MACHINE"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "CORE",
+  "logging": "WEIGHT_REPS",
+  "loadType": "MACHINE",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Regola sedile e appoggi in base alla tua altezza.",
+   "Afferra le maniglie e blocca i piedi.",
+   "Fletti il busto in avanti contraendo l'addome.",
+   "Torna lentamente nella posizione iniziale."
+  ],
+  "commonMistakes": [
+   "Spingere con le braccia",
+   "Carico eccessivo che porta a usare i flessori dell'anca",
+   "Ritorno senza controllo"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {},
+  "defaultRepRange": [
+   10,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "cable_crunch",
+  "nameIt": "Crunch al cavo",
+  "nameEn": "Kneeling Cable Crunch",
+  "synonyms": [
+   "Cable crunch",
+   "Crunch in ginocchio al cavo"
+  ],
+  "description": "Crunch in ginocchio con corda al cavo alto: permette di caricare in modo progressivo il retto dell'addome.",
+  "primaryMuscles": [
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "OBLIQUES"
+  ],
+  "pattern": "CORE_FLEXION",
+  "equipment": [
+   "CABLE",
+   "MAT"
+  ],
+  "difficulty": "INTERMEDIATE",
+  "type": "CORE",
+  "logging": "WEIGHT_REPS",
+  "loadType": "CABLE",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Aggancia una corda al cavo alto e inginocchiati di fronte alla colonna.",
+   "Tieni la corda ai lati della testa con le anche ferme.",
+   "Arrotola il busto verso il basso avvicinando i gomiti alle cosce.",
+   "Risali lentamente fino all'allungamento dell'addome."
+  ],
+  "commonMistakes": [
+   "Muovere le anche invece della colonna",
+   "Tirare con le braccia",
+   "Carico troppo pesante"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {},
+  "defaultRepRange": [
+   10,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "sit_up",
+  "nameIt": "Sit-up",
+  "nameEn": "Sit-Up",
+  "synonyms": [
+   "Addominali completi",
+   "Sit up"
+  ],
+  "description": "Flessione completa del busto da supino fino alla posizione seduta: coinvolge addominali e flessori dell'anca.",
+  "primaryMuscles": [
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "HIP_FLEXORS",
+   "OBLIQUES"
+  ],
+  "pattern": "CORE_FLEXION",
+  "equipment": [
+   "MAT"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "CORE",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Sdraiati supino con ginocchia piegate e piedi a terra.",
+   "Incrocia le braccia sul petto.",
+   "Solleva il busto arrotolando la colonna fino a sederti.",
+   "Ritorna giù lentamente vertebra per vertebra."
+  ],
+  "commonMistakes": [
+   "Slancio con le braccia",
+   "Strattonare il collo",
+   "Discesa a peso morto"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {
+   "LOWER_BACK": 1,
+   "NECK": 1
+  },
+  "defaultRepRange": [
+   10,
+   20
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "v_up",
+  "nameIt": "V-up",
+  "nameEn": "V-Up",
+  "synonyms": [
+   "Jackknife",
+   "Crunch a V"
+  ],
+  "description": "Esercizio dinamico in cui busto e gambe tese si sollevano contemporaneamente formando una V.",
+  "primaryMuscles": [
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "HIP_FLEXORS",
+   "OBLIQUES"
+  ],
+  "pattern": "CORE_FLEXION",
+  "equipment": [
+   "MAT"
+  ],
+  "difficulty": "INTERMEDIATE",
+  "type": "CORE",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Sdraiati supino con braccia distese sopra la testa e gambe tese.",
+   "Contrai l'addome.",
+   "Solleva insieme busto e gambe cercando di toccare le punte dei piedi.",
+   "Torna giù lentamente senza appoggiare del tutto."
+  ],
+  "commonMistakes": [
+   "Usare slancio eccessivo",
+   "Inarcare la schiena in discesa",
+   "Piegare molto le ginocchia"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {
+   "LOWER_BACK": 1
+  },
+  "defaultRepRange": [
+   8,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "lying_leg_raise",
+  "nameIt": "Sollevamento gambe a terra",
+  "nameEn": "Lying Leg Raise",
+  "synonyms": [
+   "Leg raise",
+   "Alzate gambe da supino"
+  ],
+  "description": "Da supini si sollevano le gambe tese controllando il bacino: allena addome e flessori dell'anca.",
+  "primaryMuscles": [
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "HIP_FLEXORS"
+  ],
+  "pattern": "CORE_FLEXION",
+  "equipment": [
+   "MAT"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "CORE",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Sdraiati supino con le braccia lungo i fianchi o le mani sotto i glutei.",
+   "Mantieni la zona lombare a contatto con il tappetino.",
+   "Solleva le gambe tese fino alla verticale.",
+   "Abbassale lentamente fermandoti prima che la schiena si inarchi."
+  ],
+  "commonMistakes": [
+   "Lombare che si stacca da terra",
+   "Slancio delle gambe",
+   "Discesa troppo rapida"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {
+   "LOWER_BACK": 1
+  },
+  "defaultRepRange": [
+   10,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "hanging_knee_raise",
+  "nameIt": "Hanging knee raise",
+  "nameEn": "Hanging Knee Raise",
+  "synonyms": [
+   "Sollevamento ginocchia alla sbarra",
+   "Knee raise appeso"
+  ],
+  "description": "Da appesi alla sbarra si portano le ginocchia verso il petto: allena addome, flessori dell'anca e presa.",
+  "primaryMuscles": [
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "HIP_FLEXORS",
+   "FOREARMS",
+   "OBLIQUES"
+  ],
+  "pattern": "CORE_FLEXION",
+  "equipment": [
+   "PULL_UP_BAR"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "CORE",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Appenditi alla sbarra con presa prona e spalle attive.",
+   "Stabilizza il corpo evitando oscillazioni.",
+   "Porta le ginocchia verso il petto arrotondando leggermente il bacino.",
+   "Abbassa le gambe lentamente."
+  ],
+  "commonMistakes": [
+   "Dondolare con il corpo",
+   "Sollevare solo le cosce senza coinvolgere il bacino",
+   "Scendere di colpo"
+  ],
+  "safety": "Usa una sbarra stabile e ben fissata, scendi sempre in modo controllato e interrompi la serie se la tecnica peggiora.",
+  "jointStress": {
+   "SHOULDER": 1
+  },
+  "defaultRepRange": [
+   8,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "hanging_leg_raise",
+  "nameIt": "Sollevamento gambe alla sbarra",
+  "nameEn": "Hanging Leg Raise",
+  "synonyms": [
+   "Leg raise alla sbarra",
+   "Alzate gambe tese appeso"
+  ],
+  "description": "Variante più impegnativa con gambe tese sollevate da appesi: richiede forza addominale e controllo del corpo.",
+  "primaryMuscles": [
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "HIP_FLEXORS",
+   "FOREARMS",
+   "OBLIQUES"
+  ],
+  "pattern": "CORE_FLEXION",
+  "equipment": [
+   "PULL_UP_BAR"
+  ],
+  "difficulty": "INTERMEDIATE",
+  "type": "CORE",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Appenditi alla sbarra con presa salda e spalle attive.",
+   "Mantieni le gambe tese e unite.",
+   "Solleva le gambe almeno fino all'orizzontale, arrotondando il bacino.",
+   "Abbassa lentamente controllando l'oscillazione."
+  ],
+  "commonMistakes": [
+   "Slancio del corpo",
+   "Piegare le ginocchia per compensare",
+   "Discesa rapida"
+  ],
+  "safety": "Usa una sbarra stabile e ben fissata, scendi sempre in modo controllato e interrompi la serie se la tecnica peggiora.",
+  "jointStress": {
+   "SHOULDER": 1,
+   "LOWER_BACK": 1
+  },
+  "defaultRepRange": [
+   6,
+   12
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "captains_chair_knee_raise",
+  "nameIt": "Knee raise alla sedia romana",
+  "nameEn": "Captain's Chair Knee Raise",
+  "synonyms": [
+   "Captain's chair",
+   "Sollevamento ginocchia alle parallele"
+  ],
+  "description": "Sollevamento delle ginocchia con avambracci appoggiati sulla sedia romana: schiena sostenuta e minore richiesta di presa.",
+  "primaryMuscles": [
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "HIP_FLEXORS",
+   "OBLIQUES"
+  ],
+  "pattern": "CORE_FLEXION",
+  "equipment": [
+   "DIP_STATION"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "CORE",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Appoggia gli avambracci sui supporti e la schiena allo schienale.",
+   "Lascia pendere le gambe rilassate.",
+   "Porta le ginocchia verso il petto staccando leggermente il bacino dallo schienale.",
+   "Abbassa le gambe lentamente."
+  ],
+  "commonMistakes": [
+   "Dondolare le gambe",
+   "Spalle sollevate verso le orecchie",
+   "Movimento troppo corto"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {
+   "SHOULDER": 1
+  },
+  "defaultRepRange": [
+   10,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "toes_to_bar",
+  "nameIt": "Toes to bar",
+  "nameEn": "Toes-to-Bar",
+  "synonyms": [
+   "Piedi alla sbarra",
+   "T2B"
+  ],
+  "description": "Da appesi alla sbarra si portano le punte dei piedi a toccare la barra: esercizio avanzato di forza e controllo del core.",
+  "primaryMuscles": [
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "HIP_FLEXORS",
+   "LATS",
+   "FOREARMS",
+   "OBLIQUES"
+  ],
+  "pattern": "CORE_FLEXION",
+  "equipment": [
+   "PULL_UP_BAR"
+  ],
+  "difficulty": "ADVANCED",
+  "type": "CORE",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Appenditi alla sbarra con presa prona alla larghezza delle spalle.",
+   "Attiva i dorsali spingendo leggermente la sbarra verso il basso.",
+   "Solleva le gambe fino a toccare la barra con le punte dei piedi.",
+   "Scendi in modo controllato limitando l'oscillazione."
+  ],
+  "commonMistakes": [
+   "Oscillazione incontrollata",
+   "Contatto con la barra solo grazie allo slancio",
+   "Presa che cede"
+  ],
+  "safety": "Usa una sbarra stabile e ben fissata, scendi sempre in modo controllato e interrompi la serie se la tecnica peggiora.",
+  "jointStress": {
+   "SHOULDER": 1,
+   "LOWER_BACK": 1
+  },
+  "defaultRepRange": [
+   5,
+   10
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "russian_twist",
+  "nameIt": "Russian twist",
+  "nameEn": "Russian Twist",
+  "synonyms": [
+   "Torsioni russe",
+   "Twist da seduti"
+  ],
+  "description": "Rotazioni del busto da seduti con piedi sollevati o appoggiati: allena obliqui e controllo rotazionale. Si può aggiungere un peso.",
+  "primaryMuscles": [
+   "OBLIQUES"
+  ],
+  "secondaryMuscles": [
+   "ABS",
+   "HIP_FLEXORS"
+  ],
+  "pattern": "CORE_ROTATION",
+  "equipment": [
+   "MAT"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "CORE",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Siediti con ginocchia piegate e inclina il busto indietro di circa 45 gradi.",
+   "Tieni le mani unite davanti al petto e la schiena lunga.",
+   "Ruota il busto da un lato portando le mani accanto all'anca.",
+   "Ruota dall'altro lato in modo controllato e conta una ripetizione per lato."
+  ],
+  "commonMistakes": [
+   "Muovere solo le braccia",
+   "Schiena incurvata",
+   "Rotazioni troppo veloci"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {
+   "LOWER_BACK": 1
+  },
+  "defaultRepRange": [
+   10,
+   20
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "cable_woodchop_high_to_low",
+  "nameIt": "Woodchop al cavo dall'alto in basso",
+  "nameEn": "High-to-Low Cable Woodchop",
+  "synonyms": [
+   "Woodchop",
+   "Taglialegna al cavo"
+  ],
+  "description": "Movimento diagonale dal cavo alto verso l'anca opposta: allena la rotazione controllata del tronco.",
+  "primaryMuscles": [
+   "OBLIQUES"
+  ],
+  "secondaryMuscles": [
+   "ABS",
+   "FRONT_DELTS",
+   "GLUTES"
+  ],
+  "pattern": "CORE_ROTATION",
+  "equipment": [
+   "CABLE"
+  ],
+  "difficulty": "INTERMEDIATE",
+  "type": "CORE",
+  "logging": "WEIGHT_REPS",
+  "loadType": "CABLE",
+  "unilateral": true,
+  "homeFriendly": false,
+  "instructions": [
+   "Regola il cavo in alto e afferra la maniglia con entrambe le mani, di fianco alla colonna.",
+   "Allarga i piedi e piega leggermente le ginocchia.",
+   "Porta la maniglia in diagonale verso l'anca opposta ruotando busto e anche insieme.",
+   "Ritorna lentamente e cambia lato a fine serie."
+  ],
+  "commonMistakes": [
+   "Tirare solo con le braccia",
+   "Ruotare la colonna senza muovere anche e piedi",
+   "Carico troppo pesante"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {
+   "LOWER_BACK": 1
+  },
+  "defaultRepRange": [
+   10,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "cable_woodchop_low_to_high",
+  "nameIt": "Woodchop al cavo dal basso in alto",
+  "nameEn": "Low-to-High Cable Woodchop",
+  "synonyms": [
+   "Reverse woodchop",
+   "Cable lift"
+  ],
+  "description": "Diagonale dal cavo basso verso l'alto sopra la spalla opposta: rinforza obliqui e catena posteriore in rotazione.",
+  "primaryMuscles": [
+   "OBLIQUES"
+  ],
+  "secondaryMuscles": [
+   "ABS",
+   "GLUTES",
+   "FRONT_DELTS"
+  ],
+  "pattern": "CORE_ROTATION",
+  "equipment": [
+   "CABLE"
+  ],
+  "difficulty": "INTERMEDIATE",
+  "type": "CORE",
+  "logging": "WEIGHT_REPS",
+  "loadType": "CABLE",
+  "unilateral": true,
+  "homeFriendly": false,
+  "instructions": [
+   "Regola il cavo in basso e afferra la maniglia con due mani all'altezza del ginocchio.",
+   "Piega leggermente le gambe mantenendo la schiena neutra.",
+   "Porta la maniglia in diagonale sopra la spalla opposta ruotando le anche.",
+   "Torna in basso in modo controllato e cambia lato a fine serie."
+  ],
+  "commonMistakes": [
+   "Schiena arrotondata in basso",
+   "Movimento a scatti",
+   "Braccia che fanno tutto il lavoro"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {
+   "LOWER_BACK": 1
+  },
+  "defaultRepRange": [
+   10,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "landmine_rotation",
+  "nameIt": "Rotazioni al landmine",
+  "nameEn": "Landmine Rotation",
+  "synonyms": [
+   "Landmine twist",
+   "Arcobaleno al landmine"
+  ],
+  "description": "Si sposta l'estremità di un bilanciere ancorato da un fianco all'altro con braccia tese: lavoro rotazionale per obliqui e spalle.",
+  "primaryMuscles": [
+   "OBLIQUES"
+  ],
+  "secondaryMuscles": [
+   "ABS",
+   "FRONT_DELTS",
+   "GLUTES"
+  ],
+  "pattern": "CORE_ROTATION",
+  "equipment": [
+   "BARBELL",
+   "PLATE"
+  ],
+  "difficulty": "INTERMEDIATE",
+  "type": "CORE",
+  "logging": "WEIGHT_REPS",
+  "loadType": "PLATE_LOADED",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Ancora un'estremità del bilanciere e afferra l'altra con entrambe le mani davanti al petto, braccia tese.",
+   "Mettiti con i piedi alla larghezza delle spalle e addome contratto.",
+   "Porta il bilanciere verso un'anca ruotando busto e piedi in modo coordinato.",
+   "Ripassa dal centro e porta il bilanciere verso l'altra anca."
+  ],
+  "commonMistakes": [
+   "Piegare i gomiti",
+   "Ruotare solo la zona lombare",
+   "Carico eccessivo"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {
+   "LOWER_BACK": 1,
+   "SHOULDER": 1
+  },
+  "defaultRepRange": [
+   8,
+   12
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "hollow_hold",
+  "nameIt": "Hollow hold",
+  "nameEn": "Hollow Body Hold",
+  "synonyms": [
+   "Hollow body",
+   "Tenuta a barchetta"
+  ],
+  "description": "Tenuta isometrica da supini con braccia e gambe sollevate e lombare a terra: base della ginnastica per il controllo del core.",
+  "primaryMuscles": [
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "HIP_FLEXORS",
+   "OBLIQUES"
+  ],
+  "pattern": "CORE_ANTI_EXTENSION",
+  "equipment": [
+   "MAT"
+  ],
+  "difficulty": "INTERMEDIATE",
+  "type": "CORE",
+  "logging": "DURATION",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Sdraiati supino e premi la zona lombare contro il tappetino.",
+   "Solleva spalle e gambe tese da terra portando le braccia sopra la testa.",
+   "Trova la posizione più bassa in cui la schiena resta a contatto con il pavimento.",
+   "Mantieni respirando in modo regolare."
+  ],
+  "commonMistakes": [
+   "Lombare che si stacca",
+   "Collo in tensione",
+   "Gambe troppo basse rispetto al proprio livello"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {
+   "LOWER_BACK": 1
+  },
+  "defaultRepRange": [
+   15,
+   40
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "hollow_rock",
+  "nameIt": "Hollow rock",
+  "nameEn": "Hollow Body Rock",
+  "synonyms": [
+   "Dondolo a barchetta"
+  ],
+  "description": "Partendo dalla posizione hollow si dondola avanti e indietro mantenendo la forma del corpo invariata.",
+  "primaryMuscles": [
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "HIP_FLEXORS",
+   "OBLIQUES"
+  ],
+  "pattern": "CORE_ANTI_EXTENSION",
+  "equipment": [
+   "MAT"
+  ],
+  "difficulty": "ADVANCED",
+  "type": "CORE",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Assumi la posizione hollow con braccia sopra la testa e gambe tese sollevate.",
+   "Blocca la forma del corpo contraendo l'addome.",
+   "Dondola avanti e indietro senza piegare anche o ginocchia.",
+   "Interrompi quando non riesci più a mantenere la forma."
+  ],
+  "commonMistakes": [
+   "Piegare le anche durante il dondolo",
+   "Usare le braccia per creare slancio",
+   "Perdere la curva del corpo"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {
+   "LOWER_BACK": 1
+  },
+  "defaultRepRange": [
+   10,
+   20
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "mountain_climber",
+  "nameIt": "Mountain climber",
+  "nameEn": "Mountain Climber",
+  "synonyms": [
+   "Scalatore",
+   "Climber"
+  ],
+  "description": "Dal plank a braccia tese si portano alternativamente le ginocchia al petto: lavoro dinamico per il core con componente metabolica.",
+  "primaryMuscles": [
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "HIP_FLEXORS",
+   "FRONT_DELTS",
+   "QUADRICEPS",
+   "OBLIQUES"
+  ],
+  "pattern": "CORE_ANTI_EXTENSION",
+  "equipment": [
+   "MAT"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "CORE",
+  "logging": "DURATION",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Mettiti in plank a braccia tese con le mani sotto le spalle.",
+   "Contrai l'addome mantenendo il bacino stabile.",
+   "Porta un ginocchio verso il petto e riportalo indietro.",
+   "Alterna le gambe a ritmo costante senza sollevare il bacino."
+  ],
+  "commonMistakes": [
+   "Bacino troppo alto",
+   "Spalle che arretrano rispetto alle mani",
+   "Ritmo eccessivo a scapito della forma"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {
+   "WRIST": 1,
+   "SHOULDER": 1
+  },
+  "defaultRepRange": [
+   20,
+   45
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "dumbbell_farmers_walk",
+  "nameIt": "Farmer's walk con manubri",
+  "nameEn": "Dumbbell Farmer's Walk",
+  "synonyms": [
+   "Camminata del contadino",
+   "Farmer's carry"
+  ],
+  "description": "Camminata con un manubrio pesante per mano: sviluppa presa, trapezio e stabilità del tronco.",
+  "primaryMuscles": [
+   "FOREARMS",
+   "TRAPS"
+  ],
+  "secondaryMuscles": [
+   "ABS",
+   "OBLIQUES",
+   "UPPER_BACK",
+   "GLUTES"
+  ],
+  "pattern": "CARRY",
+  "equipment": [
+   "DUMBBELL"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "COMPOUND",
+  "logging": "DURATION",
+  "loadType": "DUMBBELL",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Solleva un manubrio per mano piegando le gambe e mantenendo la schiena neutra.",
+   "Stai eretto con spalle basse e addome contratto.",
+   "Cammina a passi corti e regolari guardando in avanti.",
+   "Allo scadere del tempo fermati e appoggia i manubri in modo controllato."
+  ],
+  "commonMistakes": [
+   "Spalle che si arrotondano in avanti",
+   "Passi troppo lunghi",
+   "Busto che si inclina"
+  ],
+  "safety": "Scegli un percorso libero da ostacoli, appoggia i pesi a terra piegando le gambe e mantenendo la schiena neutra.",
+  "jointStress": {
+   "LOWER_BACK": 1
+  },
+  "defaultRepRange": [
+   20,
+   45
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "kettlebell_farmers_walk",
+  "nameIt": "Farmer's walk con kettlebell",
+  "nameEn": "Kettlebell Farmer's Walk",
+  "synonyms": [
+   "Farmer's carry con kettlebell"
+  ],
+  "description": "Camminata con una kettlebell per mano: il manico spesso e la posizione del peso allenano presa e stabilità.",
+  "primaryMuscles": [
+   "FOREARMS",
+   "TRAPS"
+  ],
+  "secondaryMuscles": [
+   "ABS",
+   "OBLIQUES",
+   "UPPER_BACK"
+  ],
+  "pattern": "CARRY",
+  "equipment": [
+   "KETTLEBELL"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "COMPOUND",
+  "logging": "DURATION",
+  "loadType": "KETTLEBELL",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Posiziona le kettlebell ai lati dei piedi e sollevale piegando le gambe.",
+   "Mantieni le braccia distese lungo i fianchi e il petto aperto.",
+   "Cammina con passi controllati senza far oscillare i pesi.",
+   "Fermati e appoggia le kettlebell piegando le ginocchia."
+  ],
+  "commonMistakes": [
+   "Kettlebell che sbattono contro le gambe",
+   "Collo proteso in avanti",
+   "Respirazione trattenuta"
+  ],
+  "safety": "Scegli un percorso libero da ostacoli, appoggia i pesi a terra piegando le gambe e mantenendo la schiena neutra.",
+  "jointStress": {
+   "LOWER_BACK": 1
+  },
+  "defaultRepRange": [
+   20,
+   45
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "trap_bar_farmers_walk",
+  "nameIt": "Farmer's walk con trap bar",
+  "nameEn": "Trap Bar Farmer's Walk",
+  "synonyms": [
+   "Trap bar carry"
+  ],
+  "description": "Camminata con bilanciere esagonale: permette carichi elevati con presa neutra e grande impegno di trapezio e core.",
+  "primaryMuscles": [
+   "FOREARMS",
+   "TRAPS"
+  ],
+  "secondaryMuscles": [
+   "ABS",
+   "GLUTES",
+   "QUADRICEPS",
+   "UPPER_BACK"
+  ],
+  "pattern": "CARRY",
+  "equipment": [
+   "TRAP_BAR"
+  ],
+  "difficulty": "INTERMEDIATE",
+  "type": "COMPOUND",
+  "logging": "DURATION",
+  "loadType": "PLATE_LOADED",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Entra nella trap bar e sollevala come in uno stacco, con schiena neutra.",
+   "Stabilizza la barra prima di partire.",
+   "Cammina a passi corti mantenendo la barra parallela al pavimento.",
+   "Fermati e riappoggia la barra piegando le gambe."
+  ],
+  "commonMistakes": [
+   "Barra che oscilla",
+   "Sollevamento iniziale con schiena curva",
+   "Passi troppo ampi"
+  ],
+  "safety": "Scegli un percorso libero da ostacoli, appoggia i pesi a terra piegando le gambe e mantenendo la schiena neutra.",
+  "jointStress": {
+   "LOWER_BACK": 1,
+   "KNEE": 1
+  },
+  "defaultRepRange": [
+   20,
+   40
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "suitcase_carry",
+  "nameIt": "Suitcase carry",
+  "nameEn": "Suitcase Carry",
+  "synonyms": [
+   "Camminata con valigia",
+   "Farmer's walk a un braccio"
+  ],
+  "description": "Camminata con un solo peso in una mano: allena intensamente obliqui e stabilità laterale del tronco.",
+  "primaryMuscles": [
+   "OBLIQUES"
+  ],
+  "secondaryMuscles": [
+   "FOREARMS",
+   "TRAPS",
+   "ABS",
+   "GLUTES"
+  ],
+  "pattern": "CARRY",
+  "equipment": [
+   "DUMBBELL"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "CORE",
+  "logging": "DURATION",
+  "loadType": "DUMBBELL",
+  "unilateral": true,
+  "homeFriendly": true,
+  "instructions": [
+   "Solleva un manubrio con una mano come se fosse una valigia.",
+   "Stai eretto senza inclinarti verso il lato del peso.",
+   "Cammina con passi regolari mantenendo spalle e bacino allineati.",
+   "Appoggia il peso e ripeti con l'altra mano."
+  ],
+  "commonMistakes": [
+   "Inclinarsi verso il peso",
+   "Spalla che si alza dal lato libero",
+   "Passo irregolare"
+  ],
+  "safety": "Scegli un percorso libero da ostacoli, appoggia i pesi a terra piegando le gambe e mantenendo la schiena neutra.",
+  "jointStress": {
+   "LOWER_BACK": 1
+  },
+  "defaultRepRange": [
+   20,
+   45
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "overhead_carry",
+  "nameIt": "Overhead carry",
+  "nameEn": "Overhead Kettlebell Carry",
+  "synonyms": [
+   "Waiter's walk",
+   "Camminata con peso sopra la testa"
+  ],
+  "description": "Camminata tenendo una kettlebell sopra la testa a braccio teso: allena stabilità di spalla e core.",
+  "primaryMuscles": [
+   "ABS",
+   "OBLIQUES"
+  ],
+  "secondaryMuscles": [
+   "FRONT_DELTS",
+   "SIDE_DELTS",
+   "TRAPS",
+   "TRICEPS"
+  ],
+  "pattern": "CARRY",
+  "equipment": [
+   "KETTLEBELL"
+  ],
+  "difficulty": "INTERMEDIATE",
+  "type": "CORE",
+  "logging": "DURATION",
+  "loadType": "KETTLEBELL",
+  "unilateral": true,
+  "homeFriendly": true,
+  "instructions": [
+   "Porta la kettlebell sopra la testa con il braccio teso e il bicipite vicino all'orecchio.",
+   "Contrai l'addome per evitare di inarcare la schiena.",
+   "Cammina lentamente mantenendo il peso stabile sopra la spalla.",
+   "Abbassa la kettlebell con controllo e cambia lato."
+  ],
+  "commonMistakes": [
+   "Inarcare la zona lombare",
+   "Braccio che si piega o si sposta in avanti",
+   "Carico eccessivo"
+  ],
+  "safety": "Usa un carico che controlli comodamente sopra la testa e abbassalo con calma prima di perdere stabilità.",
+  "jointStress": {
+   "SHOULDER": 2,
+   "LOWER_BACK": 1
+  },
+  "defaultRepRange": [
+   20,
+   40
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "front_rack_carry",
+  "nameIt": "Front rack carry",
+  "nameEn": "Kettlebell Front Rack Carry",
+  "synonyms": [
+   "Rack walk",
+   "Camminata in rack"
+  ],
+  "description": "Camminata con kettlebell tenute in posizione di rack davanti alle spalle: impegna intensamente il core anteriore e la parte alta della schiena.",
+  "primaryMuscles": [
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "UPPER_BACK",
+   "OBLIQUES",
+   "FOREARMS",
+   "BICEPS"
+  ],
+  "pattern": "CARRY",
+  "equipment": [
+   "KETTLEBELL"
+  ],
+  "difficulty": "INTERMEDIATE",
+  "type": "CORE",
+  "logging": "DURATION",
+  "loadType": "KETTLEBELL",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Porta una o due kettlebell in posizione di rack, con gomiti vicini al busto e polsi dritti.",
+   "Mantieni il busto eretto e le costole basse.",
+   "Cammina a passi corti respirando in modo regolare.",
+   "Riporta le kettlebell a terra in modo controllato."
+  ],
+  "commonMistakes": [
+   "Busto che si inclina indietro",
+   "Polsi piegati",
+   "Gomiti troppo aperti"
+  ],
+  "safety": "Scegli un percorso libero da ostacoli, appoggia i pesi a terra piegando le gambe e mantenendo la schiena neutra.",
+  "jointStress": {
+   "WRIST": 1,
+   "LOWER_BACK": 1
+  },
+  "defaultRepRange": [
+   20,
+   45
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "dragon_flag",
+  "nameIt": "Dragon flag",
+  "nameEn": "Dragon Flag",
+  "synonyms": [
+   "Bandiera del drago"
+  ],
+  "description": "Esercizio avanzato su panca in cui il corpo rigido viene abbassato con appoggio solo sulle spalle: forza estrema del core.",
+  "primaryMuscles": [
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "OBLIQUES",
+   "LATS",
+   "HIP_FLEXORS"
+  ],
+  "pattern": "CORE_ANTI_EXTENSION",
+  "equipment": [
+   "BENCH"
+  ],
+  "difficulty": "ADVANCED",
+  "type": "CORE",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Sdraiati sulla panca e afferra con le mani il bordo dietro la testa.",
+   "Solleva gambe e busto fino ad appoggiarti solo sulla parte alta della schiena.",
+   "Abbassa il corpo rigido lentamente senza piegare le anche.",
+   "Fermati prima che la schiena si inarchi e risali."
+  ],
+  "commonMistakes": [
+   "Piegare le anche",
+   "Inarcare la zona lombare",
+   "Discesa incontrollata"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {
+   "LOWER_BACK": 2,
+   "SHOULDER": 1,
+   "NECK": 1
+  },
+  "defaultRepRange": [
+   3,
+   8
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "l_sit",
+  "nameIt": "L-sit",
+  "nameEn": "L-Sit",
+  "synonyms": [
+   "L-sit alle parallele",
+   "Tenuta a L"
+  ],
+  "description": "Tenuta isometrica in appoggio sulle braccia con le gambe tese parallele al pavimento: forza di addome, flessori dell'anca e tricipiti.",
+  "primaryMuscles": [
+   "ABS",
+   "HIP_FLEXORS"
+  ],
+  "secondaryMuscles": [
+   "TRICEPS",
+   "QUADRICEPS",
+   "FRONT_DELTS"
+  ],
+  "pattern": "CORE_FLEXION",
+  "equipment": [
+   "DIP_STATION"
+  ],
+  "difficulty": "ADVANCED",
+  "type": "CORE",
+  "logging": "DURATION",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": false,
+  "instructions": [
+   "Afferra le parallele e solleva il corpo a braccia tese con spalle abbassate.",
+   "Solleva le gambe tese fino all'orizzontale.",
+   "Mantieni le ginocchia distese e le punte dei piedi tese.",
+   "Tieni la posizione e scendi con controllo."
+  ],
+  "commonMistakes": [
+   "Spalle che salgono verso le orecchie",
+   "Gambe che scendono sotto l'orizzontale",
+   "Ginocchia piegate"
+  ],
+  "safety": "Esegui la tenuta su supporti stabili e scendi con calma quando non riesci più a mantenere la posizione.",
+  "jointStress": {
+   "WRIST": 1,
+   "SHOULDER": 1
+  },
+  "defaultRepRange": [
+   10,
+   30
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "flutter_kicks",
+  "nameIt": "Flutter kicks",
+  "nameEn": "Flutter Kicks",
+  "synonyms": [
+   "Sforbiciate verticali",
+   "Battuta di gambe"
+  ],
+  "description": "Da supini si muovono le gambe tese in alternanza su e giù a breve ampiezza: lavoro di resistenza per addome e flessori.",
+  "primaryMuscles": [
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "HIP_FLEXORS",
+   "QUADRICEPS"
+  ],
+  "pattern": "CORE_ANTI_EXTENSION",
+  "equipment": [
+   "MAT"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "CORE",
+  "logging": "DURATION",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Sdraiati supino con le mani sotto i glutei e la zona lombare aderente al tappetino.",
+   "Solleva le gambe tese di qualche centimetro da terra.",
+   "Muovi le gambe in alternanza su e giù con piccola ampiezza.",
+   "Mantieni il ritmo per il tempo stabilito."
+  ],
+  "commonMistakes": [
+   "Lombare che si inarca",
+   "Gambe troppo basse",
+   "Collo in tensione"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {
+   "LOWER_BACK": 1
+  },
+  "defaultRepRange": [
+   20,
+   45
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "dumbbell_side_bend",
+  "nameIt": "Flessioni laterali con manubrio",
+  "nameEn": "Dumbbell Side Bend",
+  "synonyms": [
+   "Side bend",
+   "Piegamenti laterali"
+  ],
+  "description": "Flessione laterale del busto con un manubrio in una mano: rinforza obliqui e quadrato dei lombi.",
+  "primaryMuscles": [
+   "OBLIQUES"
+  ],
+  "secondaryMuscles": [
+   "LOWER_BACK",
+   "ABS"
+  ],
+  "pattern": "CORE_LATERAL",
+  "equipment": [
+   "DUMBBELL"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "CORE",
+  "logging": "WEIGHT_REPS",
+  "loadType": "DUMBBELL",
+  "unilateral": true,
+  "homeFriendly": true,
+  "instructions": [
+   "Stai in piedi con un manubrio in una mano lungo il fianco.",
+   "Mantieni il bacino fermo e lo sguardo in avanti.",
+   "Fletti il busto lateralmente verso il manubrio.",
+   "Ritorna in posizione eretta contraendo il lato opposto e cambia lato a fine serie."
+  ],
+  "commonMistakes": [
+   "Ruotare il busto in avanti o indietro",
+   "Usare carichi eccessivi",
+   "Movimento a scatti"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {
+   "LOWER_BACK": 1
+  },
+  "defaultRepRange": [
+   10,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "bear_hold",
+  "nameIt": "Bear hold",
+  "nameEn": "Bear Plank Hold",
+  "synonyms": [
+   "Bear plank",
+   "Tenuta dell'orso"
+  ],
+  "description": "In quadrupedia si sollevano le ginocchia di pochi centimetri da terra mantenendo la posizione: semplice ma intenso per il core.",
+  "primaryMuscles": [
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "FRONT_DELTS",
+   "QUADRICEPS",
+   "OBLIQUES"
+  ],
+  "pattern": "CORE_ANTI_EXTENSION",
+  "equipment": [
+   "MAT"
+  ],
+  "difficulty": "BEGINNER",
+  "type": "CORE",
+  "logging": "DURATION",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Mettiti in quadrupedia con mani sotto le spalle e ginocchia sotto le anche.",
+   "Spingi il pavimento con le mani e contrai l'addome.",
+   "Solleva le ginocchia di pochi centimetri mantenendo la schiena piatta.",
+   "Tieni la posizione respirando in modo regolare."
+  ],
+  "commonMistakes": [
+   "Bacino troppo alto",
+   "Schiena incurvata",
+   "Trattenere il respiro"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {
+   "WRIST": 1
+  },
+  "defaultRepRange": [
+   20,
+   45
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ },
+ {
+  "id": "suspension_knee_tuck",
+  "nameIt": "Knee tuck al TRX",
+  "nameEn": "Suspension Trainer Knee Tuck",
+  "synonyms": [
+   "TRX tuck",
+   "Raccolta ginocchia al TRX"
+  ],
+  "description": "Dal plank a braccia tese con i piedi nelle cinghie si portano le ginocchia al petto: core e stabilità delle spalle.",
+  "primaryMuscles": [
+   "ABS"
+  ],
+  "secondaryMuscles": [
+   "HIP_FLEXORS",
+   "FRONT_DELTS",
+   "OBLIQUES"
+  ],
+  "pattern": "CORE_FLEXION",
+  "equipment": [
+   "SUSPENSION_TRAINER"
+  ],
+  "difficulty": "INTERMEDIATE",
+  "type": "CORE",
+  "logging": "BODYWEIGHT_REPS",
+  "loadType": "BODYWEIGHT",
+  "unilateral": false,
+  "homeFriendly": true,
+  "instructions": [
+   "Inserisci i piedi nelle staffe del TRX e mettiti in plank a braccia tese.",
+   "Allinea il corpo contraendo addome e glutei.",
+   "Porta le ginocchia verso il petto arrotondando leggermente il bacino.",
+   "Distendi le gambe tornando al plank senza far cedere i fianchi."
+  ],
+  "commonMistakes": [
+   "Bacino che crolla al ritorno",
+   "Movimento troppo veloce",
+   "Spalle non allineate sopra le mani"
+  ],
+  "safety": "Lavora entro un range in cui riesci a controllare la posizione della zona lombare e fermati se la tecnica cede.",
+  "jointStress": {
+   "WRIST": 1,
+   "SHOULDER": 1
+  },
+  "defaultRepRange": [
+   8,
+   15
+  ],
+  "source": "Testo originale FitPilot AI; tecnica esecutiva standard (riferimento generale: NSCA Essentials of Strength Training and Conditioning)."
+ }
+]
