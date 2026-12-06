@@ -138,10 +138,30 @@ fun <T> ChoiceChips(options: List<T>, selected: Set<T>, label: (T) -> String, on
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+/** Wrapping row (chips). A small custom layout instead of foundation's FlowRow, whose 1.7 measure path can crash with
+ *  "LayoutNode should be attached to an owner" when its content changes during a measure pass. */
 @Composable
 fun FlowRowCompat(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    FlowRow(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) { content() }
+    androidx.compose.ui.layout.Layout(content = content, modifier = modifier.fillMaxWidth()) { measurables, constraints ->
+        val hGap = 8.dp.roundToPx(); val vGap = 4.dp.roundToPx()
+        val maxW = if (constraints.hasBoundedWidth) constraints.maxWidth else Int.MAX_VALUE
+        val placeables = measurables.map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
+        val positions = ArrayList<Pair<Int, Int>>(placeables.size)
+        var x = 0; var y = 0; var rowH = 0; var width = 0
+        placeables.forEach { p ->
+            if (x > 0 && x + p.width > maxW) { x = 0; y += rowH + vGap; rowH = 0 }
+            positions += x to y
+            x += p.width + hGap
+            rowH = maxOf(rowH, p.height)
+            width = maxOf(width, x - hGap)
+        }
+        val height = if (placeables.isEmpty()) 0 else y + rowH
+        val w = if (constraints.hasBoundedWidth) constraints.maxWidth else width
+        layout(w.coerceAtLeast(constraints.minWidth), height.coerceIn(constraints.minHeight, constraints.maxHeight)) {
+            placeables.forEachIndexed { k, p -> p.placeRelative(positions[k].first, positions[k].second) }
+        }
+    }
+}
 }
 
 @Composable
