@@ -46,6 +46,8 @@ import java.util.Locale
 val ItLocale: Locale = Locale.ITALY
 fun fmtKg(v: Double?): String = v?.let { ProgressionEngine.fmt(it) + " kg" } ?: "—"
 fun fmtNum(v: Double, decimals: Int = 1): String = String.format(ItLocale, "%.${decimals}f", v)
+/** Display-only whole number with Italian thousands separators ("37.868"). Never use it to seed an editable field. */
+fun fmtThousands(v: Double): String = String.format(ItLocale, "%,.0f", v)
 fun fmtDay(epochDay: Long, pattern: String = "EEE d MMM"): String =
     LocalDate.ofEpochDay(epochDay).format(DateTimeFormatter.ofPattern(pattern, ItLocale)).replaceFirstChar { it.uppercase() }
 fun fmtDuration(ms: Long): String {

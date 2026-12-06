@@ -131,7 +131,7 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
     val ex = current?.let { lib[it.exerciseId] }
     val currentSets = current?.let { pe -> sets.filter { it.exerciseId == pe.exerciseId } }.orEmpty()
     val prev = current?.let { ctxData?.previous?.get(it.exerciseId) }
-    val input = if (ex != null && current != null) rememberSetInput(ex, current, currentSets, ctxData?.recs?.get(current.exerciseId), prev, ctxData?.gym) else null
+    val input = if (ex != null && current != null) rememberSetInput(ex, current, currentSets, ctxData?.recs?.get(current.exerciseId), prev, ctxData?.gym, ctxData != null) else null
     val totalSets = plan.sumOf { it.sets }
     val doneSets = sets.count { !it.isWarmup }
 
@@ -349,17 +349,20 @@ class SetInput(weight: Double?, reps: Int, duration: Int, side: String) {
 }
 
 @Composable
-private fun rememberSetInput(ex: Exercise, pe: PlannedExercise, sets: List<SetLogEntity>, rec: Recommendation?, prev: PrevPerf?, gym: Gym?): SetInput {
+private fun rememberSetInput(ex: Exercise, pe: PlannedExercise, sets: List<SetLogEntity>, rec: Recommendation?, prev: PrevPerf?, gym: Gym?, loaded: Boolean): SetInput {
     val inc = gym?.increments ?: LoadIncrements()
     val usesWeight = ex.logging == LoggingMode.WEIGHT_REPS || ex.logging == LoggingMode.ASSISTED_REPS
     val lastWork = sets.filter { !it.isWarmup }.maxByOrNull { it.completedAt }
     val prevFirst = prev?.sets?.firstOrNull { !it.isWarmup }
-    return remember(ex.id) {
+    // Re-prefilled when the context (recommendation + history) arrives and after every logged set, so the next set is
+    // one tap when done as suggested. 1.0.0 remembered before the context loaded and showed the minimum load ("1 kg").
+    return remember(ex.id, loaded, sets.count { !it.isWarmup }) {
         SetInput(
             weight = lastWork?.weightKg ?: rec?.weightKg ?: prevFirst?.weightKg ?: (if (usesWeight) LoadMath.minimumLoad(ex.loadType, inc) else null),
             reps = lastWork?.reps ?: rec?.targetReps ?: prevFirst?.reps ?: pe.repMax,
             duration = lastWork?.durationSec ?: prevFirst?.durationSec ?: 30,
-            side = if (ex.unilateral) "R" else "",
+            // Unilateral: after the right side, the next set defaults to the left one.
+            side = if (!ex.unilateral) "" else if (lastWork?.side == "R") "L" else "R",
         )
     }
 }

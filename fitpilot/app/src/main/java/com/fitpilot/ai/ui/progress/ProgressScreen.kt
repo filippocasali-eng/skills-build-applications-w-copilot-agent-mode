@@ -122,7 +122,7 @@ fun ProgressScreen(nav: NavHostController) {
                             StatTile("Serie allenanti", "$hard", Modifier.weight(1f), hint = "${fmtNum(hard / weeks.toDouble())} a settimana")
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                            StatTile("Volume", "${fmtNum(vol, 0)} kg", Modifier.weight(1f), hint = "peso × ripetizioni")
+                            StatTile("Volume", "${fmtThousands(vol)} kg", Modifier.weight(1f), hint = "peso × ripetizioni")
                             StatTile(
                                 "Aderenza", adh?.let { "${(it.first * 100.0 / it.second).roundToInt()}%" } ?: "—", Modifier.weight(1f),
                                 hint = adh?.let { "${it.first} su ${it.second} pianificate" } ?: "nessuna seduta pianificata",
@@ -145,9 +145,14 @@ fun ProgressScreen(nav: NavHostController) {
                         val pts = generateSequence(firstWeek) { it + 7 }.takeWhile { it <= lastWeek }.map { ws ->
                             val st = stats[ws]
                             ChartPoint(ws, if (chartIdx == 0) st?.volumeKg ?: 0.0 else (st?.hardSets ?: 0).toDouble())
-                        }.toList()
+                        }.toList().let { all ->
+                            // The current week is still in progress: drop it while it is empty, otherwise the line falls to
+                            // zero at the end and suggests a collapse that did not happen.
+                            if (all.size > 2 && all.last().y == 0.0) all.dropLast(1) else all
+                        }
                         LineChart(pts, unit = if (chartIdx == 0) "kg" else "serie")
-                        Text("Un punto per settimana (da lunedì); le settimane senza allenamenti valgono zero.", style = MaterialTheme.typography.bodySmall)
+                        Text("Un punto per settimana. La settimana in corso compare dal primo allenamento.", style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 item {

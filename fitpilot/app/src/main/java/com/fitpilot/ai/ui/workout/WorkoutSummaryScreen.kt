@@ -71,7 +71,7 @@ fun WorkoutSummaryScreen(nav: NavHostController, sessionId: Long) {
                         Overline("Allenamento completato", color = MaterialTheme.colorScheme.inversePrimary)
                         Text(d.name, style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            BigMetric("${d.durationMin}", "minuti"); BigMetric(fmtNum(d.volume, 0), "kg di volume"); BigMetric("${d.sets}", "serie")
+                            BigMetric("${d.durationMin}", "minuti"); BigMetric(fmtThousands(d.volume), "kg di volume"); BigMetric("${d.sets}", "serie")
                         }
                         if (d.records.isNotEmpty()) Pill("${d.records.size} " + if (d.records.size == 1) "nuovo record" else "nuovi record", icon = FitIcons.Trophy,
                             container = MaterialTheme.colorScheme.tertiaryContainer, content = MaterialTheme.colorScheme.onTertiaryContainer)

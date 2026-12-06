@@ -206,6 +206,6 @@ jobs:
         run: |
           cd dist && ls -la && sha256sum *.apk | tee SHA256SUMS.txt
           TAG=fitpilot-ci-${GITHUB_RUN_NUMBER}
-          gh release create "$TAG" * --draft --target "$GITHUB_SHA" \
+          gh release create "$TAG" $(find . -maxdepth 1 -type f -printf "%f ") --draft --target "$GITHUB_SHA" \
             --title "FitPilot AI CI build ${GITHUB_RUN_NUMBER}" \
             --notes "Build CI da ${GITHUB_SHA::7}. APK release NON firmato (firma con la chiave del proprietario fuori dalla CI). E2E emulatore: ${E2E}."

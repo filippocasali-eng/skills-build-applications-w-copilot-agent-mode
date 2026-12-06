@@ -59,7 +59,7 @@ private class GymForm(g: Gym) {
         if (equipment.isEmpty()) e += "Seleziona almeno un'attrezzatura (anche solo \"Corpo libero\")."
         fun step(label: String, s: String, max: Double = 50.0): Double {
             val v = s.toDoubleIt()
-            if (v == null || v <= 0.0 || v > max) { e += "$label: inserisci un valore tra 0 e ${fmtNum(max, 0)} kg."; return 1.0 }
+            if (v == null || v <= 0.0 || v > max) { e += "$label: inserisci un valore tra 0 e ${fmtThousands(max)} kg."; return 1.0 }
             return v
         }
         val barbellKg = step("Incremento bilanciere", barbell)

@@ -65,7 +65,7 @@ fun HistoryScreen(nav: NavHostController) {
                 SectionCard(title = s.templateName, onClick = { nav.go(Routes.sessionDetail(s.id)) }) {
                     Text(fmtDay(day, "EEEE d MMMM yyyy"), style = MaterialTheme.typography.bodyMedium)
                     Text("Durata ${fmtDuration(c.workouts.elapsedMs(s, s.endedAt ?: s.startedAt))} · ${work.size} serie · " +
-                        "volume ${fmtNum(volume, 0)} kg" + (s.sessionRpe?.let { " · RPE seduta $it" } ?: ""),
+                        "volume ${fmtThousands(volume)} kg" + (s.sessionRpe?.let { " · RPE seduta $it" } ?: ""),
                         style = MaterialTheme.typography.bodySmall)
                 }
             }
@@ -109,7 +109,7 @@ fun SessionDetailScreen(nav: NavHostController, sessionId: Long) {
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                         StatTile("Durata", fmtDuration(c.workouts.elapsedMs(s, s.endedAt ?: s.startedAt)), Modifier.weight(1f))
                         StatTile("Serie", "${work.size}", Modifier.weight(1f))
-                        StatTile("Volume", "${fmtNum(volume, 0)} kg", Modifier.weight(1f))
+                        StatTile("Volume", "${fmtThousands(volume)} kg", Modifier.weight(1f))
                     }
                     s.sessionRpe?.let { Text("Fatica percepita della seduta (RPE): $it/10", style = MaterialTheme.typography.bodyMedium) }
                     if (s.isDeload) Text("Seduta in settimana di scarico.", style = MaterialTheme.typography.bodySmall)
