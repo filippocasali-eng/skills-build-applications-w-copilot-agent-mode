@@ -202,6 +202,12 @@ object TrainingEngine {
         }
     }
 
+    private val STAPLES = setOf(
+        "barbell_bench_press", "dumbbell_bench_press", "incline_dumbbell_press", "barbell_overhead_press", "seated_dumbbell_shoulder_press",
+        "pull_up", "chin_up", "lat_pulldown_wide_grip", "barbell_bent_over_row", "barbell_back_squat", "conventional_deadlift",
+        "romanian_deadlift_barbell", "barbell_hip_thrust",
+    )
+
     private fun difficultyAllowed(e: Exercise, exp: Experience): Boolean = e.difficulty.level <= exp.level + 1 &&
         !(exp == Experience.BEGINNER && e.difficulty == Difficulty.ADVANCED)
 
@@ -232,7 +238,20 @@ object TrainingEngine {
         s -= (e.difficulty.level - p.experience.level).coerceAtLeast(0) * 8.0
         // Prefer joint-friendly options for areas with mild limitations.
         p.activeLimitations.forEach { l -> s -= e.stressOn(l.area) * 15.0 }
-        s -= e.jointStress.values.sum() * 1.0
+        s -= e.jointStress.values.sum() * 0.3
+        // With a loaded-gym setup, bands and unloaded variants are fallbacks: they cannot be progressed in small steps.
+        val equippedGym = req.availableEquipment.any { it == Equipment.BARBELL || it == Equipment.CABLE || it == Equipment.MACHINE || it == Equipment.DUMBBELL }
+        if (equippedGym && slot.role != SlotRole.CORE) {
+            if (e.loadType == LoadType.BAND) s -= 25.0
+            if (e.loadType == LoadType.BODYWEIGHT && slot.role != SlotRole.MAIN && e.type != ExerciseType.COMPOUND) s -= 5.0
+            if (e.loadType == LoadType.BODYWEIGHT && e.pattern !in setOf(MovementPattern.VERTICAL_PULL, MovementPattern.HORIZONTAL_PUSH)) s -= 8.0
+        }
+        // Well-established reference lifts win ties in the main roles (best evidence base, easiest to progress and compare).
+        if ((slot.role == SlotRole.MAIN || slot.role == SlotRole.SECONDARY) && e.id in STAPLES &&
+            p.activeLimitations.none { e.stressOn(it.area) >= 2 }) s += 8.0
+        // Variants far below the user's level (e.g. wall push-ups for an intermediate) are not a real training stimulus.
+        if (slot.role != SlotRole.CORE) s -= (p.experience.level - e.difficulty.level).coerceAtLeast(0) *
+            (if (e.loadType == LoadType.BODYWEIGHT || e.loadType == LoadType.BAND) 6.0 else 1.0)
         if (e.custom) s -= 5.0
         return s
     }
