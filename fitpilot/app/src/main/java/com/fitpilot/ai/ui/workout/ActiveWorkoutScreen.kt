@@ -46,6 +46,7 @@ import com.fitpilot.engine.recovery.CheckIn
 import com.fitpilot.ai.data.pains
 import com.fitpilot.ai.data.systemic
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 
 /**
@@ -84,8 +85,13 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity) {
     val sets by c.db.workouts().observeSets(s.id).collectAsState(initial = emptyList())
     val plan = remember(s.planJson) { c.workouts.plan(s) }
     val ctxData by produceState<GymContext?>(null, s.id, s.planJson) { value = loadContext(c, pid, s, plan) }
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) { while (true) { now = System.currentTimeMillis(); delay(500) } }
+    // Wall-clock ticker running on Dispatchers.Default: the delay lives outside the composition's frame clock, so the
+    // UI stays idle between ticks (no perpetual recomposition work), which also keeps UI tests able to synchronise.
+    val ticker = remember {
+        kotlinx.coroutines.flow.flow { while (true) { emit(System.currentTimeMillis()); delay(500) } }
+            .flowOn(kotlinx.coroutines.Dispatchers.Default)
+    }
+    val now by ticker.collectAsState(initial = System.currentTimeMillis())
 
     // Result from the exercise library (add / swap).
     val picked = nav.currentBackStackEntry?.savedStateHandle?.getStateFlow<String?>(Routes.PICKED_EXERCISE, null)?.collectAsState()

@@ -108,7 +108,7 @@ jobs:
     name: End-to-end + screenshots on emulator
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 40
     defaults:
       run:
         working-directory: fitpilot

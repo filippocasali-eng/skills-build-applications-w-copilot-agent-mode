@@ -1,0 +1,13 @@
+# Installazione di FitPilot AI 1.0.0
+
+1. Copia `FitPilot-AI-v1.0.0.apk` sul telefono (o scaricalo direttamente dal telefono).
+2. Apri il file dal gestore file o dai download. Android chiederà di **consentire l'installazione da questa fonte**: abilitala per l'app da cui stai aprendo il file (es. "I miei file" su Samsung o Chrome).
+3. Tocca **Installa**. Se compare Play Protect, scegli *Installa comunque*: l'app non proviene dal Play Store, è firmata con una chiave dedicata.
+4. Apri FitPilot AI: il profilo è precompilato. Controlla ogni passaggio, **conferma il livello di esperienza** e verifica la limitazione alla spalla destra (rimuovila se non presente).
+5. Consenti le notifiche per timer di recupero e promemoria.
+
+Requisiti: Android 8.0 (API 26) o successivo. Per l'integrazione Health Connect serve l'app Health Connect (integrata da Android 14).
+
+Verifica integrità: confronta lo SHA-256 del file con `SHA256SUMS.txt`.
+
+Aggiornamenti futuri devono essere firmati con **la stessa chiave** (vedi `docs/SIGNING.md`); altrimenti serve disinstallare, perdendo i dati non salvati in backup.
