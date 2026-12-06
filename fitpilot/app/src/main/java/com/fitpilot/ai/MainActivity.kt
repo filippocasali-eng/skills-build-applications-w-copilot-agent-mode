@@ -16,6 +16,8 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
     /** Pending deep link from the widget / notification, consumed by the navigation host. */
     val pendingAction = MutableStateFlow<String?>(null)
+    /** In-app route requested programmatically (instrumented UI tour); consumed by the navigation host. */
+    val requestedRoute = MutableStateFlow<String?>(null)
     private val ready = MutableStateFlow(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {

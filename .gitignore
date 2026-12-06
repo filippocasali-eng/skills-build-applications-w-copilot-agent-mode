@@ -39,3 +39,7 @@ __pycache__/
 dist/*.apk
 dist/*.zip
 dist/*.idsig
+
+# Skill senza licenza di redistribuzione: installate solo in locale
+.claude/skills/android-design/
+.claude/skills/android-design-explore/

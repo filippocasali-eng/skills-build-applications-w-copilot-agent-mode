@@ -79,6 +79,13 @@ private fun MainScaffold(activity: MainActivity) {
         }
     }
 
+    val requested by activity.requestedRoute.collectAsState()
+    LaunchedEffect(requested) {
+        val r = requested ?: return@LaunchedEffect
+        activity.requestedRoute.value = null
+        nav.go(r) { launchSingleTop = true }
+    }
+
     Scaffold(
         bottomBar = {
             if (showBar) NavigationBar {

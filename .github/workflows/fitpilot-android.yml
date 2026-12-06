@@ -151,14 +151,14 @@ jobs:
             adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
             adb shell input keyevent 82 || true
             adb logcat -c || true
-            timeout 1080 ./gradlew :app:connectedDebugAndroidTest || touch e2e_failed
+            timeout 1080 ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.fitpilot.ai.EndToEndTest || touch e2e_failed
             adb logcat -d -s FitPilotE2E:* FitPilot:* AndroidRuntime:E TestRunner:* System.err:W > e2e-logcat.txt || true
             adb shell am force-stop com.fitpilot.ai.debug || true
             adb install -r app/build/outputs/apk/debug/app-debug.apk && adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk || true
             mkdir -p screens && adb pull /sdcard/Android/data/com.fitpilot.ai.debug/files/screens screens/e2e || true
             adb shell pm clear com.fitpilot.ai.debug || true
             adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
-            timeout 600 adb shell am instrument -w -e class com.fitpilot.ai.ScreenshotTour com.fitpilot.ai.debug.test/androidx.test.runner.AndroidJUnitRunner > tour.txt 2>&1 || true
+            timeout 900 adb shell am instrument -w -e class com.fitpilot.ai.UiTour com.fitpilot.ai.debug.test/androidx.test.runner.AndroidJUnitRunner > tour.txt 2>&1 || true
             adb logcat -d -s FitPilotE2E:* FitPilot:* AndroidRuntime:E > tour-logcat.txt || true
             adb pull /sdcard/Android/data/com.fitpilot.ai.debug/files/screens screens/tour || true
             adb install -r release-ci-signed.apk > smoke.txt 2>&1 || true

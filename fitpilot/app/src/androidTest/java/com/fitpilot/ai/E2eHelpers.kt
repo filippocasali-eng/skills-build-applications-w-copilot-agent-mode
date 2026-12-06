@@ -67,7 +67,7 @@ fun screenshot(name: String) {
     Thread.sleep(600)
     val bmp: Bitmap = inst.uiAutomation.takeScreenshot() ?: return
     val dir = File(inst.targetContext.getExternalFilesDir(null), "screens").apply { mkdirs() }
-    File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    File(dir, "$name.png").also { it.parentFile?.mkdirs() }.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     Log.i(TAG, "screenshot $name")
 }
 

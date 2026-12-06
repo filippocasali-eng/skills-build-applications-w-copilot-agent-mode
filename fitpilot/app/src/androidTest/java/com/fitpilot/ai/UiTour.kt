@@ -1,0 +1,133 @@
+package com.fitpilot.ai
+
+import android.Manifest
+import android.util.Log
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.rule.GrantPermissionRule
+import com.fitpilot.ai.data.ThemeMode
+import com.fitpilot.ai.data.db.MeasurementEntity
+import com.fitpilot.ai.ui.Routes
+import com.fitpilot.engine.safety.SafetyAssessment
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * Visual regression tour: synthetic profile + 8 weeks of synthetic history (no real personal data), then a screenshot
+ * of every main screen in light and dark theme. Navigation goes through [MainActivity.requestedRoute], so the tour does
+ * not depend on scrolling or on button texts. Screens are saved as tour2/<theme>_<nn>_<name>.png.
+ */
+@RunWith(AndroidJUnit4::class)
+class UiTour {
+    @get:Rule(order = 0) val perms: GrantPermissionRule = GrantPermissionRule.grant(Manifest.permission.POST_NOTIFICATIONS)
+    @get:Rule(order = 1) val rule = createAndroidComposeRule<MainActivity>()
+    private val watchdog = Watchdog("uitour")
+    private val ctx get() = InstrumentationRegistry.getInstrumentation().targetContext
+    private val c get() = ctx.container
+
+    @Before fun setUp() {
+        watchdog.start()
+        runBlocking { if (c.settings.current().activeProfileId != 0L) c.backup.deleteEverything() }
+    }
+    @After fun tearDown() { watchdog.stop() }
+
+    private fun go(route: String) {
+        rule.activityRule.scenario.onActivity { it.requestedRoute.value = route }
+        rule.waitForIdle()
+        Thread.sleep(1500)
+        rule.waitForIdle()
+    }
+
+    private fun shot(name: String) = runCatching { screenshot("tour2/$name") }.onFailure { Log.e(TAG, "shot $name failed", it) }
+
+    private fun seedHistory() = runBlocking {
+        val pid = c.settings.current().activeProfileId
+        val plan = c.repo.todayPlan(pid) ?: return@runBlocking
+        val day = 86_400_000L
+        val now = c.repo.now()
+        val weeks = 8
+        for (k in weeks downTo 1) {
+            val start = now - k * 7 * day - 2 * day
+            val id = c.workouts.start(pid, plan.template.name, plan.exercises, null, plan.programId, 0L, false)
+            c.db.workouts().get(id)?.let { c.db.workouts().update(it.copy(startedAt = start)) }
+            plan.exercises.forEachIndexed { e, pe ->
+                val base = plan.recommendations[pe.exerciseId]?.weightKg ?: 20.0
+                val w = (base * (0.8 + 0.025 * (weeks - k))).let { Math.round(it / 2.5) * 2.5 }
+                repeat(pe.sets) { i -> c.workouts.logSet(id, pe.exerciseId, i + 1, w, pe.repMax - (i % 2), rir = 2) }
+                c.db.workouts().sets(id).filter { it.exerciseId == pe.exerciseId }.forEach { set ->
+                    c.db.workouts().updateSet(set.copy(completedAt = start + (e * 8 + set.setIndex) * 60_000L))
+                }
+            }
+            c.workouts.finish(id, 7, "", SafetyAssessment.CLEAR)
+            c.db.workouts().get(id)?.let { c.db.workouts().update(it.copy(endedAt = start + 55 * 60_000L, pausedAccumMs = 0)) }
+        }
+        val today = c.repo.today()
+        for (d in 0..56 step 4) {
+            c.db.tracking().insertMeasurement(MeasurementEntity(profileId = pid, epochDay = today - d, type = "WEIGHT",
+                value = 80.0 - (56 - d) * 0.03 + (d % 3) * 0.2, source = "MANUAL", externalId = null, createdAt = now))
+        }
+    }
+
+    private val screens = listOf(
+        "01_oggi" to Routes.TODAY,
+        "02_checkin" to Routes.CHECKIN,
+        "03_allenamenti" to Routes.WORKOUTS,
+        "04_programma" to Routes.PROGRAM,
+        "05_calendario" to Routes.CALENDAR,
+        "06_storico" to Routes.HISTORY,
+        "07_libreria" to Routes.library(),
+        "08_progressi" to Routes.PROGRESS,
+        "09_mappa_muscoli" to Routes.MUSCLE_MAP,
+        "10_corpo" to Routes.BODY,
+        "11_record" to Routes.RECORDS,
+        "12_report" to Routes.REPORT,
+        "13_coach" to Routes.COACH,
+        "14_nutrizione" to Routes.NUTRITION,
+        "15_profilo" to Routes.PROFILE,
+        "16_impostazioni" to Routes.SETTINGS,
+        "17_palestre" to Routes.GYMS,
+    )
+
+    @Test
+    fun tour() {
+        rule.completeOnboarding()
+        seedHistory()
+        for (theme in listOf(ThemeMode.LIGHT, ThemeMode.DARK)) {
+            runBlocking { c.settings.update { it.copy(themeMode = theme) } }
+            val t = theme.name.lowercase()
+            screens.forEach { (name, route) -> runCatching { go(route); shot("${t}_$name") }.onFailure { Log.e(TAG, "tour $name", it) } }
+            runCatching {
+                val firstEx = runBlocking { c.repo.todayPlan(c.settings.current().activeProfileId)?.exercises?.firstOrNull()?.exerciseId }
+                if (firstEx != null) { go(Routes.exerciseDetail(firstEx)); shot("${t}_18_esercizio") }
+            }
+            runCatching {
+                val last = runBlocking { c.db.workouts().completed(c.settings.current().activeProfileId).firstOrNull()?.id }
+                if (last != null) { go(Routes.workoutSummary(last)); shot("${t}_19_riepilogo") }
+            }
+            go(Routes.TODAY)
+        }
+        // Gym mode last (it starts an ACTIVE session): light, after one logged set (rest timer), dark.
+        runBlocking { c.settings.update { it.copy(themeMode = ThemeMode.LIGHT) } }
+        runCatching {
+            runBlocking {
+                val pid = c.settings.current().activeProfileId
+                c.repo.todayPlan(pid)?.let { com.fitpilot.ai.ui.today.startPlannedWorkout(ctx, pid, it) }
+            }
+            go(Routes.ACTIVE_WORKOUT); shot("light_20_palestra")
+            runBlocking {
+                val s = c.workouts.active() ?: return@runBlocking
+                val pe = c.workouts.plan(s).first()
+                c.workouts.logSet(s.id, pe.exerciseId, 1, 40.0, pe.repMax, rir = 2, restSeconds = pe.restSeconds)
+            }
+            rule.waitForIdle(); Thread.sleep(1500); shot("light_21_recupero")
+            runBlocking { c.settings.update { it.copy(themeMode = ThemeMode.DARK) } }
+            rule.waitForIdle(); Thread.sleep(1500); shot("dark_21_recupero")
+        }.onFailure { Log.e(TAG, "gym tour", it) }
+        Log.i(TAG, "uitour done")
+    }
+}
