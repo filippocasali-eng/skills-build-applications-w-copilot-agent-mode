@@ -137,8 +137,12 @@ class FitRepository(
                 source = "MANUAL", externalId = null, createdAt = now()))
             pid
         }
-        settings.update { it.copy(activeProfileId = pid) }
-        generateProgram(pid, d.programWeeks)
+        // Program first, then activation: activating the profile swaps the onboarding UI away, which would cancel a
+        // caller's composition scope mid-generation. NonCancellable keeps the two steps together.
+        kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+            generateProgram(pid, d.programWeeks)
+            settings.update { it.copy(activeProfileId = pid) }
+        }
         return pid
     }
 
