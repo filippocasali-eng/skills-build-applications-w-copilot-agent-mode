@@ -66,22 +66,25 @@ fun WorkoutSummaryScreen(nav: NavHostController, sessionId: Long) {
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
             item {
-                Surface(color = MaterialTheme.colorScheme.inverseSurface, contentColor = MaterialTheme.colorScheme.inverseOnSurface, shape = RoundedCornerShape(28.dp)) {
-                    Column(Modifier.fillMaxWidth().padding(Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                        Overline("Allenamento completato", color = MaterialTheme.colorScheme.inversePrimary)
-                        Text(d.name, style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            BigMetric("${d.durationMin}", "minuti"); BigMetric(fmtThousands(d.volume), "kg di volume"); BigMetric("${d.sets}", "serie")
-                        }
-                        if (d.records.isNotEmpty()) Pill("${d.records.size} " + if (d.records.size == 1) "nuovo record" else "nuovi record", icon = FitIcons.Trophy,
-                            container = MaterialTheme.colorScheme.tertiaryContainer, content = MaterialTheme.colorScheme.onTertiaryContainer)
-                    }
+                Column(Modifier.fillMaxWidth().padding(vertical = Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                    Text("Allenamento completato", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
+                    Text(d.name, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (d.records.isNotEmpty()) Pill("${d.records.size} " + if (d.records.size == 1) "nuovo record" else "nuovi record", icon = FitIcons.Trophy,
+                        container = MaterialTheme.colorScheme.tertiaryContainer, content = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.padding(top = Spacing.xs))
                 }
             }
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                    StatTile("Esercizi", "${d.exercises}", Modifier.weight(1f))
-                    StatTile("Fatica percepita", d.rpe?.let { "$it/10" } ?: "—", Modifier.weight(1f))
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
+                    val rows = listOf("Durata" to "${d.durationMin} min", "Volume" to "${fmtThousands(d.volume)} kg", "Serie" to "${d.sets}",
+                        "Esercizi" to "${d.exercises}", "Fatica percepita" to (d.rpe?.let { "$it/10" } ?: "—"))
+                    rows.forEachIndexed { i, (k, v) ->
+                        Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = Spacing.l).semantics(mergeDescendants = true) {},
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Text(k, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                            Text(v, style = FitTheme.metrics.small)
+                        }
+                        if (i < rows.size - 1) HorizontalDivider(Modifier.padding(horizontal = Spacing.l), color = MaterialTheme.colorScheme.outlineVariant)
+                    }
                 }
             }
             d.previousVolume?.let { pv ->
@@ -135,10 +138,3 @@ fun WorkoutSummaryScreen(nav: NavHostController, sessionId: Long) {
     }
 }
 
-@Composable
-private fun BigMetric(value: String, label: String) {
-    Column(Modifier.semantics(mergeDescendants = true) {}) {
-        Text(value, style = FitTheme.metrics.large)
-        Text(label, style = MaterialTheme.typography.labelMedium)
-    }
-}

@@ -26,6 +26,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -124,9 +125,10 @@ fun TodayScreen(nav: NavHostController) {
         ) {
             item {
                 Column(Modifier.padding(bottom = Spacing.xs).semantics(mergeDescendants = true) {}) {
-                    Overline(fmtDay(today, "EEEE d MMMM"))
                     Text("${greeting()}${if (profileName.isNotBlank()) ", $profileName" else ""}", style = MaterialTheme.typography.headlineLarge,
                         modifier = Modifier.semantics { heading() })
+                    Text(fmtDay(today, "EEEE d MMMM").replaceFirstChar { it.uppercase() }, style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             active?.let { s ->
@@ -156,10 +158,11 @@ fun TodayScreen(nav: NavHostController) {
             }
             item { WeekCard(schedule, today) { nav.go(Routes.CALENDAR) } }
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m), modifier = Modifier.height(IntrinsicSize.Min)) {
-                    QuickTile("Nutrizione", nutritionTargets?.let { "${it.kcal} kcal · ${it.proteinG} g prot." } ?: "Diario e obiettivi", FitIcons.Flame,
-                        Modifier.weight(1f).fillMaxHeight()) { nav.go(Routes.NUTRITION) }
-                    QuickTile("Chiedi al coach", "“Ho solo 30 minuti”", FitIcons.Coach, Modifier.weight(1f).fillMaxHeight()) { nav.go(Routes.COACH) }
+                Column {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    QuickRow("Nutrizione", nutritionTargets?.let { "Obiettivo ${it.kcal} kcal · ${it.proteinG} g di proteine" } ?: "Diario e obiettivi", FitIcons.Flame) { nav.go(Routes.NUTRITION) }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    QuickRow("Chiedi al coach", "Adatta la seduta: tempo, attrezzi, fastidi", FitIcons.Coach) { nav.go(Routes.COACH) }
                 }
             }
         }
@@ -169,25 +172,29 @@ fun TodayScreen(nav: NavHostController) {
 @Composable
 private fun ActiveSessionBanner(name: String, startedAt: String, onResume: () -> Unit) {
     Surface(color = MaterialTheme.colorScheme.inverseSurface, contentColor = MaterialTheme.colorScheme.inverseOnSurface, shape = RoundedCornerShape(20.dp),
-        onClick = onResume, modifier = Modifier.fillMaxWidth()) {
+        modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(Spacing.l), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Overline("Allenamento in corso · dalle $startedAt", color = MaterialTheme.colorScheme.inverseOnSurface)
                 Text(name, style = MaterialTheme.typography.titleLarge, maxLines = 1)
+                Text("In corso dalle $startedAt", style = MaterialTheme.typography.bodyMedium)
             }
             Button(onClick = onResume, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.inversePrimary, contentColor = MaterialTheme.colorScheme.inverseSurface),
-                modifier = Modifier.heightIn(min = 48.dp)) { Text("RIPRENDI ALLENAMENTO", style = MaterialTheme.typography.labelLarge) }
+                modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Riprendi allenamento $name" }) { Text("Riprendi", style = MaterialTheme.typography.labelLarge) }
         }
     }
 }
 
 @Composable
-private fun QuickTile(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier, onClick: () -> Unit) {
-    Card(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
-        Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
-            Text(title, style = MaterialTheme.typography.titleSmall)
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+private fun QuickRow(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
+    Surface(onClick = onClick, color = Color.Transparent, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.heightIn(min = 64.dp).padding(vertical = Spacing.m), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+            Spacer(Modifier.width(Spacing.l))
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+            }
+            Icon(FitIcons.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
         }
     }
 }
@@ -202,14 +209,12 @@ private fun WorkoutHero(nav: NavHostController, p: TodayPlan, canStart: Boolean,
     val totalSets = p.exercises.sumOf { it.sets }
     Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(28.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Overline((if (p.isToday) "Allenamento di oggi" else "Prossimo · " + (p.scheduled?.let { fmtDay(it.epochDay) } ?: "")) +
-                    (p.weekPlan?.let { " · settimana ${it.week}" } ?: ""), color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
-                if (p.weekPlan?.phase == WeekPhase.DELOAD) Pill("Scarico", container = MaterialTheme.colorScheme.secondaryContainer, content = MaterialTheme.colorScheme.onSecondaryContainer)
-            }
-            Text(p.template.name, style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xl)) {
-                HeroMetric("${p.exercises.size}", "esercizi"); HeroMetric("$totalSets", "serie"); HeroMetric("~$estimated", "minuti")
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                Text(p.template.name, style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
+                val whenText = if (p.isToday) null else "Prossima: " + (p.scheduled?.let { fmtDay(it.epochDay) } ?: "")
+                Text(listOfNotNull(whenText, "~$estimated min", "${p.exercises.size} esercizi", "$totalSets serie", p.weekPlan?.let { "settimana ${it.week}" })
+                    .joinToString(" · "), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (p.weekPlan?.phase == WeekPhase.DELOAD) Pill("Settimana di scarico", container = MaterialTheme.colorScheme.secondaryContainer, content = MaterialTheme.colorScheme.onSecondaryContainer)
             }
             Button(
                 onClick = { haptics.confirm(); onStart() }, enabled = canStart && p.exercises.isNotEmpty(),
@@ -221,7 +226,7 @@ private fun WorkoutHero(nav: NavHostController, p: TodayPlan, canStart: Boolean,
                 Spacer(Modifier.width(Spacing.s))
                 Text("INIZIA ALLENAMENTO", style = MaterialTheme.typography.titleLarge)
             }
-            if (p.weekPlan?.phase == WeekPhase.DELOAD) Text("Settimana di scarico: meno serie e carichi più leggeri per recuperare.", style = MaterialTheme.typography.bodyMedium)
+            if (p.weekPlan?.phase == WeekPhase.DELOAD) Text("Meno serie e carichi più leggeri per recuperare.", style = MaterialTheme.typography.bodyMedium)
             if (muscles.isNotEmpty()) FlowRowCompat { muscles.take(6).forEach { Pill(it.labelIt, container = MaterialTheme.colorScheme.surfaceContainerLowest) } }
             Column(Modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLowest).padding(vertical = Spacing.xs)) {
                 p.exercises.forEachIndexed { i, pe ->
@@ -252,14 +257,6 @@ private fun WorkoutHero(nav: NavHostController, p: TodayPlan, canStart: Boolean,
 }
 
 @Composable
-private fun HeroMetric(value: String, label: String) {
-    Column(Modifier.semantics(mergeDescendants = true) {}) {
-        Text(value, style = FitTheme.metrics.large)
-        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-@Composable
 private fun RecoveryCard(p: TodayPlan, hasCheckIn: Boolean, openCheckIn: () -> Unit) {
     val r = p.recovery
     val color = when (r.readiness) {
@@ -267,19 +264,19 @@ private fun RecoveryCard(p: TodayPlan, hasCheckIn: Boolean, openCheckIn: () -> U
         Readiness.PARTIAL -> MaterialTheme.colorScheme.tertiary
         else -> MaterialTheme.colorScheme.secondary
     }
-    SectionCard(onClick = openCheckIn) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Ring((r.score ?: 0) / 100f, Modifier.size(76.dp), stroke = 8.dp, color = color) {
-                Text(r.score?.toString() ?: "—", style = FitTheme.metrics.medium)
-            }
-            Spacer(Modifier.width(Spacing.l))
+    Column(Modifier.fillMaxWidth().padding(top = Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        SectionHeader("Recupero")
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics(mergeDescendants = true) {
+            contentDescription = "Recupero ${r.score?.let { "$it su 100" } ?: "non calcolato"}: ${r.labelIt}"
+        }) {
+            Text(r.score?.toString() ?: "—", style = FitTheme.metrics.large, color = color)
+            Spacer(Modifier.width(Spacing.m))
             Column(Modifier.weight(1f)) {
-                Overline("Recupero")
-                Text(r.labelIt, style = MaterialTheme.typography.titleLarge)
-                r.explanation.firstOrNull()?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2) }
+                Text(r.labelIt, style = MaterialTheme.typography.titleMedium)
+                r.explanation.firstOrNull()?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2) }
             }
         }
-        r.explanation.drop(1).take(2).forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
+        r.explanation.drop(1).take(2).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         if (r.readiness == Readiness.HIGH_FATIGUE) Text("Oggi volume ridotto e niente aumenti di carico.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
         OutlinedButton(onClick = openCheckIn, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(if (hasCheckIn) "Modifica il check-in di oggi" else "Fai il check-in (30 secondi)") }
     }
@@ -290,7 +287,8 @@ private fun WeekCard(schedule: List<ScheduledSessionEntity>, today: Long, open: 
     val monday = com.fitpilot.engine.analytics.AnalyticsEngine.weekStart(today)
     val week = schedule.filter { it.epochDay in monday..(monday + 6) }
     val done = week.count { it.status == SessionStatus.COMPLETED.name }
-    SectionCard(title = "Questa settimana", onClick = open) {
+    Column(Modifier.fillMaxWidth().padding(top = Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        SectionHeader("Questa settimana", action = "Calendario", onAction = open)
         Text(if (week.isEmpty()) "Nessuna seduta pianificata." else "$done di ${week.size} sedute completate", style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(Modifier.fillMaxWidth().padding(top = Spacing.xs), horizontalArrangement = Arrangement.SpaceBetween) {

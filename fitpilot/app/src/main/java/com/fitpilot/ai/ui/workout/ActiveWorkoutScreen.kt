@@ -247,7 +247,7 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
                 }
             }
             item {
-                Overline("Esercizio ${index + 1} di ${plan.size} · $doneSets/$totalSets serie")
+                Text("Esercizio ${index + 1} di ${plan.size} · $doneSets di $totalSets serie", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(Spacing.s))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                     itemsIndexed(plan) { i, pe ->
@@ -422,7 +422,7 @@ private fun RestPanel(end: Long, total: Int, nowState: State<Long>, next: String
             }
             Spacer(Modifier.width(Spacing.l))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                Overline("Recupero", color = MaterialTheme.colorScheme.onSecondaryContainer)
+                Text("Recupero", style = MaterialTheme.typography.titleLarge)
                 if (next != null) Text("Poi: $next", style = MaterialTheme.typography.bodyMedium, maxLines = 2)
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                     OutlinedButton({ adjust(-15) }, contentPadding = PaddingValues(horizontal = 10.dp), modifier = Modifier.heightIn(min = 48.dp)) { Text("−15 s") }
@@ -517,7 +517,7 @@ private fun ExerciseCard(
                 }
             }
             if (work.size >= pe.sets) Text("Serie previste completate: puoi aggiungerne o passare al prossimo esercizio.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.secondary)
-            Overline("Ripetizioni in riserva (facoltativo)", Modifier.padding(top = Spacing.xs))
+            Text("Ripetizioni in riserva (facoltativo)", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = Spacing.xs))
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 (0..4).forEach { v -> FilterChip(input.rir == v, { input.rir = if (input.rir == v) null else v }, { Text(if (v == 4) "4+" else "$v") }, Modifier.heightIn(min = 48.dp)) }
             }

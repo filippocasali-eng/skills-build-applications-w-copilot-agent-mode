@@ -50,6 +50,7 @@ import com.fitpilot.ai.ui.components.StatTile
 import com.fitpilot.ai.ui.components.fmtDay
 import com.fitpilot.ai.ui.components.fmtKg
 import com.fitpilot.ai.ui.components.fmtNum
+import com.fitpilot.ai.ui.components.fmtThousands
 import com.fitpilot.ai.ui.rememberActivePid
 import com.fitpilot.ai.ui.rememberContainer
 import com.fitpilot.ai.ui.theme.Spacing
