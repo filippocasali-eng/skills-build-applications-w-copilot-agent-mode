@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
@@ -37,6 +38,8 @@ import com.fitpilot.engine.progression.ProgressionAction
 private class SummaryData(
     val name: String, val durationMin: Long, val exercises: Int, val sets: Int, val volume: Double, val rpe: Int?,
     val muscles: Map<Muscle, Double>, val previousVolume: Double?, val records: List<PersonalRecordEntity>, val recs: List<RecommendationEntity>,
+    /** Per exercise: name id, number of work sets, best set (heaviest, then most reps). */
+    val perExercise: List<Triple<String, Int, com.fitpilot.engine.model.SetRecord?>> = emptyList(),
 )
 
 /** Built entirely from the database, so it also works after process death. */
@@ -45,8 +48,11 @@ fun WorkoutSummaryScreen(nav: NavHostController, sessionId: Long) {
     val c = rememberContainer()
     val pid = rememberActivePid()
     val lib by c.repo.library.collectAsState()
-    val data by produceState<SummaryData?>(null, sessionId) {
+    // Keyed on the library too, and the profile comes from the session row (not from settings, which start at -1),
+    // so the comparison and the next-session advice are right also on the first frame and after process death.
+    val data by produceState<SummaryData?>(null, sessionId, lib.size) {
         val s = c.db.workouts().get(sessionId) ?: return@produceState
+        val pid = s.profileId
         val sets = c.db.workouts().sets(sessionId).map { it.toRecord() }
         val work = sets.filter { !it.isWarmup }
         val prev = c.db.workouts().completed(pid).filter { it.templateName == s.templateName && it.id != s.id && it.startedAt < s.startedAt }.maxByOrNull { it.startedAt }
@@ -55,6 +61,7 @@ fun WorkoutSummaryScreen(nav: NavHostController, sessionId: Long) {
             s.templateName, c.workouts.elapsedMs(s, s.endedAt ?: c.repo.now()) / 60_000, work.map { it.exerciseId }.distinct().size, work.size,
             sets.sumOf { AnalyticsEngine.setVolume(it) }, s.sessionRpe, AnalyticsEngine.setsPerMuscle(sets, lib), prevVol,
             c.db.tracking().recordsForSession(sessionId), c.db.tracking().recommendations(pid).filter { it.sessionId == sessionId },
+            work.groupBy { it.exerciseId }.map { (id, l) -> Triple(id, l.size, l.maxWithOrNull(compareBy({ it.weightKg ?: 0.0 }, { it.reps ?: 0 }))) },
         )
     }
     val haptics = rememberHaptics()
@@ -77,13 +84,18 @@ fun WorkoutSummaryScreen(nav: NavHostController, sessionId: Long) {
                 Column(Modifier.fillMaxWidth().padding(vertical = Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                     Text("Allenamento completato", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
                     Text(d.name, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    d.previousVolume?.takeIf { it > 0 }?.let { pv ->
+                        val diff = (d.volume - pv) / pv * 100
+                        Text((if (diff >= 0) "+" else "−") + fmtNum(kotlin.math.abs(diff), 0) + "% di volume rispetto all'ultima volta",
+                            style = MaterialTheme.typography.titleMedium, color = if (diff >= 0) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                     if (d.records.isNotEmpty()) Pill("${d.records.size} " + if (d.records.size == 1) "nuovo record" else "nuovi record", icon = FitIcons.Trophy,
                         container = MaterialTheme.colorScheme.tertiaryContainer, content = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.padding(top = Spacing.xs))
                 }
             }
             item {
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
-                    val rows = listOf("Durata" to "${d.durationMin} min", "Volume" to "${fmtThousands(d.volume)} kg", "Serie" to "${d.sets}",
+                    val rows = listOf("Durata" to "${d.durationMin} min", "Volume (peso × rip.)" to "${fmtThousands(d.volume)} kg", "Serie" to "${d.sets}",
                         "Esercizi" to "${d.exercises}", "Fatica percepita" to (d.rpe?.let { "$it/10" } ?: "—"))
                     rows.forEachIndexed { i, (k, v) ->
                         Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = Spacing.l).semantics(mergeDescendants = true) {},
@@ -95,16 +107,27 @@ fun WorkoutSummaryScreen(nav: NavHostController, sessionId: Long) {
                     }
                 }
             }
-            d.previousVolume?.let { pv ->
-                item {
-                    val diff = if (pv > 0) (d.volume - pv) / pv * 100 else null
-                    InfoBanner("Rispetto all'ultima seduta uguale: " + (diff?.let { (if (it >= 0) "+" else "") + fmtNum(it, 0) + "% di volume" } ?: "nessun confronto disponibile") +
-                        ". Il volume varia anche per scarichi e adattamenti: guarda la tendenza, non la singola seduta.")
+            if (d.perExercise.isNotEmpty()) item {
+                SectionCard(title = "Esercizi") {
+                    d.perExercise.forEachIndexed { i, (id, n, best) ->
+                        Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(lib[id]?.nameIt ?: id, style = MaterialTheme.typography.bodyLarge, maxLines = 2)
+                                Text("$n ${if (n == 1) "serie" else "serie"}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            best?.let { b ->
+                                Text(listOfNotNull(b.weightKg?.takeIf { it > 0 }?.let { fmtKg(it) }, b.reps?.let { "× $it" }, b.durationSec?.let { "$it s" }).joinToString(" "),
+                                    style = FitTheme.metrics.small)
+                            }
+                        }
+                        if (i < d.perExercise.size - 1) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    }
+                    Text("A destra la serie migliore di ogni esercizio.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
             item {
                 SectionCard(title = "Record personali") {
-                    if (d.records.isEmpty()) Text("Nessun nuovo record in questa seduta.")
+                    if (d.records.isEmpty()) Text("Nessun record questa volta: la costanza conta più del singolo allenamento.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     d.records.forEach { r ->
                         val type = runCatching { RecordType.valueOf(r.type).labelIt }.getOrDefault(r.type)
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics(mergeDescendants = true) {}) {
@@ -125,11 +148,11 @@ fun WorkoutSummaryScreen(nav: NavHostController, sessionId: Long) {
                 SectionCard(title = "Muscoli allenati") {
                     val max = d.muscles.values.maxOrNull()?.takeIf { it > 0 } ?: 1.0
                     val values = d.muscles.mapValues { (it.value / max).toFloat().coerceIn(0.15f, 1f) }
-                    Row(Modifier.fillMaxWidth().heightIn(max = 240.dp).semantics(mergeDescendants = true) {
+                    Row(Modifier.fillMaxWidth().height(260.dp).clipToBounds().semantics(mergeDescendants = true) {
                         contentDescription = "Figura: muscoli allenati in questa seduta, colore più intenso per più serie"
                     }, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                        com.fitpilot.ai.ui.musclemap.MuscleMapView(values, Modifier.weight(1f))
-                        com.fitpilot.ai.ui.musclemap.MuscleMapView(values, Modifier.weight(1f), back = true)
+                        Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) { com.fitpilot.ai.ui.musclemap.MuscleMapView(values, Modifier.fillMaxHeight()) }
+                        Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.Center) { com.fitpilot.ai.ui.musclemap.MuscleMapView(values, Modifier.fillMaxHeight(), back = true) }
                     }
                     BarList(d.muscles.entries.sortedByDescending { it.value }.map { it.key.labelIt to it.value }, unit = "serie")
                 }

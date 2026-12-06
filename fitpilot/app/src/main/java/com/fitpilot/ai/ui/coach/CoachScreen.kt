@@ -233,6 +233,7 @@ fun CoachScreen(nav: NavHostController) {
                 EmptyState(
                     "Chiedi al tuo coach",
                     "Tocca una domanda suggerita qui sotto o scrivi la tua. Il coach usa i tuoi dati reali: programma, storico, check-in, misure e nutrizione.",
+                    icon = FitIcons.Coach,
                 )
             }
             items(messages, key = { it.id }) { m ->

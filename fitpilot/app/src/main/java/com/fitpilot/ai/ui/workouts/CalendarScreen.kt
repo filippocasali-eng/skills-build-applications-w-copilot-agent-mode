@@ -213,7 +213,7 @@ private fun MonthGrid(today: Long, offset: Int, scheduled: List<ScheduledSession
                     val s = if (inMonth) scheduled.firstOrNull { it.epochDay == day } else null
                     val bg = when {
                         s == null -> MaterialTheme.colorScheme.surface
-                        statusOf(s.status) == SessionStatus.COMPLETED -> MaterialTheme.colorScheme.secondaryContainer
+                        statusOf(s.status) == SessionStatus.COMPLETED -> MaterialTheme.colorScheme.recoveryContainer
                         statusOf(s.status) == SessionStatus.PLANNED -> MaterialTheme.colorScheme.primaryContainer
                         else -> MaterialTheme.colorScheme.surfaceVariant
                     }

@@ -30,14 +30,15 @@ import com.fitpilot.ai.data.ThemeMode
 /*
  * FitPilot design system ("Ember & Graphite"). See docs/DESIGN_SYSTEM.md.
  *  - Ember (primary): the one action that matters on a screen (start, log set). Never decorative.
- *  - Teal (secondary): recovery, completed work, positive progress.
+ *  - Teal (secondary + recoveryContainer): recovery, completed work, positive progress. secondaryContainer is a NEUTRAL
+ *    warm tone on purpose: Material uses it for tonal buttons, selected chips and steppers, which must not read as "recovery".
  *  - Gold (tertiary): personal records and highlights only.
  *  - Warm graphite / paper surfaces carry everything else; hierarchy comes from surface steps, not shadows.
  * Every text/fill pair below is a Material role pair (X / onX) checked for >= 4.5:1 contrast.
  */
 private val Light = lightColorScheme(
     primary = Color(0xFFB4380B), onPrimary = Color.White, primaryContainer = Color(0xFFFFDBCE), onPrimaryContainer = Color(0xFF3A0B00),
-    secondary = Color(0xFF006A5E), onSecondary = Color.White, secondaryContainer = Color(0xFFA0F1E0), onSecondaryContainer = Color(0xFF00201B),
+    secondary = Color(0xFF006A5E), onSecondary = Color.White, secondaryContainer = Color(0xFFE9DFD9), onSecondaryContainer = Color(0xFF2B2421),
     tertiary = Color(0xFF775A00), onTertiary = Color.White, tertiaryContainer = Color(0xFFFFDF9E), onTertiaryContainer = Color(0xFF251A00),
     background = Color(0xFFFBF8F5), onBackground = Color(0xFF1D1B19), surface = Color(0xFFFBF8F5), onSurface = Color(0xFF1D1B19),
     surfaceVariant = Color(0xFFEDE5E0), onSurfaceVariant = Color(0xFF4F4641), outline = Color(0xFF81756F), outlineVariant = Color(0xFFD5CAC3),
@@ -49,7 +50,7 @@ private val Light = lightColorScheme(
 
 private val Dark = darkColorScheme(
     primary = Color(0xFFFF9466), onPrimary = Color(0xFF4A1300), primaryContainer = Color(0xFF8A2800), onPrimaryContainer = Color(0xFFFFDBCE),
-    secondary = Color(0xFF63DAC5), onSecondary = Color(0xFF003730), secondaryContainer = Color(0xFF005047), onSecondaryContainer = Color(0xFFA0F1E0),
+    secondary = Color(0xFF63DAC5), onSecondary = Color(0xFF003730), secondaryContainer = Color(0xFF3D3632), onSecondaryContainer = Color(0xFFF0E1D9),
     tertiary = Color(0xFFF2C14E), onTertiary = Color(0xFF3F2E00), tertiaryContainer = Color(0xFF5A4300), onTertiaryContainer = Color(0xFFFFDF9E),
     background = Color(0xFF131211), onBackground = Color(0xFFE9E2DE), surface = Color(0xFF131211), onSurface = Color(0xFFE9E2DE),
     surfaceVariant = Color(0xFF3B3431), onSurfaceVariant = Color(0xFFD3C5BE), outline = Color(0xFF9C8F88), outlineVariant = Color(0xFF4F4541),
@@ -116,6 +117,10 @@ object Spacing { val xxs = 2.dp; val xs = 4.dp; val s = 8.dp; val m = 12.dp; val
 /** Minimum touch target for gym controls (larger than the 48dp platform minimum: sweaty hands, one thumb). */
 val GymTouch = 64.dp
 
+/** Teal container reserved for recovery (rest timer, completed sessions, deload). */
+val ColorScheme.recoveryContainer: Color get() = if (isDark) Color(0xFF005047) else Color(0xFFA0F1E0)
+val ColorScheme.onRecoveryContainer: Color get() = if (isDark) Color(0xFFA0F1E0) else Color(0xFF00201B)
+
 /** Whether the current scheme is dark (for the rare drawing code that needs it). */
 val ColorScheme.isDark: Boolean get() = background.luminanceApprox() < 0.5f
 
@@ -129,6 +134,16 @@ fun FitPilotTheme(mode: ThemeMode = ThemeMode.SYSTEM, dynamic: Boolean = false, 
         dynamic && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
         dark -> Dark
         else -> Light
+    }
+    // System bar icons follow the APP theme (enableEdgeToEdge follows the system one): light icons on dark surfaces.
+    val view = androidx.compose.ui.platform.LocalView.current
+    if (!view.isInEditMode) androidx.compose.runtime.SideEffect {
+        (view.context as? android.app.Activity)?.window?.let { w ->
+            androidx.core.view.WindowCompat.getInsetsController(w, view).apply {
+                isAppearanceLightStatusBars = !dark
+                isAppearanceLightNavigationBars = !dark
+            }
+        }
     }
     CompositionLocalProvider(LocalMetrics provides Metrics) {
         MaterialTheme(colorScheme = scheme, typography = AppTypography, shapes = AppShapes, content = content)

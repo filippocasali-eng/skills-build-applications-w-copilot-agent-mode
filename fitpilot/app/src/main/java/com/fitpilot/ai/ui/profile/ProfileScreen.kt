@@ -99,7 +99,7 @@ fun ProfileScreen(nav: NavHostController) {
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                         StatTile("Età", "${p.age} anni", Modifier.weight(1f))
                         StatTile("Altezza", "${fmtNum(p.heightCm, 0)} cm", Modifier.weight(1f))
-                        StatTile("Peso attuale", fmtKg(currentWeight ?: p.weightKg), Modifier.weight(1f),
+                        StatTile("Peso attuale", (currentWeight ?: p.weightKg)?.let { fmtNum(it, 1) + " kg" } ?: "—", Modifier.weight(1f),
                             hint = if (currentWeight == null) "dal profilo" else "ultima pesata")
                     }
                     Text("Obiettivi", style = MaterialTheme.typography.titleSmall)

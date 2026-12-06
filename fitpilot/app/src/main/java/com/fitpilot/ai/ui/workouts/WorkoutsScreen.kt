@@ -65,7 +65,7 @@ fun WorkoutsScreen(nav: NavHostController) {
     }
 
     Scaffold(
-        topBar = { AppTopBar("Allenamenti") },
+        topBar = { AppTopBar("Schede e allenamenti") },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         LazyColumn(
@@ -104,7 +104,8 @@ fun WorkoutsScreen(nav: NavHostController) {
                     val monday = mondayOf(today)
                     val week = scheduled.filter { it.epochDay in monday..(monday + 6) }
                     SectionCard(title = "Questa settimana", onClick = { nav.go(Routes.CALENDAR) }) {
-                        if (week.isEmpty()) Text("Nessuna seduta pianificata questa settimana.", style = MaterialTheme.typography.bodyMedium)
+                        if (week.isEmpty()) Text(scheduled.filter { it.epochDay > monday + 6 }.minByOrNull { it.epochDay }?.let { "Nessuna seduta questa settimana: il programma riprende ${fmtDay(it.epochDay)}." }
+                            ?: "Nessuna seduta questa settimana.", style = MaterialTheme.typography.bodyMedium)
                         week.forEach { s ->
                             val tName = templates.firstOrNull { it.dayIndex == s.templateIndex }?.name ?: "Seduta"
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -155,6 +156,7 @@ fun WorkoutsScreen(nav: NavHostController) {
                     EmptyState(
                         title = "Nessuna routine salvata",
                         message = "Crea una routine con i tuoi esercizi oppure salva una seduta passata dallo storico con \"Ripeti come routine\".",
+                        icon = FitIcons.Dumbbell,
                     )
                 }
             }

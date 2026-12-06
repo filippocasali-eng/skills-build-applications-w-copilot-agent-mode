@@ -25,7 +25,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         splash.setKeepOnScreenCondition { !ready.value }
         enableEdgeToEdge()
-        pendingAction.value = intent?.action
+        // Only on a fresh start: after a rotation the shortcut/notification action must not navigate again.
+        if (savedInstanceState == null) pendingAction.value = intent?.action
         lifecycleScope.launch {
             container.repo.seedIfNeeded()
             // Session recovery: an ACTIVE workout survives process death and resumes its notification/timer.

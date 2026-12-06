@@ -55,6 +55,7 @@ import com.fitpilot.ai.ui.components.SectionCard
 import com.fitpilot.ai.ui.components.StatTile
 import com.fitpilot.ai.ui.components.fmtDay
 import com.fitpilot.ai.ui.components.fmtNum
+import com.fitpilot.ai.ui.components.fmtThousands
 import com.fitpilot.ai.ui.rememberActivePid
 import com.fitpilot.ai.ui.rememberContainer
 import com.fitpilot.ai.ui.theme.Spacing
@@ -176,7 +177,8 @@ fun NutritionScreen(nav: NavHostController) {
                         style = MaterialTheme.typography.titleMedium,
                     )
                     if (target != null && target > 0) {
-                        LinearProgressIndicator(progress = { (waterTotal.toFloat() / target).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(8.dp))
+                        LinearProgressIndicator(progress = { (waterTotal.toFloat() / target).coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(8.dp),
+                            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest, drawStopIndicator = {})
                         Text("Il fabbisogno di liquidi è indicativo (circa 35 ml per kg) e comprende anche l'acqua contenuta negli alimenti; aumenta con caldo e allenamento.", style = MaterialTheme.typography.bodySmall)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
@@ -279,12 +281,13 @@ private fun ProgressLine(label: String, value: Double, target: Double?, unit: St
             Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             val pct = if (target != null && target > 0) " (${fmtNum(value / target * 100, 0)}%)" else ""
             Text(
-                if (target != null) "${fmtNum(value, 0)} / ${fmtNum(target, 0)} $unit$pct" else "${fmtNum(value, 0)} $unit",
+                if (target != null) "${fmtThousands(value)} / ${fmtThousands(target)} $unit$pct" else "${fmtThousands(value)} $unit",
                 style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
             )
         }
         if (target != null && target > 0) {
-            LinearProgressIndicator(progress = { (value / target).toFloat().coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(8.dp))
+            LinearProgressIndicator(progress = { (value / target).toFloat().coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(8.dp),
+                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest, drawStopIndicator = {})
         }
     }
 }

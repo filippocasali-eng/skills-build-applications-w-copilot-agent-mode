@@ -82,8 +82,9 @@ fun SectionCard(modifier: Modifier = Modifier, title: String? = null, onClick: (
 fun StatTile(label: String, value: String, modifier: Modifier = Modifier, hint: String? = null) {
     Surface(modifier = modifier.semantics(mergeDescendants = true) {}, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
-            Text(label.uppercase(ItLocale), style = FitTheme.metrics.overline, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            // Value first, label after in sentence case (no uppercase eyebrow above the number).
             Text(value, style = FitTheme.metrics.medium, maxLines = 1)
+            Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
             if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -92,10 +93,11 @@ fun StatTile(label: String, value: String, modifier: Modifier = Modifier, hint: 
 @Composable
 fun EmptyState(title: String, message: String, actionLabel: String? = null, onAction: (() -> Unit)? = null, icon: ImageVector? = null) {
     Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.xl, vertical = Spacing.xxl), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-        Box(Modifier.size(72.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
-            Icon(icon ?: FitIcons.Info, contentDescription = null, modifier = Modifier.size(32.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        // Only a meaningful, domain-specific icon is shown; no generic "info" placeholder.
+        if (icon != null) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(40.dp), tint = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.height(Spacing.xs))
         }
-        Spacer(Modifier.height(Spacing.xs))
         Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
         Text(message, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
         if (actionLabel != null && onAction != null) { Spacer(Modifier.height(Spacing.xs)); Button(onClick = onAction, modifier = Modifier.heightIn(min = 48.dp)) { Text(actionLabel) } }
@@ -268,9 +270,10 @@ fun LineChart(points: List<ChartPoint>, modifier: Modifier = Modifier, secondary
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(fmtDay(minX, "d MMM"), style = MaterialTheme.typography.bodySmall)
-            Text("${fmtNum(minY)}–${fmtNum(maxY)} $unit", style = MaterialTheme.typography.bodySmall)
             Text(fmtDay(maxX, "d MMM"), style = MaterialTheme.typography.bodySmall)
         }
+        val f: (Double) -> String = { v -> if (kotlin.math.abs(v) >= 1000) fmtThousands(v) else fmtNum(v) }
+        Text("Valori tra ${f(minY)} e ${f(maxY)} $unit".trimEnd(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

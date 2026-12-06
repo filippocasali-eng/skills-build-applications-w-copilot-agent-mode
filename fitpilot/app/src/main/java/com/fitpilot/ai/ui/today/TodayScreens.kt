@@ -22,6 +22,8 @@ import androidx.compose.ui.semantics.heading
 import com.fitpilot.ai.ui.theme.FitIcons
 import com.fitpilot.ai.ui.theme.FitTheme
 import com.fitpilot.ai.ui.theme.rememberHaptics
+import com.fitpilot.ai.ui.theme.recoveryContainer
+import com.fitpilot.ai.ui.theme.onRecoveryContainer
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -212,9 +214,10 @@ private fun WorkoutHero(nav: NavHostController, p: TodayPlan, canStart: Boolean,
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 Text(p.template.name, style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
                 val whenText = if (p.isToday) null else "Prossima: " + (p.scheduled?.let { fmtDay(it.epochDay) } ?: "")
-                Text(listOfNotNull(whenText, "~$estimated min", "${p.exercises.size} esercizi", "$totalSets serie", p.weekPlan?.let { "settimana ${it.week}" })
+                // Non-breaking spaces keep "22 serie" together when the line wraps.
+                Text(listOfNotNull(whenText, "~$estimated\u00A0min", "${p.exercises.size}\u00A0esercizi", "$totalSets\u00A0serie", p.weekPlan?.let { "settimana\u00A0${it.week}" })
                     .joinToString(" · "), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (p.weekPlan?.phase == WeekPhase.DELOAD) Pill("Settimana di scarico", container = MaterialTheme.colorScheme.secondaryContainer, content = MaterialTheme.colorScheme.onSecondaryContainer)
+                if (p.weekPlan?.phase == WeekPhase.DELOAD) Pill("Settimana di scarico", container = MaterialTheme.colorScheme.recoveryContainer, content = MaterialTheme.colorScheme.onRecoveryContainer)
             }
             Button(
                 onClick = { haptics.confirm(); onStart() }, enabled = canStart && p.exercises.isNotEmpty(),
@@ -237,7 +240,7 @@ private fun WorkoutHero(nav: NavHostController, p: TodayPlan, canStart: Boolean,
                         Text(ex?.nameIt ?: pe.exerciseId, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, maxLines = 2)
                         Column(horizontalAlignment = Alignment.End) {
                             Text("${pe.sets}×${pe.repMin}-${pe.repMax}", style = MaterialTheme.typography.labelLarge)
-                            rec?.weightKg?.let { Text(fmtKg(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                            rec?.weightKg?.takeIf { ex?.logging == com.fitpilot.engine.model.LoggingMode.WEIGHT_REPS && (ex?.loadType != com.fitpilot.engine.model.LoadType.BODYWEIGHT) }?.let { Text(fmtKg(it) + if (ex?.loadType == com.fitpilot.engine.model.LoadType.DUMBBELL) " per manubrio" else "", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                         }
                     }
                     if (i < p.exercises.size - 1) HorizontalDivider(Modifier.padding(horizontal = Spacing.m), color = MaterialTheme.colorScheme.outlineVariant)
@@ -289,7 +292,7 @@ private fun WeekCard(schedule: List<ScheduledSessionEntity>, today: Long, open: 
     val done = week.count { it.status == SessionStatus.COMPLETED.name }
     Column(Modifier.fillMaxWidth().padding(top = Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         SectionHeader("Questa settimana", action = "Calendario", onAction = open)
-        Text(if (week.isEmpty()) "Nessuna seduta pianificata." else "$done di ${week.size} sedute completate", style = MaterialTheme.typography.bodyMedium,
+        Text(if (week.isEmpty()) (schedule.filter { it.epochDay > monday + 6 }.minByOrNull { it.epochDay }?.let { "Nessuna seduta questa settimana: si riparte ${fmtDay(it.epochDay)}." } ?: "Nessuna seduta questa settimana.") else "$done di ${week.size} sedute completate", style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(Modifier.fillMaxWidth().padding(top = Spacing.xs), horizontalArrangement = Arrangement.SpaceBetween) {
             (0..6).forEach { d ->

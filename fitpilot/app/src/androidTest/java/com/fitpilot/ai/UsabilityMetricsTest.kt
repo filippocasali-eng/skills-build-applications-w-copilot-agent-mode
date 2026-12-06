@@ -180,7 +180,7 @@ class UsabilityMetricsTest {
         auditTargets("Recupero")
 
         // 4. Swap an exercise in gym mode: a visible button -> 1 tap.
-        check("Sostituisci esercizio in palestra (pulsante visibile)", if (visibleNow(hasText("Sostituisci"))) 1 else 2, 1)
+        check("Cambia esercizio in palestra (pulsante visibile)", if (visibleNow(hasText("Cambia esercizio"))) 1 else 2, 1)
 
         // Finish this session through the data layer (the summary is covered by EndToEndTest), then start a new one.
         runBlocking { c.workouts.finish(sid, 7, "", SafetyAssessment.CLEAR) }
@@ -191,8 +191,8 @@ class UsabilityMetricsTest {
         rule.waitText("SERIE COMPLETATA", 30_000)
 
         // 5. Previous performance in gym mode: shown without any tap (<= 1 tap target).
-        val prevShown = runCatching { rule.waitUntil(10_000) { rule.onAllNodes(hasText("Ultima volta", substring = true)).fetchSemanticsNodes().isNotEmpty() } }.isSuccess
-        val prevVisible = prevShown && visibleNow(hasText("Ultima volta", substring = true))
+        val prevShown = runCatching { rule.waitUntil(10_000) { rule.onAllNodes(hasContentDescription("Prestazione precedente del", substring = true)).fetchSemanticsNodes().isNotEmpty() } }.isSuccess
+        val prevVisible = prevShown && visibleNow(hasContentDescription("Prestazione precedente del", substring = true))
         check("Prestazione precedente in modalità palestra (visibile senza tap: $prevVisible)", if (prevVisible) 0 else if (prevShown) 1 else 9, 1)
         runBlocking { c.workouts.active()?.let { c.workouts.discard(it.id) } }
         WorkoutService.stop(ctx)
@@ -203,8 +203,8 @@ class UsabilityMetricsTest {
         featurePath("Nutrizione", listOf("Nutrizione"), "Nutrizione")
         featurePath("Programma", listOf("Perché questi esercizi?"), "Programma")
         featurePath("Coach", listOf("@Sezione Coach"), "Coach")
-        featurePath("Storico", listOf("@Sezione Allenamenti", "Storico"), "Storico allenamenti")
-        featurePath("Libreria esercizi", listOf("@Sezione Allenamenti", "Libreria esercizi"), "Libreria esercizi")
+        featurePath("Storico", listOf("@Sezione Schede", "Storico"), "Storico allenamenti")
+        featurePath("Libreria esercizi", listOf("@Sezione Schede", "Libreria esercizi"), "Libreria esercizi")
         featurePath("Progressi", listOf("@Sezione Progressi"), "Progressi")
         featurePath("Record personali", listOf("@Sezione Progressi", "Record personali"), "Record personali")
         featurePath("Corpo e misure", listOf("@Sezione Progressi", "Corpo e misure"), "Corpo e misure")

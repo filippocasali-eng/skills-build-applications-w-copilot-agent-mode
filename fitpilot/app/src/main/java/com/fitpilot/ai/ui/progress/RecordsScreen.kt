@@ -7,6 +7,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.semantics
+import com.fitpilot.ai.ui.components.Expandable
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
@@ -60,11 +66,11 @@ fun RecordsScreen(nav: NavHostController) {
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
             item {
-                Text(
+                Expandable("Come vengono calcolati i record") { Text(
                     "Un record viene registrato quando superi i tuoi valori precedenti (la prima volta che esegui un esercizio fa da riferimento). " +
                         "1RM stimato con formula di Epley, solo serie con ripetizioni + RIR ≤ 12. Per macchine, cavi e multipower il confronto avviene solo nella stessa palestra.",
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                ) }
             }
             if (groups.isEmpty()) {
                 item {
@@ -85,7 +91,7 @@ fun RecordsScreen(nav: NavHostController) {
                     sections.forEach { (gymId, sectionRecs) ->
                         if (gymId != null) {
                             Text(
-                                "Carichi su macchina, palestra: " + (gyms[gymId] ?: "non più presente"),
+                                "Carichi su macchina, palestra: " + (gyms[gymId] ?: if (gymId == 0L) "non indicata" else "non più presente"),
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
@@ -93,16 +99,19 @@ fun RecordsScreen(nav: NavHostController) {
                             val ofType = sectionRecs.filter { it.type.toEnumOr(RecordType.E1RM) == t }
                             val best = ofType.maxWithOrNull(compareBy<PersonalRecordEntity> { it.value }.thenBy { it.epochDay })
                             if (best != null) {
-                                Text(t.labelIt, style = MaterialTheme.typography.labelLarge)
-                                Text(
-                                    "${best.detail.ifBlank { fmtNum(best.value) }} · ${fmtDay(best.epochDay, "d MMM yyyy")}" +
-                                        if (ofType.size > 1) " (${ofType.size} miglioramenti)" else "",
-                                    style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
-                                )
+                                Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(t.labelIt, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(fmtDay(best.epochDay, "d MMM yyyy") + if (ofType.size > 1) " · ${ofType.size} miglioramenti" else "",
+                                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                    // Gold is reserved for records.
+                                    Text(best.detail.ifBlank { fmtNum(best.value) }, style = com.fitpilot.ai.ui.theme.FitTheme.metrics.small,
+                                        color = MaterialTheme.colorScheme.tertiary)
+                                }
                             }
                         }
                     }
-                    Text("Tocca per i dettagli dell'esercizio.", style = MaterialTheme.typography.bodySmall)
                 }
             }
         }

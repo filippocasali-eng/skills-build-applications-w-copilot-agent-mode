@@ -7,6 +7,9 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
 import androidx.compose.ui.semantics.heading
@@ -151,8 +154,9 @@ private fun Basics(d: ProfileDraft, set: (ProfileDraft) -> Unit) {
     NumberField("Peso attuale", w, { w = it; it.toDoubleIt()?.let { v -> set(d.copy(weightKg = v)) } }, suffix = "kg", isError = w.toDoubleIt()?.let { it !in 35.0..250.0 } ?: true)
     Text("Livello di attività fuori dalla palestra", style = MaterialTheme.typography.titleSmall)
     ActivityLevel.entries.forEach { a ->
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            RadioButton(d.activityLevel == a, { set(d.copy(activityLevel = a)) })
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(d.activityLevel == a, role = Role.RadioButton) { set(d.copy(activityLevel = a)) },
+            verticalAlignment = Alignment.CenterVertically) {
+            RadioButton(d.activityLevel == a, onClick = null); Spacer(Modifier.width(Spacing.m))
             Text(a.labelIt)
         }
     }
@@ -176,11 +180,11 @@ private fun Goals(d: ProfileDraft, set: (ProfileDraft) -> Unit) {
             modifier = Modifier.fillMaxWidth(),
         )
     }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Checkbox(d.includeCardio, { set(d.copy(includeCardio = it)) }); Text("Includi lavoro cardio")
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(d.includeCardio, role = Role.Checkbox) { set(d.copy(includeCardio = it)) }, verticalAlignment = Alignment.CenterVertically) {
+        Checkbox(d.includeCardio, onCheckedChange = null); Spacer(Modifier.width(Spacing.m)); Text("Includi lavoro cardio")
     }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Checkbox(d.includeMobility, { set(d.copy(includeMobility = it)) }); Text("Includi mobilità")
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(d.includeMobility, role = Role.Checkbox) { set(d.copy(includeMobility = it)) }, verticalAlignment = Alignment.CenterVertically) {
+        Checkbox(d.includeMobility, onCheckedChange = null); Spacer(Modifier.width(Spacing.m)); Text("Includi mobilità")
     }
 }
 
@@ -208,21 +212,23 @@ private fun ExperienceAndGym(
     Title("Esperienza e attrezzatura")
     if (fromPreset && !confirmed) InfoBanner("Il livello di esperienza è da confermare: sceglilo qui sotto.", BannerTone.WARNING)
     Experience.entries.forEach { e ->
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            RadioButton(d.experience == e && confirmed, { set(d.copy(experience = e)); setConfirmed(true) })
-            Text(e.labelIt)
+        // The whole row is the target (label included), not only the 20dp radio circle.
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(d.experience == e && confirmed, role = Role.RadioButton) { set(d.copy(experience = e)); setConfirmed(true) },
+            verticalAlignment = Alignment.CenterVertically) {
+            RadioButton(d.experience == e && confirmed, onClick = null)
+            Spacer(Modifier.width(Spacing.m)); Text(e.labelIt)
         }
     }
     Text("Dove ti alleni", style = MaterialTheme.typography.titleSmall)
     GymKind.entries.forEach { k ->
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            RadioButton(gym == k, { setGym(k) }); Text(k.label)
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(gym == k, role = Role.RadioButton) { setGym(k) }, verticalAlignment = Alignment.CenterVertically) {
+            RadioButton(gym == k, onClick = null); Spacer(Modifier.width(Spacing.m)); Text(k.label)
         }
     }
     OutlinedTextField(d.gymName, { set(d.copy(gymName = it.take(40))) }, label = { Text("Nome della palestra") }, singleLine = true, modifier = Modifier.fillMaxWidth())
     Text("Potrai configurare attrezzi, incrementi dei pesi e più palestre dal Profilo.", style = MaterialTheme.typography.bodySmall)
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Checkbox(d.prefersMachines, { set(d.copy(prefersMachines = it)) }); Text("Preferisco i macchinari ai pesi liberi")
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(d.prefersMachines, role = Role.Checkbox) { set(d.copy(prefersMachines = it)) }, verticalAlignment = Alignment.CenterVertically) {
+        Checkbox(d.prefersMachines, onCheckedChange = null); Spacer(Modifier.width(Spacing.m)); Text("Preferisco i macchinari ai pesi liberi")
     }
 }
 

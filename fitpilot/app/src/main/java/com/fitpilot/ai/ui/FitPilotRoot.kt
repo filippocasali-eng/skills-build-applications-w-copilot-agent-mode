@@ -46,7 +46,7 @@ private data class Tab(val route: String, val label: String, val icon: ImageVect
 
 private val tabs = listOf(
     Tab(Routes.TODAY, "Oggi", FitIcons.Today),
-    Tab(Routes.WORKOUTS, "Allenamenti", FitIcons.Dumbbell),
+    Tab(Routes.WORKOUTS, "Schede", FitIcons.Dumbbell),
     Tab(Routes.PROGRESS, "Progressi", FitIcons.Progress),
     Tab(Routes.COACH, "Coach", FitIcons.Coach),
     Tab(Routes.PROFILE, "Profilo", FitIcons.Profile),

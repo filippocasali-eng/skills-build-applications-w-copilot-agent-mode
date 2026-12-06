@@ -38,6 +38,12 @@ class EndToEndTest {
     private fun flow() {
         rule.completeOnboarding()
         Log.i(TAG, "onboarding ok")
+        // Regression: tapping the label of an option must select it (the 1.0 radio only reacted on the circle).
+        runBlocking {
+            val c = InstrumentationRegistry.getInstrumentation().targetContext.container
+            val p = c.db.profiles().get(c.settings.current().activeProfileId)
+            check(p != null && p.experience.contains("INTERMEDI", ignoreCase = true)) { "experience not saved: ${p?.experience}" }
+        }
         rule.clickTextNoScroll("INIZIA ALLENAMENTO")
         Log.i(TAG, "start clicked")
         rule.waitText("SERIE COMPLETATA", 30_000)
@@ -53,7 +59,7 @@ class EndToEndTest {
         rule.waitText("Serie")
         Log.i(TAG, "summary ok")
         rule.clickText("Fine")
-        for (tab in listOf("Allenamenti", "Progressi", "Coach", "Profilo", "Oggi")) {
+        for (tab in listOf("Schede", "Progressi", "Coach", "Profilo", "Oggi")) {
             rule.onNodeWithContentDescription("Sezione $tab").performClick()
             rule.waitForIdle()
             Log.i(TAG, "tab $tab ok")

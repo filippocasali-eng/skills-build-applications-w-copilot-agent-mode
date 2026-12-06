@@ -132,7 +132,7 @@ fun ProgressScreen(nav: NavHostController) {
                             StatTile("Volume", "${fmtThousands(vol)} kg", Modifier.weight(1f), hint = "peso × ripetizioni")
                             StatTile(
                                 "Aderenza", adh?.let { "${(it.first * 100.0 / it.second).roundToInt()}%" } ?: "—", Modifier.weight(1f),
-                                hint = adh?.let { "${it.first} su ${it.second} pianificate" } ?: "nessuna seduta pianificata",
+                                hint = adh?.let { "${it.first} su ${it.second} pianificate" } ?: "nessuna seduta prevista nel periodo",
                             )
                         }
                     }

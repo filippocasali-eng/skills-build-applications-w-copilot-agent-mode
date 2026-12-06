@@ -95,7 +95,7 @@ fun ExerciseDetailScreen(nav: NavHostController, exerciseId: String) {
                 SectionCard(title = "Rappresentazione schematica") {
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { ExercisePictogram(ex.pattern) }
                     Text("Schema generico del movimento \"${ex.pattern.labelIt}\": figura, attrezzo e direzione del movimento (freccia). " +
-                        "Non è una dimostrazione dell'esecuzione: segui le istruzioni scritte.", style = MaterialTheme.typography.bodySmall)
+                        "Schema del movimento: i passaggi esatti sono in \"Come si esegue\".", style = MaterialTheme.typography.bodySmall)
                 }
             }
             item {
