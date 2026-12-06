@@ -108,7 +108,7 @@ jobs:
     name: End-to-end + screenshots on emulator
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 55
     defaults:
       run:
         working-directory: fitpilot
@@ -151,13 +151,16 @@ jobs:
             adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
             adb shell input keyevent 82 || true
             adb logcat -c || true
-            ./gradlew :app:connectedDebugAndroidTest || touch e2e_failed
+            timeout 1080 ./gradlew :app:connectedDebugAndroidTest || touch e2e_failed
             adb logcat -d -s FitPilotE2E:* FitPilot:* AndroidRuntime:E TestRunner:* System.err:W > e2e-logcat.txt || true
+            adb shell am force-stop com.fitpilot.ai.debug || true
             adb install -r app/build/outputs/apk/debug/app-debug.apk && adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk || true
+            mkdir -p screens && adb pull /sdcard/Android/data/com.fitpilot.ai.debug/files/screens screens/e2e || true
             adb shell pm clear com.fitpilot.ai.debug || true
             adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
-            adb shell am instrument -w -e class com.fitpilot.ai.ScreenshotTour com.fitpilot.ai.debug.test/androidx.test.runner.AndroidJUnitRunner > tour.txt 2>&1 || true
-            mkdir -p screens && adb pull /sdcard/Android/data/com.fitpilot.ai.debug/files/screens screens/ || true
+            timeout 600 adb shell am instrument -w -e class com.fitpilot.ai.ScreenshotTour com.fitpilot.ai.debug.test/androidx.test.runner.AndroidJUnitRunner > tour.txt 2>&1 || true
+            adb logcat -d -s FitPilotE2E:* FitPilot:* AndroidRuntime:E > tour-logcat.txt || true
+            adb pull /sdcard/Android/data/com.fitpilot.ai.debug/files/screens screens/tour || true
             adb install -r release-ci-signed.apk > smoke.txt 2>&1 || true
             adb shell am start -W -n com.fitpilot.ai/.MainActivity >> smoke.txt 2>&1 || true
             sleep 8
@@ -170,7 +173,7 @@ jobs:
           cat smoke.txt 2>/dev/null || true
           tail -20 tour.txt 2>/dev/null || true
           grep -h -E 'AndroidRuntime|Caused by|FitPilotE2E' e2e-logcat.txt 2>/dev/null | head -60 || true
-          mkdir -p out && cp smoke.txt tour.txt e2e-logcat.txt out/ 2>/dev/null || true
+          mkdir -p out && cp smoke.txt tour.txt e2e-logcat.txt tour-logcat.txt out/ 2>/dev/null || true
           (cd screens && zip -qr ../out/screenshots.zip . ) 2>/dev/null || true
           (zip -qr out/e2e-reports.zip app/build/reports/androidTests app/build/outputs/androidTest-results) 2>/dev/null || true
       - uses: actions/upload-artifact@v4

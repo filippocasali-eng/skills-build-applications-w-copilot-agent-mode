@@ -14,6 +14,10 @@ import org.junit.runner.RunWith
 class ScreenshotTour {
     @get:Rule(order = 0) val perms: GrantPermissionRule = GrantPermissionRule.grant(Manifest.permission.POST_NOTIFICATIONS)
     @get:Rule(order = 1) val rule = createAndroidComposeRule<MainActivity>()
+    private val watchdog = Watchdog("tour")
+
+    @org.junit.Before fun startWatchdog() { watchdog.start() }
+    @org.junit.After fun stopWatchdog() { watchdog.stop() }
 
     private fun safe(name: String, block: () -> Unit) = runCatching { block(); screenshot(name) }.onFailure { android.util.Log.e(TAG, "tour $name failed", it) }
 

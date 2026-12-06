@@ -18,6 +18,10 @@ import org.junit.runner.RunWith
 class EndToEndTest {
     @get:Rule(order = 0) val perms: GrantPermissionRule = GrantPermissionRule.grant(Manifest.permission.POST_NOTIFICATIONS)
     @get:Rule(order = 1) val rule = createAndroidComposeRule<MainActivity>()
+    private val watchdog = Watchdog("e2e")
+
+    @org.junit.Before fun startWatchdog() { watchdog.start() }
+    @org.junit.After fun stopWatchdog() { watchdog.stop() }
 
     @Before
     fun reset() {

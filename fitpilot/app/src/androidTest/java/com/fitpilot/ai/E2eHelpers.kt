@@ -76,3 +76,28 @@ fun screenshot(name: String) {
     File(dir, "$name.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     Log.i(TAG, "screenshot $name")
 }
+
+/** Diagnostic watchdog: every [periodMs] logs the main-thread stack and saves a screenshot, so a hang shows where it is. */
+class Watchdog(private val label: String, private val periodMs: Long = 45_000) {
+    @Volatile private var running = true
+    private val thread = Thread {
+        var n = 0
+        while (running) {
+            try { Thread.sleep(periodMs) } catch (_: InterruptedException) { return@Thread }
+            if (!running) break
+            n++
+            val main = android.os.Looper.getMainLooper().thread
+            Log.w(TAG, "watchdog $label #$n main state=${main.state}\n" + main.stackTrace.take(40).joinToString("\n") { "    at $it" })
+            runCatching {
+                val inst = InstrumentationRegistry.getInstrumentation()
+                val bmp = inst.uiAutomation.takeScreenshot()
+                if (bmp != null) {
+                    val dir = File(inst.targetContext.getExternalFilesDir(null), "screens").apply { mkdirs() }
+                    File(dir, "watchdog_${label}_$n.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 80, it) }
+                }
+            }
+        }
+    }.apply { isDaemon = true; name = "e2e-watchdog" }
+    fun start() = apply { thread.start() }
+    fun stop() { running = false; thread.interrupt() }
+}
