@@ -30,8 +30,17 @@ fun Rule.waitText(text: String, timeout: Long = 15_000, substring: Boolean = tru
     }
 }
 
+/** Waits until the first node with [text] (or an ancestor merged with it) is enabled. */
+fun Rule.waitEnabled(text: String, substring: Boolean = false, timeout: Long = 10_000) {
+    waitUntil(timeout) {
+        onAllNodes(hasText(text, substring = substring, ignoreCase = true) and isEnabled()).fetchSemanticsNodes().isNotEmpty() ||
+            onAllNodes(hasText(text, substring = substring, ignoreCase = true) and isNotEnabled()).fetchSemanticsNodes().isEmpty()
+    }
+}
+
 fun Rule.clickText(text: String, substring: Boolean = false) {
     waitText(text, substring = substring)
+    waitEnabled(text, substring)
     val n = onAllNodesWithText(text, substring = substring, ignoreCase = true)[0]
     runCatching { n.performScrollTo() }
     n.performClick()
@@ -40,6 +49,7 @@ fun Rule.clickText(text: String, substring: Boolean = false) {
 
 fun Rule.clickTextNoScroll(text: String, substring: Boolean = false) {
     waitText(text, substring = substring)
+    waitEnabled(text, substring)
     onAllNodesWithText(text, substring = substring, ignoreCase = true)[0].performClick()
     waitForIdle()
 }

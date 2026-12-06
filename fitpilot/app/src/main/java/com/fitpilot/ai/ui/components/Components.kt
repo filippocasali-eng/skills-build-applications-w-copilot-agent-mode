@@ -56,7 +56,7 @@ fun AppTopBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable 
     TopAppBar(
         title = { Text(title, maxLines = 1, style = MaterialTheme.typography.titleLarge) },
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background, scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer),
-        navigationIcon = { if (onBack != null) IconButton(onClick = onBack) { Icon(FitIcons.Back, contentDescription = "Indietro") } },
+        navigationIcon = { if (onBack != null) IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) { Icon(FitIcons.Back, contentDescription = "Indietro") } },
         actions = actions,
     )
 }

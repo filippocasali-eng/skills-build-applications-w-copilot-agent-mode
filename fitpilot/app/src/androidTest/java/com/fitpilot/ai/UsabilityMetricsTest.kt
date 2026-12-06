@@ -78,18 +78,38 @@ class UsabilityMetricsTest {
         return listOfNotNull(d, t).joinToString(" / ").ifBlank { "(senza etichetta)" }.take(60)
     }
 
-    /** Records every clickable node smaller than 48 dp in either dimension on the current screen. */
+    /**
+     * Touch-target audit. Compose gives every pointer-input node a touch area of at least 48x48 dp
+     * (ViewConfiguration.minimumTouchTargetSize) centred on it, as long as no other target takes those touches first.
+     * So a target passes if it is >= 48 dp in both directions, or if its 48 dp touch square does not overlap any other
+     * clickable node. Visual sizes are also reported, so the evidence shows both numbers.
+     */
     private fun auditTargets(screen: String) {
         rule.waitForIdle()
         val density = ctx.resources.displayMetrics.density
-        val nodes = rule.onAllNodes(hasClickAction()).fetchSemanticsNodes()
-        var small = 0
-        nodes.forEach { n ->
-            val w = n.size.width / density; val h = n.size.height / density
-            if (w <= 0f || h <= 0f) return@forEach
-            if (minOf(w, h) < 47.5f) { small++; smallTargets["$screen: ${label(n)}"] = "%.0fx%.0f dp".format(w, h) }
+        val min = 48f * density
+        val nodes = rule.onAllNodes(hasClickAction()).fetchSemanticsNodes().filter { it.size.width > 0 && it.size.height > 0 }
+        val rects = nodes.map { n ->
+            val p = n.positionInRoot
+            android.graphics.RectF(p.x, p.y, p.x + n.size.width, p.y + n.size.height)
         }
-        line("INFO | target $screen | nodi cliccabili: ${nodes.size}, sotto 48 dp: $small")
+        var visualSmall = 0; var fail = 0
+        nodes.forEachIndexed { i, n ->
+            val r = rects[i]
+            if (r.width() >= min - 1 && r.height() >= min - 1) return@forEachIndexed
+            visualSmall++
+            val cx = r.centerX(); val cy = r.centerY()
+            val tw = maxOf(r.width(), min); val th = maxOf(r.height(), min)
+            val touch = android.graphics.RectF(cx - tw / 2, cy - th / 2, cx + tw / 2, cy + th / 2)
+            val clash = rects.indices.firstOrNull { j ->
+                j != i && android.graphics.RectF(touch).intersect(rects[j]) && !rects[j].contains(r) && !r.contains(rects[j])
+            }
+            if (clash != null) {
+                fail++
+                smallTargets["$screen: ${label(n)}"] = "%.0fx%.0f dp, area di tocco 48 dp sovrapposta a '%s'".format(r.width() / density, r.height() / density, label(nodes[clash]))
+            }
+        }
+        line("INFO | target $screen | cliccabili: ${nodes.size}, visivamente < 48 dp: $visualSmall (area di tocco estesa a 48 dp), in conflitto: $fail")
     }
 
     private fun matcherFor(step: String): SemanticsMatcher =
@@ -143,6 +163,9 @@ class UsabilityMetricsTest {
         // 2. Log a set with prefilled values: 1 tap on a button that is already on screen.
         val sid = runBlocking { c.workouts.active()!!.id }
         val before = runBlocking { c.db.workouts().sets(sid).size }
+        val t0 = System.currentTimeMillis()
+        rule.waitEnabled("SERIE COMPLETATA")
+        line("INFO | pulsante SERIE COMPLETATA attivo (prestazioni e consigli caricati) dopo ${System.currentTimeMillis() - t0} ms dall'apertura")
         val logVisible = visibleNow(hasText("SERIE COMPLETATA"))
         rule.onAllNodes(hasText("SERIE COMPLETATA"))[0].performClick()
         rule.waitUntil(10_000) { runBlocking { c.db.workouts().sets(sid).size } == before + 1 }
@@ -188,10 +211,10 @@ class UsabilityMetricsTest {
         featurePath("Mappa muscolare", listOf("@Sezione Progressi", "Mappa muscolare"), "Mappa muscolare")
         featurePath("Impostazioni", listOf("@Sezione Profilo", "Impostazioni"), "Impostazioni")
         featurePath("Backup", listOf("@Sezione Profilo", "Backup ed esportazione"), "Backup ed esportazione")
-        featurePath("Palestre e attrezzatura", listOf("@Sezione Profilo", "Palestre e attrezzatura"), "Palestre e attrezzatura")
+        featurePath("Palestre e attrezzatura", listOf("@Sezione Profilo", "Palestre e attrezzatura"), "Palestre")
 
         // 7. Touch targets.
-        line("${if (smallTargets.isEmpty()) "PASS" else "FAIL"} | Target tattili >= 48 dp sulle schermate visitate | sotto soglia: ${smallTargets.size}")
+        line("${if (smallTargets.isEmpty()) "PASS" else "FAIL"} | Area di tocco >= 48 dp senza conflitti sulle schermate visitate | conflitti: ${smallTargets.size}")
         smallTargets.forEach { (k, v) -> line("      - $k: $v") }
         if (smallTargets.isNotEmpty()) failures += "target tattili"
 

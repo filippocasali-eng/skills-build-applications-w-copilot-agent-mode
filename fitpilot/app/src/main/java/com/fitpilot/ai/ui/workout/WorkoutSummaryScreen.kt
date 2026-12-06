@@ -59,11 +59,18 @@ fun WorkoutSummaryScreen(nav: NavHostController, sessionId: Long) {
     }
     val haptics = rememberHaptics()
     LaunchedEffect(data?.records?.size) { if ((data?.records?.size ?: 0) > 0) haptics.success() }
-    Scaffold(topBar = { AppTopBar("Riepilogo", onBack = { nav.back() }) }) { padding ->
+    Scaffold(topBar = { AppTopBar("Riepilogo", onBack = { nav.back() }) }, bottomBar = {
+        Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+            Button({ nav.go(Routes.TODAY) { popUpTo(Routes.TODAY) { inclusive = true } } },
+                Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = Spacing.l, vertical = Spacing.m).heightIn(min = 64.dp), shape = RoundedCornerShape(20.dp)) {
+                Text("Fine", style = MaterialTheme.typography.titleLarge)
+            }
+        }
+    }) { padding ->
         val d = data
         if (d == null) { Box(Modifier.padding(padding)) { LoadingBox() }; return@Scaffold }
         LazyColumn(
-            contentPadding = PaddingValues(start = Spacing.l, end = Spacing.l, top = padding.calculateTopPadding() + Spacing.s, bottom = Spacing.xxl),
+            contentPadding = PaddingValues(start = Spacing.l, end = Spacing.l, top = padding.calculateTopPadding() + Spacing.s, bottom = padding.calculateBottomPadding() + Spacing.l),
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
             item {
@@ -136,11 +143,6 @@ fun WorkoutSummaryScreen(nav: NavHostController, sessionId: Long) {
                             style = MaterialTheme.typography.titleSmall)
                         Text(r.reason, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(bottom = Spacing.s))
                     }
-                }
-            }
-            item {
-                Button({ nav.go(Routes.TODAY) { popUpTo(Routes.TODAY) { inclusive = true } } }, Modifier.fillMaxWidth().heightIn(min = 64.dp), shape = RoundedCornerShape(20.dp)) {
-                    Text("Fine", style = MaterialTheme.typography.titleLarge)
                 }
             }
         }

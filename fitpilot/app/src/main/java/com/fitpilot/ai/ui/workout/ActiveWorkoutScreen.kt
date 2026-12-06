@@ -195,10 +195,10 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
             Column(Modifier.background(MaterialTheme.colorScheme.background)) {
                 AppTopBar(s.templateName, onBack = { nav.back() }) {
                     ElapsedText({ fmtDuration(c.workouts.elapsedMs(s, nowState.value)) })
-                    IconButton(onClick = { haptics.tick(); scope.launch { if (s.pausedAt == null) c.workouts.pause(s.id) else c.workouts.resume(s.id) } }) {
+                    IconButton(onClick = { haptics.tick(); scope.launch { if (s.pausedAt == null) c.workouts.pause(s.id) else c.workouts.resume(s.id) } }, modifier = Modifier.size(48.dp)) {
                         Icon(if (s.pausedAt == null) FitIcons.Pause else FitIcons.Play, if (s.pausedAt == null) "Metti in pausa" else "Riprendi")
                     }
-                    IconButton(onClick = { showMenu = true }) { Icon(FitIcons.More, "Altre azioni") }
+                    IconButton(onClick = { showMenu = true }, modifier = Modifier.size(48.dp)) { Icon(FitIcons.More, "Altre azioni") }
                     DropdownMenu(showMenu, { showMenu = false }) {
                         if (current != null) {
                             DropdownMenuItem({ Text("Sostituisci esercizio") }, { showMenu = false; showSwap = true })
@@ -233,6 +233,8 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
                         LogPanel(ex, input, ctxData?.gym)
                         Button(
                             onClick = { log(false) },
+                            // Enabled only once the recommendation and history are loaded, so a fast tap never logs the placeholder load.
+                            enabled = ctxData != null,
                             shape = RoundedCornerShape(20.dp),
                             modifier = Modifier.fillMaxWidth().heightIn(min = GymTouch + 8.dp).semantics { contentDescription = "Completa la serie" },
                         ) {
@@ -241,7 +243,7 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
                         }
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (ex != null) TextButton({ log(true) }, Modifier.heightIn(min = 48.dp)) { Text("Completata con dolore", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        if (ex != null) TextButton({ log(true) }, Modifier.heightIn(min = 48.dp), enabled = ctxData != null) { Text("Completata con dolore", color = MaterialTheme.colorScheme.onSurfaceVariant) }
                         Spacer(Modifier.weight(1f))
                         OutlinedButton(onClick = { showFinish = true }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Termina allenamento") }
                     }
