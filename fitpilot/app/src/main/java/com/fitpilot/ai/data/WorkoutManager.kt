@@ -11,6 +11,8 @@ import com.fitpilot.engine.safety.SafetyAssessment
 import com.fitpilot.engine.schedule.SessionStatus
 import java.time.Instant
 import java.time.LocalDate
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 data class FinishSummary(
     val sessionId: Long,
@@ -33,13 +35,14 @@ class WorkoutManager(private val repo: FitRepository) {
     suspend fun active(): WorkoutSessionEntity? = dao.anyActive()
 
     suspend fun start(pid: Long, name: String, exercises: List<PlannedExercise>, scheduledId: Long?, programId: Long?, gymId: Long, deload: Boolean): Long {
-        dao.anyActive()?.let { return it.id } // never two sessions at once
-        return dao.insert(
+        // Check and insert under one lock and one transaction: a double tap cannot open two sessions.
+        return startLock.withLock { db.withTransaction { dao.anyActive()?.id ?: dao.insert(
             WorkoutSessionEntity(profileId = pid, programId = programId, scheduledId = scheduledId, templateName = name, gymId = gymId,
                 startedAt = repo.now(), endedAt = null, status = "ACTIVE", planJson = Codec.plannedJson(exercises.mapIndexed { i, e -> e.copy(order = i) }),
                 currentIndex = 0, restEndsAt = null, restTotalSec = 0, pausedAt = null, pausedAccumMs = 0, sessionRpe = null, notes = "", isDeload = deload),
-        )
+        ) } }
     }
+    private val startLock = Mutex()
 
     fun plan(s: WorkoutSessionEntity): List<PlannedExercise> = Codec.plannedList(s.planJson)
 

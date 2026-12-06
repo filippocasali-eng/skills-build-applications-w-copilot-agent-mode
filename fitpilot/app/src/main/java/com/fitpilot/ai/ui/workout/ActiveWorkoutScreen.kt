@@ -24,6 +24,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -72,7 +75,7 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val lib by c.repo.library.collectAsState()
-    val session by c.db.workouts().observeActive(pid).collectAsState(initial = null)
+    val session by remember(pid) { c.db.workouts().observeActive(pid) }.collectAsState(initial = null)
     var loaded by remember { mutableStateOf(false) }
     LaunchedEffect(pid) { delay(300); loaded = true }
 
@@ -92,7 +95,7 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
         return
     }
 
-    val sets by c.db.workouts().observeSets(s.id).collectAsState(initial = emptyList())
+    val sets by remember(s.id) { c.db.workouts().observeSets(s.id) }.collectAsState(initial = emptyList())
     val plan = remember(s.planJson) { c.workouts.plan(s) }
     val ctxData by produceState<GymContext?>(null, s.id, s.planJson) { value = loadContext(c, pid, s, plan) }
     // Wall-clock ticker running on Dispatchers.Default: the delay lives outside the composition's frame clock, so the
@@ -357,7 +360,7 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
             showDiscard = false
             scope.launch { c.workouts.discard(s.id); WorkoutService.stop(ctx); StartWorkoutWidget.refresh(ctx); nav.backTo(Routes.TODAY, false) }
         }, onDismiss = { showDiscard = false })
-    if (showFinish) FinishDialog(sets.count { !it.isWarmup }, onDismiss = { showFinish = false }) { rpe, notes ->
+    if (showFinish) FinishDialog(sets.count { !it.isWarmup }, totalSets, onDismiss = { showFinish = false }) { rpe, notes ->
         showFinish = false
         val safety = ctxData?.safety ?: SafetyAssessment.CLEAR
         val appCtx = ctx.applicationContext
@@ -478,7 +481,11 @@ private fun RestPanel(end: Long, total: Int, nowState: State<Long>, next: String
             }
             Spacer(Modifier.width(Spacing.l))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                Text("Recupero", style = MaterialTheme.typography.titleLarge)
+                // TalkBack hears milestones (every 30 s, last 10 s, end) instead of a once-per-second countdown.
+                val milestone = when { remaining == 0L -> "recupero finito"; remaining <= 10 -> "meno di 10 secondi"
+                    else -> "circa ${((remaining + 29) / 30) * 30} secondi" }
+                Text("Recupero", style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite; stateDescription = milestone })
                 if (next != null) Text("Poi: $next", style = MaterialTheme.typography.bodyMedium, maxLines = 2)
                 val outline = ButtonDefaults.outlinedButtonColors(contentColor = on)
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
@@ -632,12 +639,14 @@ private fun PainDialog(onDismiss: () -> Unit, onSave: (BodyArea, Int) -> Unit) {
 }
 
 @Composable
-private fun FinishDialog(workSets: Int, onDismiss: () -> Unit, onFinish: (Int?, String) -> Unit) {
+private fun FinishDialog(workSets: Int, plannedSets: Int, onDismiss: () -> Unit, onFinish: (Int?, String) -> Unit) {
     var rpe by remember { mutableStateOf<Int?>(null) }
     var notes by remember { mutableStateOf("") }
     AlertDialog(onDismissRequest = onDismiss, title = { Text("Terminare l'allenamento?") }, text = {
         Column {
             if (workSets == 0) Text("Non hai registrato serie: l'allenamento non avrà dati.", color = MaterialTheme.colorScheme.error)
+            else if (plannedSets > workSets) Text("Hai completato $workSets di $plannedSets serie. Le serie registrate restano salvate.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = Spacing.s))
             Text("Quanto è stato faticoso? (1 = molto facile, 10 = massimale)")
             FlowRowCompat { (1..10).forEach { v -> FilterChip(rpe == v, { rpe = v }, { Text("$v") }, Modifier.padding(end = 4.dp)) } }
             OutlinedTextField(notes, { notes = it.take(500) }, label = { Text("Note (facoltative)") }, modifier = Modifier.fillMaxWidth())

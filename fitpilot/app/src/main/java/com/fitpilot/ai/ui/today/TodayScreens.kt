@@ -100,7 +100,7 @@ fun TodayScreen(nav: NavHostController) {
     val active by produceState<com.fitpilot.ai.data.db.WorkoutSessionEntity?>(null, reload) { value = c.workouts.active() }
     val plan by produceState<Result<TodayPlan?>?>(null, pid, reload, minutes) { value = runCatching { c.repo.todayPlan(pid, minutes) } }
     val profileName by produceState("", pid) { value = c.db.profiles().get(pid)?.name.orEmpty() }
-    val checkIn by c.db.tracking().observeCheckIn(pid, today).collectAsState(initial = null)
+    val checkIn by remember(pid, today) { c.db.tracking().observeCheckIn(pid, today) }.collectAsState(initial = null)
     val program by produceState<com.fitpilot.ai.data.db.ProgramEntity?>(null, pid, reload) { value = c.db.programs().active(pid) }
     val schedule by produceState(emptyList<ScheduledSessionEntity>(), program) { value = program?.let { c.db.programs().scheduled(it.id) }.orEmpty() }
     val nutritionTargets by produceState<com.fitpilot.engine.nutrition.NutritionTargets?>(null, pid) { value = c.nutrition.targets(pid) }
