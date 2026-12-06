@@ -162,7 +162,6 @@ fun FlowRowCompat(modifier: Modifier = Modifier, content: @Composable () -> Unit
         }
     }
 }
-}
 
 @Composable
 fun Expandable(title: String, initiallyExpanded: Boolean = false, content: @Composable ColumnScope.() -> Unit) {
