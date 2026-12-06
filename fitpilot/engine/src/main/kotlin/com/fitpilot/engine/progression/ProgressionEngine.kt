@@ -317,7 +317,7 @@ object ProgressionEngine {
     }
 
     private fun reduce(weight: Double, loadType: LoadType, inc: LoadIncrements, factor: Double): Double {
-        val target = LoadMath.roundDown(weight * factor, loadType, inc)
+        val target = LoadMath.roundNearest(weight * factor, loadType, inc)
         return if (target >= weight) LoadMath.nextDown(weight, loadType, inc) else target
     }
 

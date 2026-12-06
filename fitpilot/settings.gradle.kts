@@ -28,4 +28,6 @@ val sdkAvailable = System.getenv("ANDROID_HOME") != null || System.getenv("ANDRO
     localProps.getProperty("sdk.dir") != null
 if (sdkAvailable && providers.gradleProperty("engineOnly").orNull != "true") {
     include(":app")
+} else {
+    rootProject.buildFileName = "build-engine.gradle.kts"
 }
