@@ -7,6 +7,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -44,9 +46,15 @@ fun OnboardingScreen(onDone: () -> Unit) {
     val steps = 6
 
     Scaffold(
-        topBar = { AppTopBar("Configurazione ${step + 1} di $steps", onBack = if (step > 0) ({ step-- }) else null) },
+        topBar = {
+            Column {
+                AppTopBar("Configurazione ${step + 1} di $steps", onBack = if (step > 0) ({ step-- }) else null)
+                LinearProgressIndicator(progress = { (step + 1f) / steps }, modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.l).height(4.dp),
+                    strokeCap = androidx.compose.ui.graphics.StrokeCap.Round)
+            }
+        },
         bottomBar = {
-            Surface(tonalElevation = 3.dp) {
+            Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
                 Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(Spacing.l)) {
                     error?.let { InfoBanner(it, BannerTone.WARNING); Spacer(Modifier.height(Spacing.s)) }
                     Button(
@@ -64,7 +72,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
                             }
                         },
                         enabled = !busy,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp), shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
                     ) { Text(if (step < steps - 1) "Continua" else if (busy) "Creo il programma…" else "Crea il mio programma") }
                 }
             }
@@ -105,13 +113,26 @@ private fun Title(text: String) = Text(text, style = MaterialTheme.typography.he
 
 @Composable
 private fun Welcome(hasPreset: Boolean) {
-    Text("FitPilot AI", style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-    Text("Il tuo coach di allenamento personale, offline e privato.", style = MaterialTheme.typography.titleMedium)
+    Spacer(Modifier.height(Spacing.l))
+    androidx.compose.foundation.layout.Box(
+        Modifier.size(72.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.primary),
+        contentAlignment = Alignment.Center,
+    ) { Icon(com.fitpilot.ai.ui.theme.FitIcons.Bolt, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(40.dp)) }
+    Text("FitPilot AI", style = MaterialTheme.typography.displayMedium, modifier = Modifier.semantics { heading() })
+    Text("Il tuo coach di allenamento personale, offline e privato.", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     SectionCard {
-        Text("• Nessun account, nessun abbonamento, nessuna pubblicità.")
-        Text("• I tuoi dati restano su questo dispositivo.")
-        Text("• Il programma è generato da regole trasparenti: ogni scelta è spiegata.")
-        Text("• Non sostituisce il parere di un medico o di un professionista sanitario.")
+        listOf(
+            com.fitpilot.ai.ui.theme.FitIcons.Check to "Nessun account, nessun abbonamento, nessuna pubblicità.",
+            com.fitpilot.ai.ui.theme.FitIcons.Profile to "I tuoi dati restano su questo dispositivo.",
+            com.fitpilot.ai.ui.theme.FitIcons.Info to "Il programma è generato da regole trasparenti: ogni scelta è spiegata.",
+            com.fitpilot.ai.ui.theme.FitIcons.Heart to "Non sostituisce il parere di un medico o di un professionista sanitario.",
+        ).forEach { (icon, text) ->
+            Row(verticalAlignment = Alignment.Top) {
+                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(Spacing.m))
+                Text(text, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
     }
     if (hasPreset) InfoBanner("Ho precompilato il profilo con i dati preimpostati. Controllali e correggili nei prossimi passaggi.")
     Text("Servono circa 2 minuti.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -11,8 +11,17 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.heading
+import com.fitpilot.ai.ui.theme.FitIcons
+import com.fitpilot.ai.ui.theme.FitTheme
+import com.fitpilot.ai.ui.theme.rememberHaptics
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -108,67 +117,49 @@ fun TodayScreen(nav: NavHostController) {
         }
     }
 
-    Scaffold(topBar = { AppTopBar("Oggi") }) { padding ->
+    Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
         LazyColumn(
-            contentPadding = PaddingValues(start = Spacing.l, end = Spacing.l, top = padding.calculateTopPadding() + Spacing.s, bottom = Spacing.xxl),
+            contentPadding = PaddingValues(start = Spacing.l, end = Spacing.l, top = padding.calculateTopPadding() + Spacing.l, bottom = Spacing.xxl),
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
             item {
-                Text("${greeting()}${if (profileName.isNotBlank()) ", $profileName" else ""}", style = MaterialTheme.typography.headlineMedium)
-                Text(fmtDay(today, "EEEE d MMMM"), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Column(Modifier.padding(bottom = Spacing.xs).semantics(mergeDescendants = true) {}) {
+                    Overline(fmtDay(today, "EEEE d MMMM"))
+                    Text("${greeting()}${if (profileName.isNotBlank()) ", $profileName" else ""}", style = MaterialTheme.typography.headlineLarge,
+                        modifier = Modifier.semantics { heading() })
+                }
             }
             active?.let { s ->
-                item {
-                    SectionCard(title = "Allenamento in corso", onClick = { nav.go(Routes.ACTIVE_WORKOUT) }) {
-                        Text(s.templateName, style = MaterialTheme.typography.titleMedium)
-                        Text("Iniziato alle " + java.time.Instant.ofEpochMilli(s.startedAt).atZone(c.repo.zone()).toLocalTime().withNano(0).withSecond(0))
-                        Button(onClick = { nav.go(Routes.ACTIVE_WORKOUT) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("RIPRENDI ALLENAMENTO") }
-                    }
-                }
+                item { ActiveSessionBanner(s.templateName, java.time.Instant.ofEpochMilli(s.startedAt).atZone(c.repo.zone()).toLocalTime().withNano(0).withSecond(0).toString()) { nav.go(Routes.ACTIVE_WORKOUT) } }
             }
             when (val r = plan) {
                 null -> item { LoadingBox("Preparo l'allenamento di oggi…") }
                 else -> {
                     val p = r.getOrNull()
-                    if (r.isFailure) item { InfoBanner("Non è stato possibile calcolare l'allenamento di oggi. Rigenera il programma dal tab Allenamenti.", BannerTone.WARNING) }
+                    if (r.isFailure) item { ErrorState("Non è stato possibile calcolare l'allenamento di oggi. Puoi rigenerare il programma dal tab Allenamenti.") { reload++ } }
                     else if (p == null) item {
-                        EmptyState("Nessun programma attivo", "Genera un programma per ricevere l'allenamento del giorno.", "Vai ai programmi", { nav.go(Routes.WORKOUTS) })
+                        EmptyState("Nessun programma attivo", "Genera un programma per ricevere l'allenamento del giorno.", "Vai ai programmi", { nav.go(Routes.WORKOUTS) }, FitIcons.Dumbbell)
                     } else {
                         if (p.safety.blockAllTraining) item {
                             InfoBanner(p.safety.messages.joinToString("\n"), BannerTone.DANGER)
                         } else if (p.safety.messages.isNotEmpty()) item { InfoBanner(p.safety.messages.joinToString("\n"), BannerTone.WARNING) }
                         if (p.messages.isNotEmpty()) item { InfoBanner(p.messages.joinToString("\n")) }
-                        item { WorkoutCard(nav, p, active == null && !p.safety.blockAllTraining && !starting) { start(p) } }
                         item {
-                            SectionCard(title = "Quanto tempo hai oggi?") {
-                                val opts = listOf(20, 30, 45, 60, 90)
-                                FlowRowCompat {
-                                    opts.forEach { m ->
-                                        FilterChip(selected = minutes == m, onClick = {
-                                            minutes = if (minutes == m) null else m
-                                            scope.launch { p.scheduled?.let { s -> c.repo.setAdaptedMinutes(s.id, minutes) } }
-                                        }, label = { Text("$m min") }, modifier = Modifier.padding(end = Spacing.s))
-                                    }
-                                }
-                                Text("Adatto esercizi, serie e recuperi mantenendo le priorità del programma.", style = MaterialTheme.typography.bodySmall)
-                            }
+                            WorkoutHero(nav, p, active == null && !p.safety.blockAllTraining && !starting, starting, minutes, onMinutes = { m ->
+                                minutes = m
+                                scope.launch { p.scheduled?.let { s -> c.repo.setAdaptedMinutes(s.id, m) } }
+                            }) { start(p) }
                         }
                         item { RecoveryCard(p, checkIn != null) { nav.go(Routes.CHECKIN) } }
                     }
                 }
             }
             item { WeekCard(schedule, today) { nav.go(Routes.CALENDAR) } }
-            nutritionTargets?.let { t ->
-                item {
-                    SectionCard(title = "Nutrizione", onClick = { nav.go(Routes.NUTRITION) }) {
-                        Text("Obiettivo indicativo: ${t.kcal} kcal · ${t.proteinG} g proteine · ${fmtNum(t.waterMl / 1000.0)} L acqua")
-                        TextButton(onClick = { nav.go(Routes.NUTRITION) }) { Text("Apri il diario") }
-                    }
-                }
-            }
             item {
-                SectionCard(title = "Chiedi al coach", onClick = { nav.go(Routes.COACH) }) {
-                    Text("“Cosa devo fare oggi?”, “Quanto peso devo usare?”, “Ho solo 30 minuti”…", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m), modifier = Modifier.height(IntrinsicSize.Min)) {
+                    QuickTile("Nutrizione", nutritionTargets?.let { "${it.kcal} kcal · ${it.proteinG} g prot." } ?: "Diario e obiettivi", FitIcons.Flame,
+                        Modifier.weight(1f).fillMaxHeight()) { nav.go(Routes.NUTRITION) }
+                    QuickTile("Chiedi al coach", "“Ho solo 30 minuti”", FitIcons.Coach, Modifier.weight(1f).fillMaxHeight()) { nav.go(Routes.COACH) }
                 }
             }
         }
@@ -176,47 +167,121 @@ fun TodayScreen(nav: NavHostController) {
 }
 
 @Composable
-private fun WorkoutCard(nav: NavHostController, p: TodayPlan, canStart: Boolean, onStart: () -> Unit) {
+private fun ActiveSessionBanner(name: String, startedAt: String, onResume: () -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.inverseSurface, contentColor = MaterialTheme.colorScheme.inverseOnSurface, shape = RoundedCornerShape(20.dp),
+        onClick = onResume, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(Spacing.l), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Overline("Allenamento in corso · dalle $startedAt", color = MaterialTheme.colorScheme.inverseOnSurface)
+                Text(name, style = MaterialTheme.typography.titleLarge, maxLines = 1)
+            }
+            Button(onClick = onResume, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.inversePrimary, contentColor = MaterialTheme.colorScheme.inverseSurface),
+                modifier = Modifier.heightIn(min = 48.dp)) { Text("RIPRENDI ALLENAMENTO", style = MaterialTheme.typography.labelLarge) }
+        }
+    }
+}
+
+@Composable
+private fun QuickTile(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier, onClick: () -> Unit) {
+    Card(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(20.dp), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+        Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+        }
+    }
+}
+
+@Composable
+private fun WorkoutHero(nav: NavHostController, p: TodayPlan, canStart: Boolean, starting: Boolean, minutes: Int?, onMinutes: (Int?) -> Unit, onStart: () -> Unit) {
     val c = rememberContainer()
     val lib by c.repo.library.collectAsState()
-    val minutes = p.template.copy(exercises = p.exercises).estimatedMinutes()
+    val haptics = rememberHaptics()
+    val estimated = p.template.copy(exercises = p.exercises).estimatedMinutes()
     val muscles = p.exercises.flatMap { lib[it.exerciseId]?.primaryMuscles.orEmpty() }.distinct()
-    SectionCard {
-        Text(if (p.isToday) "Allenamento di oggi" else "Prossimo allenamento" + (p.scheduled?.let { " · " + fmtDay(it.epochDay) } ?: ""),
-            style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-        Text(p.template.name, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Text("${p.exercises.size} esercizi · circa $minutes min" + (p.weekPlan?.let { " · settimana ${it.week}" } ?: ""))
-        if (p.weekPlan?.phase == WeekPhase.DELOAD) InfoBanner("Settimana di scarico: meno serie e carichi più leggeri per recuperare.")
-        if (muscles.isNotEmpty()) Text("Muscoli principali: " + muscles.take(6).joinToString { it.labelIt }, style = MaterialTheme.typography.bodyMedium)
-        Spacer(Modifier.height(Spacing.s))
-        p.exercises.forEach { pe ->
-            val ex = lib[pe.exerciseId]
-            val rec = p.recommendations[pe.exerciseId]
-            Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(ex?.nameIt ?: pe.exerciseId, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                Text("${pe.sets}×${pe.repMin}-${pe.repMax}" + (rec?.weightKg?.let { " · ${fmtKg(it)}" } ?: ""), style = MaterialTheme.typography.bodyMedium)
+    val totalSets = p.exercises.sumOf { it.sets }
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(28.dp), modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Overline((if (p.isToday) "Allenamento di oggi" else "Prossimo · " + (p.scheduled?.let { fmtDay(it.epochDay) } ?: "")) +
+                    (p.weekPlan?.let { " · settimana ${it.week}" } ?: ""), color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
+                if (p.weekPlan?.phase == WeekPhase.DELOAD) Pill("Scarico", container = MaterialTheme.colorScheme.secondaryContainer, content = MaterialTheme.colorScheme.onSecondaryContainer)
             }
+            Text(p.template.name, style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xl)) {
+                HeroMetric("${p.exercises.size}", "esercizi"); HeroMetric("$totalSets", "serie"); HeroMetric("~$estimated", "minuti")
+            }
+            Button(
+                onClick = { haptics.confirm(); onStart() }, enabled = canStart && p.exercises.isNotEmpty(),
+                shape = RoundedCornerShape(20.dp), contentPadding = PaddingValues(horizontal = Spacing.xl),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).semantics { contentDescription = "Inizia allenamento ${p.template.name}" },
+            ) {
+                if (starting) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.5.dp, color = MaterialTheme.colorScheme.onPrimary)
+                else Icon(FitIcons.Play, null)
+                Spacer(Modifier.width(Spacing.s))
+                Text("INIZIA ALLENAMENTO", style = MaterialTheme.typography.titleLarge)
+            }
+            if (p.weekPlan?.phase == WeekPhase.DELOAD) Text("Settimana di scarico: meno serie e carichi più leggeri per recuperare.", style = MaterialTheme.typography.bodyMedium)
+            if (muscles.isNotEmpty()) FlowRowCompat { muscles.take(6).forEach { Pill(it.labelIt, container = MaterialTheme.colorScheme.surfaceContainerLowest) } }
+            Column(Modifier.clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLowest).padding(vertical = Spacing.xs)) {
+                p.exercises.forEachIndexed { i, pe ->
+                    val ex = lib[pe.exerciseId]
+                    val rec = p.recommendations[pe.exerciseId]
+                    Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.m, vertical = 10.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
+                        Text("${i + 1}", style = FitTheme.metrics.small, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(24.dp))
+                        Text(ex?.nameIt ?: pe.exerciseId, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge, maxLines = 2)
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text("${pe.sets}×${pe.repMin}-${pe.repMax}", style = MaterialTheme.typography.labelLarge)
+                            rec?.weightKg?.let { Text(fmtKg(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        }
+                    }
+                    if (i < p.exercises.size - 1) HorizontalDivider(Modifier.padding(horizontal = Spacing.m), color = MaterialTheme.colorScheme.outlineVariant)
+                }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                Text("Quanto tempo hai oggi?", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                    listOf(20, 30, 45, 60, 90).forEach { m ->
+                        FilterChip(selected = minutes == m, onClick = { haptics.tick(); onMinutes(if (minutes == m) null else m) }, label = { Text("$m min") })
+                    }
+                }
+            }
+            TextButton(onClick = { nav.go(Routes.PROGRAM) }, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text("Perché questi esercizi?") }
         }
-        Spacer(Modifier.height(Spacing.m))
-        Button(
-            onClick = onStart, enabled = canStart && p.exercises.isNotEmpty(),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).semantics { contentDescription = "Inizia allenamento ${p.template.name}" },
-        ) {
-            Icon(Icons.Filled.PlayArrow, null); Spacer(Modifier.width(Spacing.s))
-            Text("INIZIA ALLENAMENTO", style = MaterialTheme.typography.titleMedium)
-        }
-        TextButton(onClick = { nav.go(Routes.PROGRAM) }) { Text("Perché questi esercizi?") }
+    }
+}
+
+@Composable
+private fun HeroMetric(value: String, label: String) {
+    Column(Modifier.semantics(mergeDescendants = true) {}) {
+        Text(value, style = FitTheme.metrics.large)
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
 @Composable
 private fun RecoveryCard(p: TodayPlan, hasCheckIn: Boolean, openCheckIn: () -> Unit) {
-    SectionCard(title = "Recupero", onClick = openCheckIn) {
-        val r = p.recovery
-        Text(r.labelIt + (r.score?.let { " · $it/100" } ?: ""), style = MaterialTheme.typography.titleMedium)
-        r.explanation.take(3).forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
-        if (r.readiness == Readiness.HIGH_FATIGUE) Text("Oggi volume ridotto e niente aumenti di carico.", color = MaterialTheme.colorScheme.tertiary)
-        OutlinedButton(onClick = openCheckIn, modifier = Modifier.fillMaxWidth()) { Text(if (hasCheckIn) "Modifica il check-in di oggi" else "Fai il check-in (30 secondi)") }
+    val r = p.recovery
+    val color = when (r.readiness) {
+        Readiness.HIGH_FATIGUE -> MaterialTheme.colorScheme.error
+        Readiness.PARTIAL -> MaterialTheme.colorScheme.tertiary
+        else -> MaterialTheme.colorScheme.secondary
+    }
+    SectionCard(onClick = openCheckIn) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Ring((r.score ?: 0) / 100f, Modifier.size(76.dp), stroke = 8.dp, color = color) {
+                Text(r.score?.toString() ?: "—", style = FitTheme.metrics.medium)
+            }
+            Spacer(Modifier.width(Spacing.l))
+            Column(Modifier.weight(1f)) {
+                Overline("Recupero")
+                Text(r.labelIt, style = MaterialTheme.typography.titleLarge)
+                r.explanation.firstOrNull()?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2) }
+            }
+        }
+        r.explanation.drop(1).take(2).forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium) }
+        if (r.readiness == Readiness.HIGH_FATIGUE) Text("Oggi volume ridotto e niente aumenti di carico.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+        OutlinedButton(onClick = openCheckIn, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(if (hasCheckIn) "Modifica il check-in di oggi" else "Fai il check-in (30 secondi)") }
     }
 }
 
@@ -224,19 +289,37 @@ private fun RecoveryCard(p: TodayPlan, hasCheckIn: Boolean, openCheckIn: () -> U
 private fun WeekCard(schedule: List<ScheduledSessionEntity>, today: Long, open: () -> Unit) {
     val monday = com.fitpilot.engine.analytics.AnalyticsEngine.weekStart(today)
     val week = schedule.filter { it.epochDay in monday..(monday + 6) }
+    val done = week.count { it.status == SessionStatus.COMPLETED.name }
     SectionCard(title = "Questa settimana", onClick = open) {
-        if (week.isEmpty()) Text("Nessuna seduta pianificata questa settimana.")
-        else {
-            val done = week.count { it.status == SessionStatus.COMPLETED.name }
-            Text("$done di ${week.size} sedute completate", style = MaterialTheme.typography.titleMedium)
-            LinearProgressIndicator(progress = { done.toFloat() / week.size }, modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.s))
-            week.sortedBy { it.epochDay }.forEach { s ->
-                val label = when (s.status) {
-                    SessionStatus.COMPLETED.name -> "✓ completata"; SessionStatus.MISSED.name -> "saltata"; SessionStatus.SKIPPED.name -> "annullata"
-                    else -> if (s.epochDay == today) "oggi" else "pianificata"
-                }
-                Text("${fmtDay(s.epochDay)} — $label", style = MaterialTheme.typography.bodyMedium)
+        Text(if (week.isEmpty()) "Nessuna seduta pianificata." else "$done di ${week.size} sedute completate", style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(Modifier.fillMaxWidth().padding(top = Spacing.xs), horizontalArrangement = Arrangement.SpaceBetween) {
+            (0..6).forEach { d ->
+                val day = monday + d
+                val s = week.firstOrNull { it.epochDay == day }
+                DayDot(fmtDay(day, "EEEEE"), java.time.LocalDate.ofEpochDay(day).dayOfMonth, s?.status, day == today)
             }
+        }
+    }
+}
+
+@Composable
+private fun DayDot(letter: String, dayOfMonth: Int, status: String?, isToday: Boolean) {
+    val cs = MaterialTheme.colorScheme
+    val (bg, fg, desc) = when (status) {
+        SessionStatus.COMPLETED.name -> Triple(cs.secondary, cs.onSecondary, "completata")
+        SessionStatus.MISSED.name -> Triple(cs.errorContainer, cs.onErrorContainer, "saltata")
+        SessionStatus.SKIPPED.name -> Triple(cs.surfaceContainerHighest, cs.onSurfaceVariant, "annullata")
+        null -> Triple(cs.surfaceContainerLow, cs.onSurfaceVariant, "riposo")
+        else -> Triple(cs.primaryContainer, cs.onPrimaryContainer, if (isToday) "oggi" else "pianificata")
+    }
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = "Giorno $dayOfMonth: $desc" }) {
+        Text(letter, style = MaterialTheme.typography.labelSmall, color = if (isToday) cs.primary else cs.onSurfaceVariant)
+        Spacer(Modifier.height(Spacing.xs))
+        Box(Modifier.size(36.dp).clip(CircleShape).background(bg).then(if (isToday) Modifier.border(2.dp, cs.primary, CircleShape) else Modifier),
+            contentAlignment = Alignment.Center) {
+            if (status == SessionStatus.COMPLETED.name) Icon(FitIcons.Check, null, tint = fg, modifier = Modifier.size(18.dp))
+            else Text("$dayOfMonth", style = MaterialTheme.typography.labelLarge, color = fg)
         }
     }
 }

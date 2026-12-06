@@ -39,4 +39,26 @@ class PureLogicTest {
         assertFalse(json.contains("NomeSegreto"))
         assertTrue(json.contains("Ricomposizione"))
     }
+
+    private fun set(session: Long, ex: String, idx: Int, w: Double, at: Long, warm: Boolean = false) =
+        com.fitpilot.ai.data.db.SetLogEntity(sessionId = session, exerciseId = ex, setIndex = idx, weightKg = w, reps = 8, durationSec = null,
+            distanceM = null, rir = null, rpe = null, isWarmup = warm, isDropSet = false, pain = false, side = "", note = "", completedAt = at)
+
+    @Test
+    fun previousPerformanceUsesLatestOtherSessionPerExercise() {
+        val day = 86_400_000L
+        val all = listOf(
+            set(1, "squat", 1, 80.0, 10 * day), set(1, "squat", 2, 80.0, 10 * day + 60_000),
+            set(2, "squat", 2, 85.0, 17 * day + 60_000), set(2, "squat", 1, 85.0, 17 * day), set(2, "squat", 1, 40.0, 17 * day - 60_000, warm = true),
+            set(2, "bench", 1, 60.0, 17 * day + 120_000),
+            set(3, "squat", 1, 999.0, 20 * day), // the running session: must be ignored
+        )
+        val prev = com.fitpilot.ai.ui.workout.previousPerformance(all, currentSessionId = 3, zone = java.time.ZoneOffset.UTC)
+        val squat = prev.getValue("squat")
+        assertEquals(17L, squat.epochDay)
+        assertEquals(listOf(40.0, 85.0, 85.0), squat.sets.map { it.weightKg })
+        assertTrue(squat.sets.first().isWarmup)
+        assertEquals(listOf(60.0), prev.getValue("bench").sets.map { it.weightKg })
+        assertTrue(com.fitpilot.ai.ui.workout.previousPerformance(emptyList(), 1, java.time.ZoneOffset.UTC).isEmpty())
+    }
 }

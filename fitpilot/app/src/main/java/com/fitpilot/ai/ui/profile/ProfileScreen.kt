@@ -4,6 +4,8 @@ import com.fitpilot.ai.ui.go
 import com.fitpilot.ai.ui.back
 import com.fitpilot.ai.ui.backTo
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -188,13 +190,19 @@ fun ProfileScreen(nav: NavHostController) {
                 }
             }
 
-            items(ENTRIES) { e ->
-                ListItem(
-                    headlineContent = { Text(e.title) },
-                    supportingContent = { Text(e.subtitle) },
-                    trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
-                    modifier = Modifier.clickable { nav.go(e.route) },
-                )
+            item {
+                Column(Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
+                    ENTRIES.forEachIndexed { i, e ->
+                        ListItem(
+                            headlineContent = { Text(e.title, style = MaterialTheme.typography.titleSmall) },
+                            supportingContent = { Text(e.subtitle, style = MaterialTheme.typography.bodySmall) },
+                            trailingContent = { Icon(com.fitpilot.ai.ui.theme.FitIcons.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+                            colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                            modifier = Modifier.clickable { nav.go(e.route) },
+                        )
+                        if (i < ENTRIES.size - 1) HorizontalDivider(Modifier.padding(horizontal = Spacing.l), color = MaterialTheme.colorScheme.outlineVariant)
+                    }
+                }
             }
         }
     }

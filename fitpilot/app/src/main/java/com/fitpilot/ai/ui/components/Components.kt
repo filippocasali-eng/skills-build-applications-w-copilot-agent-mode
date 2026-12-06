@@ -27,6 +27,17 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.semantics.heading
+import com.fitpilot.ai.ui.theme.FitIcons
+import com.fitpilot.ai.ui.theme.FitTheme
+import com.fitpilot.ai.ui.theme.GymTouch
+import com.fitpilot.ai.ui.theme.Spacing
+import com.fitpilot.ai.ui.theme.rememberHaptics
 import com.fitpilot.engine.progression.ProgressionEngine
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -46,7 +57,8 @@ fun fmtDuration(ms: Long): String {
 @Composable
 fun AppTopBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) {
     TopAppBar(
-        title = { Text(title, maxLines = 1) },
+        title = { Text(title, maxLines = 1, style = MaterialTheme.typography.titleLarge) },
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background, scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer),
         navigationIcon = { if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Indietro") } },
         actions = actions,
     )
@@ -55,21 +67,26 @@ fun AppTopBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable 
 @Composable
 fun SectionCard(modifier: Modifier = Modifier, title: String? = null, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     val m = modifier.fillMaxWidth()
+    val colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+    val shape = RoundedCornerShape(20.dp)
     val inner: @Composable () -> Unit = {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (title != null) Text(title, style = MaterialTheme.typography.titleMedium)
+        Column(Modifier.padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            if (title != null) Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).semantics { heading() })
+                if (onClick != null) Icon(FitIcons.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+            }
             content()
         }
     }
-    if (onClick != null) ElevatedCard(onClick = onClick, modifier = m) { inner() } else ElevatedCard(modifier = m) { inner() }
+    if (onClick != null) Card(onClick = onClick, modifier = m, shape = shape, colors = colors) { inner() } else Card(modifier = m, shape = shape, colors = colors) { inner() }
 }
 
 @Composable
 fun StatTile(label: String, value: String, modifier: Modifier = Modifier, hint: String? = null) {
     Surface(modifier = modifier.semantics(mergeDescendants = true) {}, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
-        Column(Modifier.padding(12.dp)) {
-            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
+            Text(label.uppercase(ItLocale), style = FitTheme.metrics.overline, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            Text(value, style = FitTheme.metrics.medium, maxLines = 1)
             if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
@@ -77,18 +94,25 @@ fun StatTile(label: String, value: String, modifier: Modifier = Modifier, hint: 
 
 @Composable
 fun EmptyState(title: String, message: String, actionLabel: String? = null, onAction: (() -> Unit)? = null, icon: ImageVector? = null) {
-    Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(48.dp), tint = MaterialTheme.colorScheme.primary)
-        Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+    Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.xl, vertical = Spacing.xxl), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        Box(Modifier.size(72.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHigh), contentAlignment = Alignment.Center) {
+            Icon(icon ?: FitIcons.Info, contentDescription = null, modifier = Modifier.size(32.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Spacer(Modifier.height(Spacing.xs))
+        Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
         Text(message, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (actionLabel != null && onAction != null) FilledTonalButton(onClick = onAction) { Text(actionLabel) }
+        if (actionLabel != null && onAction != null) { Spacer(Modifier.height(Spacing.xs)); Button(onClick = onAction, modifier = Modifier.heightIn(min = 48.dp)) { Text(actionLabel) } }
     }
 }
 
 @Composable
 fun LoadingBox(text: String = "Caricamento…") {
     Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) { CircularProgressIndicator(); Spacer(Modifier.height(8.dp)); Text(text) }
+        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.semantics(mergeDescendants = true) {}) {
+            CircularProgressIndicator(modifier = Modifier.size(32.dp), strokeWidth = 3.dp, strokeCap = StrokeCap.Round)
+            Spacer(Modifier.height(Spacing.m))
+            Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 
@@ -100,7 +124,11 @@ fun InfoBanner(text: String, tone: BannerTone = BannerTone.INFO, modifier: Modif
         BannerTone.DANGER -> MaterialTheme.colorScheme.errorContainer to MaterialTheme.colorScheme.onErrorContainer
     }
     Surface(color = bg, contentColor = fg, shape = MaterialTheme.shapes.medium, modifier = modifier.fillMaxWidth()) {
-        Text(text, Modifier.padding(12.dp), style = MaterialTheme.typography.bodyMedium)
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.Top) {
+            Icon(if (tone == BannerTone.INFO) FitIcons.Info else FitIcons.Warning, contentDescription = null, modifier = Modifier.padding(top = 1.dp).size(20.dp))
+            Spacer(Modifier.width(Spacing.m))
+            Text(text, style = MaterialTheme.typography.bodyMedium)
+        }
     }
 }
 
@@ -120,13 +148,16 @@ fun ConfirmDialog(title: String, text: String, confirm: String = "Conferma", dis
 /** Large +/- stepper, designed for one-handed use in the gym (48dp+ touch targets). */
 @Composable
 fun Stepper(label: String, value: String, onMinus: () -> Unit, onPlus: () -> Unit, modifier: Modifier = Modifier, onClickValue: (() -> Unit)? = null) {
+    val haptics = rememberHaptics()
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(label.uppercase(ItLocale), style = FitTheme.metrics.overline, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(Spacing.xs))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            FilledTonalIconButton(onClick = onMinus, modifier = Modifier.size(52.dp)) { Text("−", style = MaterialTheme.typography.headlineSmall) }
-            Text(value, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-                modifier = Modifier.widthIn(min = 84.dp).padding(horizontal = 6.dp).let { if (onClickValue != null) it.clickable(onClick = onClickValue) else it })
-            FilledTonalIconButton(onClick = onPlus, modifier = Modifier.size(52.dp)) { Icon(Icons.Default.Add, contentDescription = "Aumenta $label") }
+            FilledTonalIconButton(onClick = { haptics.tick(); onMinus() }, modifier = Modifier.size(GymTouch - 8.dp)) { Icon(FitIcons.Minus, contentDescription = "Diminuisci $label") }
+            Text(value, style = FitTheme.metrics.medium, textAlign = TextAlign.Center, maxLines = 1,
+                modifier = Modifier.widthIn(min = 92.dp).padding(horizontal = 6.dp).let { if (onClickValue != null) it.clip(MaterialTheme.shapes.small).clickable(onClickLabel = "Inserisci valore esatto", onClick = onClickValue) else it }
+                    .semantics { contentDescription = "$label: $value" })
+            FilledTonalIconButton(onClick = { haptics.tick(); onPlus() }, modifier = Modifier.size(GymTouch - 8.dp)) { Icon(FitIcons.Plus, contentDescription = "Aumenta $label") }
         }
     }
 }
@@ -205,6 +236,7 @@ fun LineChart(points: List<ChartPoint>, modifier: Modifier = Modifier, secondary
     val primary = MaterialTheme.colorScheme.primary
     val second = MaterialTheme.colorScheme.tertiary
     val grid = MaterialTheme.colorScheme.outlineVariant
+    val surface = MaterialTheme.colorScheme.surfaceContainerLow
     val all = points + secondary
     val minY = all.minOf { it.y }; val maxY = all.maxOf { it.y }
     val minX = all.minOf { it.x }; val maxX = all.maxOf { it.x }
@@ -218,16 +250,24 @@ fun LineChart(points: List<ChartPoint>, modifier: Modifier = Modifier, secondary
                 val fy = if (maxY == minY) 0.5f else ((p.y - minY) / (maxY - minY)).toFloat()
                 return Offset(pad + fx * w, pad + (1 - fy) * h)
             }
-            (0..3).forEach { i -> val y = pad + h * i / 3f; drawLine(grid, Offset(pad, y), Offset(pad + w, y), strokeWidth = 1f) }
+            (0..3).forEach { i -> val y = pad + h * i / 3f; drawLine(grid, Offset(pad, y), Offset(pad + w, y), strokeWidth = 1f, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(6f, 8f))) }
             fun drawSeries(list: List<ChartPoint>, color: Color, width: Float) {
                 if (list.size < 2) return
                 val path = Path()
                 list.sortedBy { it.x }.forEachIndexed { i, p -> val o = px(p); if (i == 0) path.moveTo(o.x, o.y) else path.lineTo(o.x, o.y) }
                 drawPath(path, color, style = Stroke(width = width, cap = StrokeCap.Round))
             }
-            drawSeries(points, primary.copy(alpha = if (secondary.isEmpty()) 1f else 0.45f), 3.dp.toPx())
-            drawSeries(secondary, second, 3.dp.toPx())
-            points.forEach { drawCircle(primary, 3.dp.toPx(), px(it)) }
+            val sorted = points.sortedBy { it.x }
+            if (secondary.isEmpty()) {
+                val area = Path()
+                sorted.forEachIndexed { i, p -> val o = px(p); if (i == 0) area.moveTo(o.x, o.y) else area.lineTo(o.x, o.y) }
+                area.lineTo(px(sorted.last()).x, pad + h); area.lineTo(px(sorted.first()).x, pad + h); area.close()
+                drawPath(area, Brush.verticalGradient(listOf(primary.copy(alpha = 0.22f), primary.copy(alpha = 0f)), startY = pad, endY = pad + h))
+            }
+            drawSeries(points, primary.copy(alpha = if (secondary.isEmpty()) 1f else 0.45f), 2.5.dp.toPx())
+            drawSeries(secondary, second, 2.5.dp.toPx())
+            val last = px(sorted.last())
+            drawCircle(surface, 6.dp.toPx(), last); drawCircle(primary, 4.dp.toPx(), last)
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(fmtDay(minX, "d MMM"), style = MaterialTheme.typography.bodySmall)
@@ -249,7 +289,10 @@ fun BarList(items: List<Pair<String, Double>>, unit: String = "", target: Double
                     Text(label, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
                     Text("${fmtNum(v)} $unit", style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
                 }
-                LinearProgressIndicator(progress = { (v / max).toFloat().coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth().height(8.dp))
+                val frac = (v / max).toFloat().coerceIn(0f, 1f)
+                Box(Modifier.fillMaxWidth().height(10.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceContainerHighest)) {
+                    Box(Modifier.fillMaxWidth(frac).fillMaxHeight().clip(CircleShape).background(MaterialTheme.colorScheme.primary))
+                }
             }
         }
         if (target != null) Text("Riferimento: ${fmtNum(target, 0)} $unit", style = MaterialTheme.typography.bodySmall)
@@ -273,3 +316,49 @@ fun NumberField(label: String, value: String, onValue: (String) -> Unit, modifie
 }
 
 fun String.toDoubleIt(): Double? = replace(',', '.').toDoubleOrNull()
+
+/** Section heading inside a screen (accessibility heading), with an optional trailing text action. */
+@Composable
+fun SectionHeader(text: String, modifier: Modifier = Modifier, action: String? = null, onAction: (() -> Unit)? = null) {
+    Row(modifier.fillMaxWidth().padding(top = Spacing.s), verticalAlignment = Alignment.CenterVertically) {
+        Text(text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
+        if (action != null && onAction != null) TextButton(onClick = onAction) { Text(action) }
+    }
+}
+
+/** Small uppercase label used above key numbers. */
+@Composable
+fun Overline(text: String, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
+    Text(text.uppercase(ItLocale), style = FitTheme.metrics.overline, color = color, modifier = modifier, maxLines = 1)
+}
+
+/** Compact status pill (e.g. "Scarico", "Record"). */
+@Composable
+fun Pill(text: String, modifier: Modifier = Modifier, container: Color = MaterialTheme.colorScheme.surfaceContainerHighest, content: Color = MaterialTheme.colorScheme.onSurface, icon: ImageVector? = null) {
+    Surface(color = container, contentColor = content, shape = CircleShape, modifier = modifier) {
+        Row(Modifier.padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (icon != null) { Icon(icon, contentDescription = null, modifier = Modifier.size(14.dp)); Spacer(Modifier.width(4.dp)) }
+            Text(text, style = MaterialTheme.typography.labelMedium, maxLines = 1)
+        }
+    }
+}
+
+/** Determinate ring (recovery score, rest timer). Draws the track and the arc; the caller puts content inside. */
+@Composable
+fun Ring(progress: Float, modifier: Modifier = Modifier, stroke: androidx.compose.ui.unit.Dp = 10.dp, color: Color = MaterialTheme.colorScheme.primary,
+         track: Color = MaterialTheme.colorScheme.surfaceContainerHighest, content: @Composable BoxScope.() -> Unit = {}) {
+    Box(modifier, contentAlignment = Alignment.Center) {
+        Canvas(Modifier.matchParentSize()) {
+            val sw = stroke.toPx(); val inset = sw / 2
+            val arcSize = androidx.compose.ui.geometry.Size(size.width - sw, size.height - sw)
+            drawArc(track, -90f, 360f, false, Offset(inset, inset), arcSize, style = Stroke(sw, cap = StrokeCap.Round))
+            drawArc(color, -90f, 360f * progress.coerceIn(0f, 1f), false, Offset(inset, inset), arcSize, style = Stroke(sw, cap = StrokeCap.Round))
+        }
+        content()
+    }
+}
+
+/** Error state with retry, used where a load can fail. */
+@Composable
+fun ErrorState(message: String, onRetry: (() -> Unit)? = null) =
+    EmptyState("Qualcosa non ha funzionato", message, if (onRetry != null) "Riprova" else null, onRetry, FitIcons.Warning)

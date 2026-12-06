@@ -9,6 +9,16 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import com.fitpilot.ai.ui.theme.FitIcons
+import com.fitpilot.ai.ui.theme.FitTheme
+import com.fitpilot.ai.ui.theme.rememberHaptics
 import androidx.navigation.NavHostController
 import com.fitpilot.ai.data.db.PersonalRecordEntity
 import com.fitpilot.ai.data.db.RecommendationEntity
@@ -46,6 +56,8 @@ fun WorkoutSummaryScreen(nav: NavHostController, sessionId: Long) {
             c.db.tracking().recordsForSession(sessionId), c.db.tracking().recommendations(pid).filter { it.sessionId == sessionId },
         )
     }
+    val haptics = rememberHaptics()
+    LaunchedEffect(data?.records?.size) { if ((data?.records?.size ?: 0) > 0) haptics.success() }
     Scaffold(topBar = { AppTopBar("Riepilogo", onBack = { nav.back() }) }) { padding ->
         val d = data
         if (d == null) { Box(Modifier.padding(padding)) { LoadingBox() }; return@Scaffold }
@@ -53,17 +65,22 @@ fun WorkoutSummaryScreen(nav: NavHostController, sessionId: Long) {
             contentPadding = PaddingValues(start = Spacing.l, end = Spacing.l, top = padding.calculateTopPadding() + Spacing.s, bottom = Spacing.xxl),
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
-            item { Text("Ottimo lavoro! ${d.name} completato.", style = MaterialTheme.typography.headlineSmall) }
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                    StatTile("Durata", "${d.durationMin} min", Modifier.weight(1f))
-                    StatTile("Esercizi", "${d.exercises}", Modifier.weight(1f))
-                    StatTile("Serie", "${d.sets}", Modifier.weight(1f))
+                Surface(color = MaterialTheme.colorScheme.inverseSurface, contentColor = MaterialTheme.colorScheme.inverseOnSurface, shape = RoundedCornerShape(28.dp)) {
+                    Column(Modifier.fillMaxWidth().padding(Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                        Overline("Allenamento completato", color = MaterialTheme.colorScheme.inversePrimary)
+                        Text(d.name, style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                            BigMetric("${d.durationMin}", "minuti"); BigMetric(fmtNum(d.volume, 0), "kg di volume"); BigMetric("${d.sets}", "serie")
+                        }
+                        if (d.records.isNotEmpty()) Pill("${d.records.size} " + if (d.records.size == 1) "nuovo record" else "nuovi record", icon = FitIcons.Trophy,
+                            container = MaterialTheme.colorScheme.tertiaryContainer, content = MaterialTheme.colorScheme.onTertiaryContainer)
+                    }
                 }
             }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                    StatTile("Volume", "${fmtNum(d.volume, 0)} kg", Modifier.weight(1f), hint = "Serie allenanti, escluso riscaldamento")
+                    StatTile("Esercizi", "${d.exercises}", Modifier.weight(1f))
                     StatTile("Fatica percepita", d.rpe?.let { "$it/10" } ?: "—", Modifier.weight(1f))
                 }
             }
@@ -79,7 +96,17 @@ fun WorkoutSummaryScreen(nav: NavHostController, sessionId: Long) {
                     if (d.records.isEmpty()) Text("Nessun nuovo record in questa seduta.")
                     d.records.forEach { r ->
                         val type = runCatching { RecordType.valueOf(r.type).labelIt }.getOrDefault(r.type)
-                        Text("🏆 ${lib[r.exerciseId]?.nameIt ?: r.exerciseId}: $type ${fmtNum(r.value)}" + if (r.detail.isNotBlank()) " (${r.detail})" else "")
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics(mergeDescendants = true) {}) {
+                            Box(Modifier.size(36.dp).clip(CircleShape).background(MaterialTheme.colorScheme.tertiaryContainer), contentAlignment = Alignment.Center) {
+                                Icon(FitIcons.Trophy, null, tint = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.size(20.dp))
+                            }
+                            Spacer(Modifier.width(Spacing.m))
+                            Column {
+                                Text(lib[r.exerciseId]?.nameIt ?: r.exerciseId, style = MaterialTheme.typography.titleSmall)
+                                Text("$type ${fmtNum(r.value)}" + if (r.detail.isNotBlank()) " (${r.detail})" else "", style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
                     }
                 }
             }
@@ -100,8 +127,18 @@ fun WorkoutSummaryScreen(nav: NavHostController, sessionId: Long) {
                 }
             }
             item {
-                Button({ nav.go(Routes.TODAY) { popUpTo(Routes.TODAY) { inclusive = true } } }, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Fine") }
+                Button({ nav.go(Routes.TODAY) { popUpTo(Routes.TODAY) { inclusive = true } } }, Modifier.fillMaxWidth().heightIn(min = 64.dp), shape = RoundedCornerShape(20.dp)) {
+                    Text("Fine", style = MaterialTheme.typography.titleLarge)
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun BigMetric(value: String, label: String) {
+    Column(Modifier.semantics(mergeDescendants = true) {}) {
+        Text(value, style = FitTheme.metrics.large)
+        Text(label, style = MaterialTheme.typography.labelMedium)
     }
 }

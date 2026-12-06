@@ -10,10 +10,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.heading
+import com.fitpilot.ai.ui.theme.FitIcons
+import com.fitpilot.ai.ui.theme.FitTheme
+import com.fitpilot.ai.ui.theme.GymTouch
+import com.fitpilot.ai.ui.theme.rememberHaptics
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -94,7 +97,9 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
         kotlinx.coroutines.flow.flow { while (true) { emit(System.currentTimeMillis()); delay(500) } }
             .flowOn(kotlinx.coroutines.Dispatchers.Default)
     }
-    val now by ticker.collectAsState(initial = System.currentTimeMillis())
+    // Read only by the small composables that show time (and by derived states), so the screen itself does not
+    // recompose twice a second.
+    val nowState = ticker.collectAsState(initial = System.currentTimeMillis())
 
     // Result from the exercise library (add / swap).
     // Read in an effect (never during composition): the entry's SavedStateHandle is only available once the entry is
@@ -119,96 +124,156 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
     var showPain by remember { mutableStateOf(false) }
     var showNotes by remember { mutableStateOf(false) }
     var undoMsg by remember { mutableStateOf<String?>(null) }
+    val haptics = rememberHaptics()
 
     val index = s.currentIndex.coerceIn(0, (plan.size - 1).coerceAtLeast(0))
     val current = plan.getOrNull(index)
     val ex = current?.let { lib[it.exerciseId] }
+    val currentSets = current?.let { pe -> sets.filter { it.exerciseId == pe.exerciseId } }.orEmpty()
+    val prev = current?.let { ctxData?.previous?.get(it.exerciseId) }
+    val input = if (ex != null && current != null) rememberSetInput(ex, current, currentSets, ctxData?.recs?.get(current.exerciseId), prev, ctxData?.gym) else null
+    val totalSets = plan.sumOf { it.sets }
+    val doneSets = sets.count { !it.isWarmup }
+
+    // Rest over: one haptic pulse if the screen is visible (the notification also vibrates when enabled in settings).
+    val restEnd = s.restEndsAt
+    val paused = s.pausedAt != null
+    val restRunning by remember(restEnd, paused) { derivedStateOf { restEnd != null && !paused && restEnd > nowState.value } }
+    var restWasRunning by remember { mutableStateOf(false) }
+    LaunchedEffect(restRunning) {
+        if (restWasRunning && !restRunning && restEnd != null) haptics.success()
+        restWasRunning = restRunning
+    }
+
+    fun log(pain: Boolean) {
+        val pe = current ?: return
+        val i = input ?: return
+        val e = ex ?: return
+        val usesWeight = e.logging == LoggingMode.WEIGHT_REPS || e.logging == LoggingMode.ASSISTED_REPS
+        val w = if (usesWeight) i.weight else null
+        val r = if (e.isTimed) null else i.reps
+        val d = if (e.isTimed) i.duration else null
+        val rir = i.rir; val drop = i.drop; val side = i.side
+        haptics.confirm()
+        i.drop = false
+        scope.launch {
+            val already = sets.filter { it.exerciseId == pe.exerciseId && !it.isWarmup && it.side == side }
+            val idx = (already.maxOfOrNull { it.setIndex } ?: 0) + 1
+            val groupNext = plan.indexOfFirst { it.supersetGroup != null && it.supersetGroup == pe.supersetGroup && it.order > pe.order }
+            val inSuperset = pe.supersetGroup != null && groupNext >= 0
+            c.workouts.logSet(s.id, pe.exerciseId, idx, w, r, d, rir = rir, warmup = false, dropSet = drop, pain = pain, side = side,
+                restSeconds = if (drop || inSuperset) null else pe.restSeconds)
+            if (!drop) {
+                val workDone = already.size + 1
+                if (inSuperset) c.workouts.setCurrent(s.id, groupNext)
+                else if (pe.supersetGroup != null) {
+                    val first = plan.indexOfFirst { it.supersetGroup == pe.supersetGroup }
+                    if (workDone < pe.sets) { c.workouts.startRest(s.id, pe.restSeconds); c.workouts.setCurrent(s.id, first) }
+                    else { c.workouts.startRest(s.id, pe.restSeconds); if (index < plan.size - 1) c.workouts.setCurrent(s.id, index + 1) }
+                } else if (workDone >= pe.sets && side != "L" && index < plan.size - 1) c.workouts.setCurrent(s.id, index + 1)
+            }
+            if (pain) showPain = true
+        }
+    }
 
     Scaffold(
         topBar = {
-            AppTopBar(s.templateName, onBack = { nav.back() }) {
-                IconButton(onClick = { scope.launch { if (s.pausedAt == null) c.workouts.pause(s.id) else c.workouts.resume(s.id) } }) {
-                    Text(if (s.pausedAt == null) "⏸" else "▶", fontSize = 20.sp, modifier = Modifier.semantics { contentDescription = if (s.pausedAt == null) "Metti in pausa" else "Riprendi" })
-                }
-                IconButton(onClick = { showMenu = true }) { Icon(Icons.Filled.MoreVert, "Altre azioni") }
-                DropdownMenu(showMenu, { showMenu = false }) {
-                    if (current != null) {
-                        DropdownMenuItem({ Text("Sostituisci esercizio") }, { showMenu = false; showSwap = true })
-                        DropdownMenuItem({ Text("Aggiungi una serie") }, { showMenu = false; scope.launch { c.workouts.addSet(s.id, current.exerciseId) } })
-                        DropdownMenuItem({ Text("Sposta prima") }, { showMenu = false; scope.launch { c.workouts.move(s.id, index, index - 1); c.workouts.setCurrent(s.id, index - 1) } }, enabled = index > 0)
-                        DropdownMenuItem({ Text("Sposta dopo") }, { showMenu = false; scope.launch { c.workouts.move(s.id, index, index + 1); c.workouts.setCurrent(s.id, index + 1) } }, enabled = index < plan.size - 1)
-                        DropdownMenuItem({ Text("Rimuovi esercizio") }, { showMenu = false; scope.launch { c.workouts.removeExercise(s.id, current.exerciseId) } })
-                        DropdownMenuItem({ Text("Dettagli esercizio") }, { showMenu = false; nav.go(Routes.exerciseDetail(current.exerciseId)) })
+            Column(Modifier.background(MaterialTheme.colorScheme.background)) {
+                AppTopBar(s.templateName, onBack = { nav.back() }) {
+                    ElapsedText({ fmtDuration(c.workouts.elapsedMs(s, nowState.value)) })
+                    IconButton(onClick = { haptics.tick(); scope.launch { if (s.pausedAt == null) c.workouts.pause(s.id) else c.workouts.resume(s.id) } }) {
+                        Icon(if (s.pausedAt == null) FitIcons.Pause else FitIcons.Play, if (s.pausedAt == null) "Metti in pausa" else "Riprendi")
                     }
-                    DropdownMenuItem({ Text("Aggiungi esercizio") }, { showMenu = false; pendingSwap = null; nav.go(Routes.library("add")) })
-                    DropdownMenuItem({ Text("Segnala dolore") }, { showMenu = false; showPain = true })
-                    DropdownMenuItem({ Text("Note allenamento") }, { showMenu = false; showNotes = true })
-                    DropdownMenuItem({ Text("Annulla ultima serie") }, {
-                        showMenu = false
-                        scope.launch { undoMsg = c.workouts.undoLastSet(s.id)?.let { "Serie annullata." } ?: "Nessuna serie da annullare." }
-                    })
-                    DropdownMenuItem({ Text("Scarta allenamento") }, { showMenu = false; showDiscard = true })
+                    IconButton(onClick = { showMenu = true }) { Icon(FitIcons.More, "Altre azioni") }
+                    DropdownMenu(showMenu, { showMenu = false }) {
+                        if (current != null) {
+                            DropdownMenuItem({ Text("Sostituisci esercizio") }, { showMenu = false; showSwap = true })
+                            DropdownMenuItem({ Text("Aggiungi una serie") }, { showMenu = false; scope.launch { c.workouts.addSet(s.id, current.exerciseId) } })
+                            DropdownMenuItem({ Text("Sposta prima") }, { showMenu = false; scope.launch { c.workouts.move(s.id, index, index - 1); c.workouts.setCurrent(s.id, index - 1) } }, enabled = index > 0)
+                            DropdownMenuItem({ Text("Sposta dopo") }, { showMenu = false; scope.launch { c.workouts.move(s.id, index, index + 1); c.workouts.setCurrent(s.id, index + 1) } }, enabled = index < plan.size - 1)
+                            DropdownMenuItem({ Text("Rimuovi esercizio") }, { showMenu = false; scope.launch { c.workouts.removeExercise(s.id, current.exerciseId) } })
+                            DropdownMenuItem({ Text("Dettagli esercizio") }, { showMenu = false; nav.go(Routes.exerciseDetail(current.exerciseId)) })
+                        }
+                        DropdownMenuItem({ Text("Aggiungi esercizio") }, { showMenu = false; pendingSwap = null; nav.go(Routes.library("add")) })
+                        DropdownMenuItem({ Text("Segnala dolore") }, { showMenu = false; showPain = true })
+                        DropdownMenuItem({ Text("Note allenamento") }, { showMenu = false; showNotes = true })
+                        DropdownMenuItem({ Text("Annulla ultima serie") }, {
+                            showMenu = false
+                            scope.launch { undoMsg = c.workouts.undoLastSet(s.id)?.let { "Serie annullata." } ?: "Nessuna serie da annullare." }
+                        })
+                        DropdownMenuItem({ Text("Scarta allenamento", color = MaterialTheme.colorScheme.error) }, { showMenu = false; showDiscard = true })
+                    }
                 }
+                LinearProgressIndicator(
+                    progress = { if (totalSets > 0) (doneSets.toFloat() / totalSets).coerceIn(0f, 1f) else 0f },
+                    modifier = Modifier.fillMaxWidth().height(3.dp).semantics { contentDescription = "$doneSets serie su $totalSets" },
+                    strokeCap = androidx.compose.ui.graphics.StrokeCap.Butt, gapSize = 0.dp, drawStopIndicator = {},
+                )
             }
         },
         bottomBar = {
-            Surface(tonalElevation = 3.dp) {
-                Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(Spacing.m), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Durata", style = MaterialTheme.typography.labelMedium)
-                        Text(fmtDuration(c.workouts.elapsedMs(s, now)), style = MaterialTheme.typography.titleLarge)
+            Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)) {
+                Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = Spacing.l, end = Spacing.l, top = Spacing.m, bottom = Spacing.s),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                    if (ex != null && input != null && current != null) {
+                        LogPanel(ex, input, ctxData?.gym)
+                        Button(
+                            onClick = { log(false) },
+                            shape = RoundedCornerShape(20.dp),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = GymTouch + 8.dp).semantics { contentDescription = "Completa la serie" },
+                        ) {
+                            Icon(FitIcons.Check, null); Spacer(Modifier.width(Spacing.s))
+                            Text("SERIE COMPLETATA", style = MaterialTheme.typography.titleLarge)
+                        }
                     }
-                    Button(onClick = { showFinish = true }, modifier = Modifier.heightIn(min = 52.dp)) { Text("Termina allenamento") }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (ex != null) TextButton({ log(true) }, Modifier.heightIn(min = 48.dp)) { Text("Completata con dolore", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        Spacer(Modifier.weight(1f))
+                        OutlinedButton(onClick = { showFinish = true }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Termina allenamento") }
+                    }
                 }
             }
         },
     ) { padding ->
         LazyColumn(
-            contentPadding = PaddingValues(start = Spacing.l, end = Spacing.l, top = padding.calculateTopPadding() + Spacing.s, bottom = padding.calculateBottomPadding() + Spacing.l),
+            contentPadding = PaddingValues(start = Spacing.l, end = Spacing.l, top = padding.calculateTopPadding() + Spacing.m, bottom = padding.calculateBottomPadding() + Spacing.l),
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
             if (s.pausedAt != null) item { InfoBanner("Allenamento in pausa. Il tempo di pausa non viene conteggiato.") }
             undoMsg?.let { item { InfoBanner(it) } }
             s.restEndsAt?.let { end ->
-                if (end > now && s.pausedAt == null) item { RestBanner(end, s.restTotalSec, now, { scope.launch { c.workouts.adjustRest(s.id, it) } }, { scope.launch { c.workouts.skipRest(s.id) } }) }
+                if (restRunning) item {
+                    RestPanel(end, s.restTotalSec, nowState, plan.getOrNull(index)?.let { lib[it.exerciseId]?.nameIt }, { haptics.tick(); scope.launch { c.workouts.adjustRest(s.id, it) } }, { haptics.tick(); scope.launch { c.workouts.skipRest(s.id) } })
+                }
             }
             item {
+                Overline("Esercizio ${index + 1} di ${plan.size} · $doneSets/$totalSets serie")
+                Spacer(Modifier.height(Spacing.s))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                     itemsIndexed(plan) { i, pe ->
                         val done = sets.count { it.exerciseId == pe.exerciseId && !it.isWarmup }
-                        FilterChip(i == index, { scope.launch { c.workouts.setCurrent(s.id, i) } },
-                            { Text("${i + 1}. ${lib[pe.exerciseId]?.nameIt?.take(18) ?: pe.exerciseId} ${if (done >= pe.sets) "✓" else "$done/${pe.sets}"}") })
+                        val complete = done >= pe.sets
+                        FilterChip(i == index, { haptics.tick(); scope.launch { c.workouts.setCurrent(s.id, i) } },
+                            label = { Text("${i + 1}. ${lib[pe.exerciseId]?.nameIt?.take(18) ?: pe.exerciseId}", maxLines = 1) },
+                            leadingIcon = if (complete) ({ Icon(FitIcons.Check, null, Modifier.size(16.dp)) }) else null,
+                            trailingIcon = if (!complete) ({ Text("$done/${pe.sets}", style = MaterialTheme.typography.labelSmall) }) else null,
+                            modifier = Modifier.heightIn(min = 40.dp))
                     }
                 }
             }
-            if (current == null || ex == null) {
-                item { EmptyState("Nessun esercizio", "Aggiungi un esercizio per iniziare.", "Aggiungi esercizio", { pendingSwap = null; nav.go(Routes.library("add")) }) }
+            if (current == null || ex == null || input == null) {
+                item { EmptyState("Nessun esercizio", "Aggiungi un esercizio per iniziare.", "Aggiungi esercizio", { pendingSwap = null; nav.go(Routes.library("add")) }, FitIcons.Dumbbell) }
             } else {
                 item {
                     ExerciseCard(
-                        s = s, pe = current, ex = ex, sets = sets.filter { it.exerciseId == current.exerciseId }, gym = ctxData?.gym,
-                        rec = ctxData?.recs?.get(current.exerciseId), safety = ctxData?.safety, paired = plan.filter { it.supersetGroup != null && it.supersetGroup == current.supersetGroup && it.exerciseId != current.exerciseId }.mapNotNull { lib[it.exerciseId]?.nameIt },
-                        onLog = { w, r, d, rir, warm, drop, side, pain ->
-                            scope.launch {
-                                val already = sets.filter { it.exerciseId == current.exerciseId && it.isWarmup == warm && it.side == side }
-                                val idx = (already.maxOfOrNull { it.setIndex } ?: 0) + 1
-                                val groupNext = plan.indexOfFirst { it.supersetGroup != null && it.supersetGroup == current.supersetGroup && it.order > current.order }
-                                val inSuperset = current.supersetGroup != null && groupNext >= 0
-                                c.workouts.logSet(s.id, current.exerciseId, idx, w, r, d, rir = rir, warmup = warm, dropSet = drop, pain = pain, side = side,
-                                    restSeconds = if (warm || drop || inSuperset) null else current.restSeconds)
-                                if (!warm && !drop) {
-                                    val workDone = already.size + 1
-                                    if (inSuperset) c.workouts.setCurrent(s.id, groupNext)
-                                    else if (current.supersetGroup != null) {
-                                        val first = plan.indexOfFirst { it.supersetGroup == current.supersetGroup }
-                                        if (workDone < current.sets) { c.workouts.startRest(s.id, current.restSeconds); c.workouts.setCurrent(s.id, first) }
-                                        else { c.workouts.startRest(s.id, current.restSeconds); if (index < plan.size - 1) c.workouts.setCurrent(s.id, index + 1) }
-                                    } else if (workDone >= current.sets && side != "L" && index < plan.size - 1) c.workouts.setCurrent(s.id, index + 1)
-                                }
-                                if (pain) showPain = true
-                            }
-                        },
-                        onDelete = { set -> scope.launch { c.workouts.deleteSet(set) } },
+                        pe = current, ex = ex, sets = currentSets, gym = ctxData?.gym, rec = ctxData?.recs?.get(current.exerciseId), prev = prev, input = input,
+                        safety = ctxData?.safety,
+                        paired = plan.filter { it.supersetGroup != null && it.supersetGroup == current.supersetGroup && it.exerciseId != current.exerciseId }.mapNotNull { lib[it.exerciseId]?.nameIt },
+                        onWarmup = { w, r -> haptics.tick(); scope.launch { val n = currentSets.count { it.isWarmup } + 1; c.workouts.logSet(s.id, current.exerciseId, n, w, r, warmup = true) } },
+                        onDelete = { set -> haptics.reject(); scope.launch { c.workouts.deleteSet(set) } },
+                        onSwap = { showSwap = true },
+                        onAddSet = { haptics.tick(); scope.launch { c.workouts.addSet(s.id, current.exerciseId) } },
+                        onDetails = { nav.go(Routes.exerciseDetail(current.exerciseId)) },
                     )
                 }
                 if (current.rationale.isNotBlank()) item { Expandable("Perché questo esercizio") { Text(current.rationale) } }
@@ -270,7 +335,39 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
 /** Swap target chosen in the library (kept across navigation). */
 private var pendingSwap: String? = null
 
-class GymContext(val gym: Gym?, val recs: Map<String, Recommendation>, val safety: SafetyAssessment, val excluded: Set<String>, val withHistory: Set<String>)
+
+/** Values being edited for the next set; hoisted so the card (options) and the thumb-zone panel (steppers) share them. */
+@Stable
+class SetInput(weight: Double?, reps: Int, duration: Int, side: String) {
+    var weight by mutableStateOf(weight)
+    var reps by mutableIntStateOf(reps)
+    var duration by mutableIntStateOf(duration)
+    var rir by mutableStateOf<Int?>(null)
+    var side by mutableStateOf(side)
+    var drop by mutableStateOf(false)
+    var editWeight by mutableStateOf(false)
+}
+
+@Composable
+private fun rememberSetInput(ex: Exercise, pe: PlannedExercise, sets: List<SetLogEntity>, rec: Recommendation?, prev: PrevPerf?, gym: Gym?): SetInput {
+    val inc = gym?.increments ?: LoadIncrements()
+    val usesWeight = ex.logging == LoggingMode.WEIGHT_REPS || ex.logging == LoggingMode.ASSISTED_REPS
+    val lastWork = sets.filter { !it.isWarmup }.maxByOrNull { it.completedAt }
+    val prevFirst = prev?.sets?.firstOrNull { !it.isWarmup }
+    return remember(ex.id) {
+        SetInput(
+            weight = lastWork?.weightKg ?: rec?.weightKg ?: prevFirst?.weightKg ?: (if (usesWeight) LoadMath.minimumLoad(ex.loadType, inc) else null),
+            reps = lastWork?.reps ?: rec?.targetReps ?: prevFirst?.reps ?: pe.repMax,
+            duration = lastWork?.durationSec ?: prevFirst?.durationSec ?: 30,
+            side = if (ex.unilateral) "R" else "",
+        )
+    }
+}
+
+class GymContext(
+    val gym: Gym?, val recs: Map<String, Recommendation>, val safety: SafetyAssessment, val excluded: Set<String>, val withHistory: Set<String>,
+    val previous: Map<String, PrevPerf> = emptyMap(),
+)
 
 private suspend fun loadContext(c: com.fitpilot.ai.AppContainer, pid: Long, s: WorkoutSessionEntity, plan: List<PlannedExercise>): GymContext {
     val b = c.repo.loadBundle(pid)
@@ -281,23 +378,54 @@ private suspend fun loadContext(c: com.fitpilot.ai.AppContainer, pid: Long, s: W
         c.repo.recommendationFor(pid, pe, gym, s.isDeload, readiness, safety)?.let { pe.exerciseId to it }
     }.toMap()
     val excluded = c.db.profiles().prefs(pid).filter { it.excluded }.map { it.exerciseId }.toSet()
-    val history = c.db.workouts().allCompletedSets(pid).map { it.exerciseId }.toSet()
-    return GymContext(gym, recs, safety, excluded, history)
+    val all = c.db.workouts().allCompletedSets(pid)
+    return GymContext(gym, recs, safety, excluded, all.map { it.exerciseId }.toSet(), previousPerformance(all, s.id, c.repo.zone()))
+}
+
+private fun setText(set: SetLogEntity): String =
+    listOfNotNull(set.weightKg?.let { fmtKg(it) }, set.reps?.let { "× $it" }, set.durationSec?.let { "$it s" }).joinToString(" ")
+
+/** Steppers in the thumb zone: load + reps (or duration), side-by-side so a set is logged without scrolling. */
+@Composable
+private fun LogPanel(ex: Exercise, input: SetInput, gym: Gym?) {
+    val inc = gym?.increments ?: LoadIncrements()
+    val usesWeight = ex.logging == LoggingMode.WEIGHT_REPS || ex.logging == LoggingMode.ASSISTED_REPS
+    val step = LoadMath.stepFor(ex.loadType, inc)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.Top) {
+        if (usesWeight) {
+            Stepper("Carico", input.weight?.let { fmtKg(it) } ?: "—",
+                { input.weight = input.weight?.let { (LoadMath.nextDown(it, ex.loadType, inc)).coerceAtLeast(0.0) } },
+                { input.weight = (input.weight ?: 0.0).let { LoadMath.nextUp(it, ex.loadType, inc) ?: (it + step) } },
+                Modifier.weight(1f), onClickValue = { input.editWeight = !input.editWeight })
+        }
+        if (ex.isTimed) Stepper("Durata", "${input.duration} s", { input.duration = (input.duration - 5).coerceAtLeast(5) }, { input.duration = (input.duration + 5).coerceAtMost(3600) }, Modifier.weight(1f))
+        else Stepper("Ripetizioni", "${input.reps}", { input.reps = (input.reps - 1).coerceAtLeast(0) }, { input.reps = (input.reps + 1).coerceAtMost(100) }, Modifier.weight(1f))
+    }
+    if (usesWeight && input.editWeight) {
+        var t by remember { mutableStateOf(input.weight?.let { fmtNum(it, 2) }.orEmpty()) }
+        NumberField("Carico esatto (kg)", t, { t = it; it.toDoubleIt()?.takeIf { v -> v in 0.0..1000.0 }?.let { v -> input.weight = v } }, Modifier.fillMaxWidth(), suffix = "kg")
+    }
 }
 
 @Composable
-private fun RestBanner(end: Long, total: Int, now: Long, adjust: (Int) -> Unit, skip: () -> Unit) {
-    val remaining = ((end - now) / 1000).coerceAtLeast(0)
-    Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(16.dp)) {
-        Column(Modifier.fillMaxWidth().padding(Spacing.l), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("Recupero", style = MaterialTheme.typography.labelLarge)
-            Text("%d:%02d".format(remaining / 60, remaining % 60), style = MaterialTheme.typography.displaySmall,
-                modifier = Modifier.semantics { contentDescription = "Recupero: $remaining secondi rimanenti" })
-            LinearProgressIndicator(progress = { if (total > 0) 1f - remaining.toFloat() / total else 0f }, modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.s))
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                OutlinedButton({ adjust(-15) }) { Text("−15 s") }
-                OutlinedButton({ adjust(30) }) { Text("+30 s") }
-                Button(skip) { Text("Salta") }
+private fun RestPanel(end: Long, total: Int, nowState: State<Long>, next: String?, adjust: (Int) -> Unit, skip: () -> Unit) {
+    val remaining = ((end - nowState.value) / 1000).coerceAtLeast(0)
+    val fraction = if (total > 0) remaining.toFloat() / total else 0f
+    Surface(color = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer, shape = RoundedCornerShape(28.dp)) {
+        Row(Modifier.fillMaxWidth().padding(Spacing.l), verticalAlignment = Alignment.CenterVertically) {
+            Ring(fraction, Modifier.size(120.dp), stroke = 9.dp, color = MaterialTheme.colorScheme.secondary, track = MaterialTheme.colorScheme.surfaceContainerLowest) {
+                Text("%d:%02d".format(remaining / 60, remaining % 60), style = FitTheme.metrics.large,
+                    modifier = Modifier.semantics { contentDescription = "Recupero: $remaining secondi rimanenti" })
+            }
+            Spacer(Modifier.width(Spacing.l))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                Overline("Recupero", color = MaterialTheme.colorScheme.onSecondaryContainer)
+                if (next != null) Text("Poi: $next", style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                    OutlinedButton({ adjust(-15) }, contentPadding = PaddingValues(horizontal = 10.dp), modifier = Modifier.heightIn(min = 48.dp)) { Text("−15 s") }
+                    OutlinedButton({ adjust(30) }, contentPadding = PaddingValues(horizontal = 10.dp), modifier = Modifier.heightIn(min = 48.dp)) { Text("+30 s") }
+                }
+                Button(skip, Modifier.fillMaxWidth().heightIn(min = 48.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary, contentColor = MaterialTheme.colorScheme.onSecondary)) { Text("Salta") }
             }
         }
     }
@@ -305,87 +433,97 @@ private fun RestBanner(end: Long, total: Int, now: Long, adjust: (Int) -> Unit, 
 
 @Composable
 private fun ExerciseCard(
-    s: WorkoutSessionEntity, pe: PlannedExercise, ex: Exercise, sets: List<SetLogEntity>, gym: Gym?, rec: Recommendation?, safety: SafetyAssessment?, paired: List<String>,
-    onLog: (Double?, Int?, Int?, Int?, Boolean, Boolean, String, Boolean) -> Unit, onDelete: (SetLogEntity) -> Unit,
+    pe: PlannedExercise, ex: Exercise, sets: List<SetLogEntity>, gym: Gym?, rec: Recommendation?, prev: PrevPerf?, input: SetInput, safety: SafetyAssessment?, paired: List<String>,
+    onWarmup: (Double, Int) -> Unit, onDelete: (SetLogEntity) -> Unit, onSwap: () -> Unit, onAddSet: () -> Unit, onDetails: () -> Unit,
 ) {
     val inc = gym?.increments ?: LoadIncrements()
     val work = sets.filter { !it.isWarmup }.sortedBy { it.completedAt }
     val warm = sets.filter { it.isWarmup }
-    val lastWork = work.lastOrNull()
     val usesWeight = ex.logging == LoggingMode.WEIGHT_REPS || ex.logging == LoggingMode.ASSISTED_REPS
     val timed = ex.isTimed
-    var weight by remember(ex.id) { mutableStateOf(lastWork?.weightKg ?: rec?.weightKg ?: (if (usesWeight) LoadMath.minimumLoad(ex.loadType, inc) else null)) }
-    var reps by remember(ex.id) { mutableStateOf(lastWork?.reps ?: rec?.targetReps ?: pe.repMax) }
-    var duration by remember(ex.id) { mutableStateOf(lastWork?.durationSec ?: 30) }
-    var rir by remember(ex.id) { mutableStateOf<Int?>(null) }
-    var side by remember(ex.id) { mutableStateOf(if (ex.unilateral) "R" else "") }
-    var drop by remember(ex.id) { mutableStateOf(false) }
-    var editWeight by remember { mutableStateOf(false) }
-    val step = LoadMath.stepFor(ex.loadType, inc)
+    val prevWork = prev?.sets?.filter { !it.isWarmup }.orEmpty()
 
-    SectionCard {
-        Text(ex.nameIt, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Text("Obiettivo: ${pe.sets} serie × ${pe.repMin}-${pe.repMax}" + (if (timed) " s" else " rip.") + " · RIR ${pe.targetRir} · recupero ${pe.restSeconds} s",
-            style = MaterialTheme.typography.bodyMedium)
-        if (paired.isNotEmpty()) Text("Superserie con: ${paired.joinToString()}", color = MaterialTheme.colorScheme.secondary)
-        if (safety != null && !safety.allows(ex)) InfoBanner("Esercizio sconsigliato oggi per le zone segnalate: valuta di sostituirlo.", BannerTone.WARNING)
-        else if (safety != null && safety.freezesProgression(ex)) InfoBanner("Carico bloccato per prudenza (zona segnalata).")
-        rec?.let { r ->
-            Text("Indicazione: " + (r.weightKg?.let { fmtKg(it) + " × " } ?: "") + "${r.targetReps} rip. — ${r.action.labelIt}", style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
-        }
-        if (pe.warmupSets > 0 && usesWeight && (rec?.weightKg ?: 0.0) > 0) {
-            val plan = LoadMath.warmup(rec!!.weightKg!!, ex.loadType, inc, rec.targetReps)
-            if (plan.isNotEmpty()) Expandable("Riscaldamento (${warm.size}/${plan.size})") {
-                plan.forEach { w ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("${w.label}: ${fmtKg(w.weight)} × ${w.reps}", Modifier.weight(1f))
-                        TextButton({ onLog(w.weight, w.reps, null, null, true, false, "", false) }) { Text("Fatto") }
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(24.dp)) {
+        Column(Modifier.fillMaxWidth().padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            Text(ex.nameIt, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
+            FlowRowCompat {
+                Pill("${pe.sets} × ${pe.repMin}-${pe.repMax}" + if (timed) " s" else "", icon = FitIcons.Dumbbell)
+                Pill("RIR ${pe.targetRir}")
+                Pill("${pe.restSeconds} s", icon = FitIcons.Timer)
+                if (paired.isNotEmpty()) Pill("Superserie", container = MaterialTheme.colorScheme.secondaryContainer, content = MaterialTheme.colorScheme.onSecondaryContainer)
+            }
+            if (paired.isNotEmpty()) Text("In superserie con: ${paired.joinToString()}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
+            if (safety != null && !safety.allows(ex)) InfoBanner("Esercizio sconsigliato oggi per le zone segnalate: valuta di sostituirlo.", BannerTone.WARNING)
+            else if (safety != null && safety.freezesProgression(ex)) InfoBanner("Carico bloccato per prudenza (zona segnalata).")
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                FilledTonalButton(onSwap, Modifier.heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 14.dp)) { Icon(FitIcons.Swap, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Sostituisci") }
+                FilledTonalButton(onAddSet, Modifier.heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 14.dp)) { Icon(FitIcons.Plus, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Serie") }
+                IconButton(onDetails, Modifier.size(48.dp)) { Icon(FitIcons.Info, "Dettagli esercizio") }
+            }
+            rec?.let { r ->
+                Surface(color = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer, shape = RoundedCornerShape(14.dp)) {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(FitIcons.Bolt, null, Modifier.size(20.dp)); Spacer(Modifier.width(Spacing.s))
+                        Text("Oggi: " + (r.weightKg?.let { fmtKg(it) + " × " } ?: "") + "${r.targetReps} rip. — ${r.action.labelIt}", style = MaterialTheme.typography.titleSmall)
                     }
                 }
             }
-        }
-        HorizontalDivider(Modifier.padding(vertical = Spacing.s))
-        work.forEachIndexed { i, set ->
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.Check, null, tint = MaterialTheme.colorScheme.secondary)
-                Text("Serie ${i + 1}${if (set.side.isNotEmpty()) " (${if (set.side == "L") "sx" else "dx"})" else ""}${if (set.isDropSet) " drop" else ""}: " +
-                    listOfNotNull(set.weightKg?.let { fmtKg(it) }, set.reps?.let { "$it rip." }, set.durationSec?.let { "$it s" }, set.rir?.let { "RIR $it" }).joinToString(" · ") +
-                    if (set.pain) " · dolore" else "", Modifier.weight(1f).padding(start = Spacing.s))
-                TextButton({ onDelete(set) }) { Text("Elimina") }
+            if (prev != null && prevWork.isNotEmpty()) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics(mergeDescendants = true) {}) {
+                    Icon(FitIcons.History, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant); Spacer(Modifier.width(Spacing.s))
+                    Text("Ultima volta (${fmtDay(prev.epochDay, "d MMM")}): " + prevWork.joinToString(" · ") { setText(it) }, style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            if (pe.warmupSets > 0 && usesWeight && (rec?.weightKg ?: 0.0) > 0) {
+                val plan = LoadMath.warmup(rec!!.weightKg!!, ex.loadType, inc, rec.targetReps)
+                if (plan.isNotEmpty()) Expandable("Riscaldamento (${warm.size}/${plan.size})") {
+                    plan.forEach { w ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("${w.label}: ${fmtKg(w.weight)} × ${w.reps}", Modifier.weight(1f))
+                            TextButton({ onWarmup(w.weight, w.reps) }, Modifier.heightIn(min = 48.dp)) { Text("Fatto") }
+                        }
+                    }
+                }
+            }
+            // Set table: one row per planned set; done rows show what was logged, the next row is highlighted.
+            Row(Modifier.fillMaxWidth().padding(top = Spacing.xs, start = Spacing.m, end = Spacing.m)) {
+                Overline("Serie", Modifier.width(48.dp)); Overline("Precedente", Modifier.weight(1f)); Overline("Oggi", Modifier.weight(1f))
+                Spacer(Modifier.width(48.dp))
+            }
+            val rows = maxOf(pe.sets, work.size + 1)
+            (0 until rows).forEach { i ->
+                val set = work.getOrNull(i)
+                val isNext = i == work.size
+                val p = prevWork.getOrNull(i)
+                val bg = when { set != null -> MaterialTheme.colorScheme.secondaryContainer; isNext -> MaterialTheme.colorScheme.surfaceContainerLowest; else -> MaterialTheme.colorScheme.surfaceContainerLow }
+                val fg = if (set != null) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface
+                Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(14.dp)).background(bg)
+                    .then(if (isNext) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(14.dp)) else Modifier)
+                    .padding(start = Spacing.m).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
+                    Text("${i + 1}" + (set?.side?.takeIf { it.isNotEmpty() }?.let { if (it == "L") " sx" else " dx" } ?: ""), style = FitTheme.metrics.small, color = fg, modifier = Modifier.width(48.dp))
+                    Text(p?.let { setText(it) } ?: "—", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+                    Text(when {
+                        set != null -> setText(set) + listOfNotNull(set.rir?.let { " · RIR $it" }, if (set.isDropSet) " · drop" else null, if (set.pain) " · dolore" else null).joinToString("")
+                        isNext -> "In corso"
+                        else -> "${pe.repMin}-${pe.repMax}" + if (timed) " s" else " rip."
+                    }, style = if (set != null) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium,
+                        color = if (isNext) MaterialTheme.colorScheme.primary else fg, modifier = Modifier.weight(1f))
+                    if (set != null) IconButton({ onDelete(set) }, Modifier.size(48.dp)) { Icon(FitIcons.Close, "Elimina serie ${i + 1}", tint = fg) }
+                    else Spacer(Modifier.width(48.dp))
+                }
+            }
+            if (work.size >= pe.sets) Text("Serie previste completate: puoi aggiungerne o passare al prossimo esercizio.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.secondary)
+            Overline("Ripetizioni in riserva (facoltativo)", Modifier.padding(top = Spacing.xs))
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                (0..4).forEach { v -> FilterChip(input.rir == v, { input.rir = if (input.rir == v) null else v }, { Text(if (v == 4) "4+" else "$v") }, Modifier.heightIn(min = 48.dp)) }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (ex.unilateral) SegmentedChoice(listOf("Destro", "Sinistro"), if (input.side == "R") 0 else 1, { input.side = if (it == 0) "R" else "L" }, Modifier.weight(1f))
+                else Spacer(Modifier.weight(1f))
+                FilterChip(input.drop, { input.drop = !input.drop }, { Text("Drop set") }, Modifier.heightIn(min = 48.dp))
             }
         }
-        val nextNum = work.count { it.side != "L" || !ex.unilateral } + 1
-        Text(if (work.size >= pe.sets) "Serie previste completate — puoi aggiungerne o passare al prossimo esercizio." else "Serie $nextNum di ${pe.sets}",
-            style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = Spacing.s))
-        if (usesWeight) {
-            Stepper("Carico", weight?.let { fmtKg(it) } ?: "—",
-                { weight = weight?.let { (LoadMath.nextDown(it, ex.loadType, inc)).coerceAtLeast(0.0) } },
-                { weight = (weight ?: 0.0).let { LoadMath.nextUp(it, ex.loadType, inc) ?: (it + step) } }, onClickValue = { editWeight = true })
-            if (editWeight) {
-                var t by remember { mutableStateOf(weight?.let { fmtNum(it, 2) }.orEmpty()) }
-                NumberField("Carico esatto (kg)", t, { t = it; it.toDoubleIt()?.takeIf { v -> v in 0.0..1000.0 }?.let { v -> weight = v } }, suffix = "kg")
-            }
-        }
-        if (timed) Stepper("Durata", "$duration s", { duration = (duration - 5).coerceAtLeast(5) }, { duration = (duration + 5).coerceAtMost(3600) })
-        else Stepper("Ripetizioni", "$reps", { reps = (reps - 1).coerceAtLeast(0) }, { reps = (reps + 1).coerceAtMost(100) })
-        Text("Ripetizioni in riserva (facoltativo)", style = MaterialTheme.typography.labelMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            (0..4).forEach { v -> FilterChip(rir == v, { rir = if (rir == v) null else v }, { Text(if (v == 4) "4+" else "$v") }) }
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (ex.unilateral) {
-                SegmentedChoice(listOf("Destro", "Sinistro"), if (side == "R") 0 else 1, { side = if (it == 0) "R" else "L" }, Modifier.weight(1f))
-            }
-            Spacer(Modifier.width(Spacing.s))
-            FilterChip(drop, { drop = !drop }, { Text("Drop set") })
-        }
-        Spacer(Modifier.height(Spacing.s))
-        Button(
-            onClick = { onLog(if (usesWeight) weight else null, if (timed) null else reps, if (timed) duration else null, rir, false, drop, side, false); drop = false },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp).semantics { contentDescription = "Completa la serie" },
-        ) { Text("SERIE COMPLETATA", style = MaterialTheme.typography.titleLarge) }
-        TextButton({ onLog(if (usesWeight) weight else null, if (timed) null else reps, if (timed) duration else null, rir, false, false, side, true) },
-            modifier = Modifier.fillMaxWidth()) { Text("Completata con dolore") }
     }
 }
 
@@ -451,4 +589,11 @@ private fun FinishDialog(workSets: Int, onDismiss: () -> Unit, onFinish: (Int?, 
             OutlinedTextField(notes, { notes = it.take(500) }, label = { Text("Note (facoltative)") }, modifier = Modifier.fillMaxWidth())
         }
     }, confirmButton = { TextButton({ onFinish(rpe, notes) }) { Text("Termina") } }, dismissButton = { TextButton(onDismiss) { Text("Continua") } })
+}
+
+/** Elapsed time in the top bar: the only place (with the rest panel) that reads the ticker. */
+@Composable
+private fun ElapsedText(text: () -> String) {
+    val t = text()
+    Text(t, style = FitTheme.metrics.small, modifier = Modifier.padding(end = Spacing.xs).semantics { contentDescription = "Durata $t" })
 }

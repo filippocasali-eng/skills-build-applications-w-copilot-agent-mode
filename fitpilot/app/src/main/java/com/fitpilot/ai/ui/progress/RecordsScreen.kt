@@ -73,7 +73,7 @@ fun RecordsScreen(nav: NavHostController) {
                     EmptyState(
                         "Nessun record ancora",
                         "Completa almeno due allenamenti con lo stesso esercizio: quando migliori carico, 1RM stimato, ripetizioni o volume comparirà qui.",
-                        icon = Icons.Filled.Star,
+                        icon = com.fitpilot.ai.ui.theme.FitIcons.Trophy,
                     )
                 }
             }

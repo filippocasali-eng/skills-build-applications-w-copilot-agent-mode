@@ -126,7 +126,7 @@ fun WorkoutsScreen(nav: NavHostController) {
                     onClick = { startSession("Allenamento libero", emptyList()) },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                 ) {
-                    Icon(Icons.Default.PlayArrow, contentDescription = null)
+                    Icon(com.fitpilot.ai.ui.theme.FitIcons.Play, contentDescription = null)
                     Spacer(Modifier.width(Spacing.s))
                     Text("Avvia allenamento libero")
                 }
@@ -135,10 +135,10 @@ fun WorkoutsScreen(nav: NavHostController) {
             item {
                 FlowRowCompat {
                     OutlinedButton(onClick = { nav.go(Routes.CALENDAR) }) {
-                        Icon(Icons.Default.DateRange, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("Calendario")
+                        Icon(com.fitpilot.ai.ui.theme.FitIcons.Today, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("Calendario")
                     }
                     OutlinedButton(onClick = { nav.go(Routes.HISTORY) }) {
-                        Icon(Icons.Default.List, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("Storico")
+                        Icon(com.fitpilot.ai.ui.theme.FitIcons.History, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("Storico")
                     }
                     OutlinedButton(onClick = { nav.go(Routes.library()) }) {
                         Icon(Icons.Default.Search, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("Libreria esercizi")

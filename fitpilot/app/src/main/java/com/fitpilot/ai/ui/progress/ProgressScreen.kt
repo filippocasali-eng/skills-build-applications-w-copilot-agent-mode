@@ -107,7 +107,7 @@ fun ProgressScreen(nav: NavHostController) {
                             else "Nelle ultime $weeks settimane non ci sono allenamenti completati. Prova un periodo più lungo.",
                             actionLabel = if (sessions.isEmpty()) "Vai agli allenamenti" else null,
                             onAction = if (sessions.isEmpty()) ({ nav.go(Routes.WORKOUTS) { launchSingleTop = true } }) else null,
-                            icon = Icons.Filled.Star,
+                            icon = com.fitpilot.ai.ui.theme.FitIcons.Progress,
                         )
                     }
                 }
