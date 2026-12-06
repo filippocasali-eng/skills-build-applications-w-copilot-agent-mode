@@ -148,7 +148,7 @@ jobs:
           script: |
             adb logcat -c || true
             ./gradlew :app:connectedDebugAndroidTest || touch e2e_failed
-            adb logcat -d -s FitPilotE2E:* AndroidRuntime:E TestRunner:* > e2e-logcat.txt || true
+            adb logcat -d -s FitPilotE2E:* FitPilot:* AndroidRuntime:E TestRunner:* System.err:W > e2e-logcat.txt || true
             adb install -r app/build/outputs/apk/debug/app-debug.apk && adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk || true
             adb shell pm clear com.fitpilot.ai.debug || true
             adb shell am instrument -w -e class com.fitpilot.ai.ScreenshotTour com.fitpilot.ai.debug.test/androidx.test.runner.AndroidJUnitRunner > tour.txt 2>&1 || true

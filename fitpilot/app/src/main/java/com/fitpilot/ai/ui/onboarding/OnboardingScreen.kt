@@ -58,7 +58,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
                                 scope.launch {
                                     runCatching { c.repo.createProfile(d.copy(equipment = gymKind.equipment)) }
                                         .onSuccess { onDone() }
-                                        .onFailure { error = "Non è stato possibile creare il profilo. Riprova." }
+                                        .onFailure { android.util.Log.w("FitPilot", "createProfile failed", it); error = "Non è stato possibile creare il profilo. Riprova." }
                                     busy = false
                                 }
                             }

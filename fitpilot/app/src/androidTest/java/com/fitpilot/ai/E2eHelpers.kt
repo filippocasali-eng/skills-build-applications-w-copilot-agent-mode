@@ -11,8 +11,31 @@ const val TAG = "FitPilotE2E"
 
 typealias Rule = AndroidComposeTestRule<*, *>
 
+private fun Rule.hasTextNow(text: String, substring: Boolean) =
+    onAllNodesWithText(text, substring = substring, ignoreCase = true).fetchSemanticsNodes().isNotEmpty()
+
+/** Waits for [text]; lazy lists only compose visible items, so it also scrolls scrollable containers towards it.
+ *  On timeout it saves a screenshot and dumps the semantics tree to logcat before failing. */
 fun Rule.waitText(text: String, timeout: Long = 15_000, substring: Boolean = true) {
-    waitUntil(timeout) { onAllNodesWithText(text, substring = substring, ignoreCase = true).fetchSemanticsNodes().isNotEmpty() }
+    try {
+        waitUntil(timeout) {
+            if (hasTextNow(text, substring)) true
+            else {
+                runCatching {
+                    val scrollables = onAllNodes(hasScrollToNodeAction())
+                    val n = scrollables.fetchSemanticsNodes().size
+                    for (i in 0 until n) runCatching { scrollables[i].performScrollToNode(hasText(text, substring = substring, ignoreCase = true)) }
+                }
+                hasTextNow(text, substring)
+            }
+        }
+    } catch (e: Throwable) {
+        val safeName = "fail_" + text.filter { it.isLetterOrDigit() }.take(24)
+        runCatching { screenshot(safeName) }
+        runCatching { onRoot(useUnmergedTree = false).printToLog(TAG, maxDepth = 60) }
+        Log.e(TAG, "waitText timeout for '$text'")
+        throw e
+    }
 }
 
 fun Rule.clickText(text: String, substring: Boolean = false) {
