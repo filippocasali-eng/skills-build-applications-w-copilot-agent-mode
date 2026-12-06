@@ -7,7 +7,7 @@
 | D3 | DI manuale (`AppContainer`) | Grafo piccolo; niente annotation processing aggiuntivo, build più rapida e prevedibile | Hilt/Koin |
 | D4 | Room + DataStore, tutto locale | Privacy by design, funziona offline | Backend cloud |
 | D5 | Build Android in GitHub Actions | L'ambiente di sviluppo blocca dl.google.com (Maven Google); la CI ha accesso completo | Build locale |
-| D6 | APK firmato **localmente** con chiave dedicata (apksig v1+v2) | La chiave privata non deve mai stare nella CI di un repository pubblico | Firma in CI con secrets |
+| D6 | APK firmato **localmente** con chiave dedicata (apksig, schema v2) | La chiave privata non deve mai stare nella CI di un repository pubblico | Firma in CI con secrets |
 | D7 | Preset personale iniettato solo nell'APK finale | I dati personali non entrano nel repository pubblico né nei test | Preset nel codice |
 | D8 | Coach locale deterministico come base, generativo opzionale | Funziona sempre e offline; il generativo richiede chiave dell'utente e consenso esplicito; domande su dolore sempre gestite localmente | Solo LLM |
 | D9 | Open Food Facts solo con consenso e cache locale | Licenza ODbL rispettata, minimizzazione rete | Scraping di app proprietarie (vietato) |
