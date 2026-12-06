@@ -6,11 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -61,7 +56,7 @@ fun AppTopBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable 
     TopAppBar(
         title = { Text(title, maxLines = 1, style = MaterialTheme.typography.titleLarge) },
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background, scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer),
-        navigationIcon = { if (onBack != null) IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Indietro") } },
+        navigationIcon = { if (onBack != null) IconButton(onClick = onBack) { Icon(FitIcons.Back, contentDescription = "Indietro") } },
         actions = actions,
     )
 }
@@ -202,7 +197,7 @@ fun Expandable(title: String, initiallyExpanded: Boolean = false, content: @Comp
     Column(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-            Icon(if (open) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown, contentDescription = if (open) "Comprimi" else "Espandi")
+            Icon(if (open) FitIcons.ChevronUp else FitIcons.ChevronDown, contentDescription = if (open) "Comprimi" else "Espandi")
         }
         AnimatedVisibility(open) { Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { content() } }
     }

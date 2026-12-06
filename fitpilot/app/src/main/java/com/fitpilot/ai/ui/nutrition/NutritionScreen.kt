@@ -1,5 +1,7 @@
 package com.fitpilot.ai.ui.nutrition
 
+import com.fitpilot.ai.ui.theme.FitIcons
+
 import com.fitpilot.ai.ui.go
 import com.fitpilot.ai.ui.back
 import com.fitpilot.ai.ui.backTo
@@ -11,10 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -112,7 +110,7 @@ fun NutritionScreen(nav: NavHostController) {
         LazyColumn(contentPadding = screenPadding(padding), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
             item {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { day -= 1 }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Giorno precedente") }
+                    IconButton(onClick = { day -= 1 }) { Icon(FitIcons.ChevronLeft, contentDescription = "Giorno precedente") }
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(fmtDay(day, "EEEE d MMMM"), style = MaterialTheme.typography.titleMedium)
                         Text(
@@ -120,7 +118,7 @@ fun NutritionScreen(nav: NavHostController) {
                             style = MaterialTheme.typography.bodySmall,
                         )
                     }
-                    IconButton(onClick = { day += 1 }, enabled = day < today) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Giorno successivo") }
+                    IconButton(onClick = { day += 1 }, enabled = day < today) { Icon(FitIcons.ChevronRight, contentDescription = "Giorno successivo") }
                 }
                 if (day != today) TextButton(onClick = { day = today }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Torna a oggi") }
             }
@@ -148,7 +146,7 @@ fun NutritionScreen(nav: NavHostController) {
                                         val res = snackbar.showSnackbar("${r.food.nameIt} eliminato", actionLabel = "Annulla", duration = SnackbarDuration.Short)
                                         if (res == SnackbarResult.ActionPerformed) c.nutrition.log(pid, day, meal, r.food.id, r.grams)
                                     }
-                                }) { Icon(Icons.Filled.Delete, contentDescription = "Elimina ${r.food.nameIt}") }
+                                }) { Icon(FitIcons.Trash, contentDescription = "Elimina ${r.food.nameIt}") }
                             }
                             HorizontalDivider()
                         }
@@ -164,7 +162,7 @@ fun NutritionScreen(nav: NavHostController) {
                     other.forEach { r ->
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             Text("${r.food.nameIt} · ${fmtNum(r.grams, 0)} g · ${kcalText(r.macros.kcal)}", Modifier.weight(1f))
-                            IconButton(onClick = { scope.launch { c.nutrition.deleteLog(r.id) } }) { Icon(Icons.Filled.Delete, contentDescription = "Elimina ${r.food.nameIt}") }
+                            IconButton(onClick = { scope.launch { c.nutrition.deleteLog(r.id) } }) { Icon(FitIcons.Trash, contentDescription = "Elimina ${r.food.nameIt}") }
                         }
                     }
                 }
@@ -190,7 +188,7 @@ fun NutritionScreen(nav: NavHostController) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                             val time = Instant.ofEpochMilli(w.createdAt).atZone(ZoneId.systemDefault()).toLocalTime().format(timeFmt)
                             Text("${w.ml} ml · ore $time", Modifier.weight(1f))
-                            IconButton(onClick = { scope.launch { c.nutrition.deleteWater(w.id) } }) { Icon(Icons.Filled.Delete, contentDescription = "Elimina ${w.ml} ml d'acqua") }
+                            IconButton(onClick = { scope.launch { c.nutrition.deleteWater(w.id) } }) { Icon(FitIcons.Trash, contentDescription = "Elimina ${w.ml} ml d'acqua") }
                         }
                     }
                 }

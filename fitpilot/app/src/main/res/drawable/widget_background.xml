@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Widget surface: warm graphite with the Ember accent carried by the icon (no gradient). White text on #201E1C > 15:1. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <corners android:radius="24dp" />
-    <gradient android:angle="135" android:startColor="#FF2F4BFF" android:endColor="#FF0FB5A6" />
+    <solid android:color="#FF201E1C" />
 </shape>

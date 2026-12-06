@@ -108,7 +108,7 @@ jobs:
     name: End-to-end + screenshots on emulator
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 75
     defaults:
       run:
         working-directory: fitpilot
@@ -161,10 +161,17 @@ jobs:
             timeout 900 adb shell am instrument -w -e class com.fitpilot.ai.UiTour com.fitpilot.ai.debug.test/androidx.test.runner.AndroidJUnitRunner > tour.txt 2>&1 || true
             adb logcat -d -s FitPilotE2E:* FitPilot:* AndroidRuntime:E > tour-logcat.txt || true
             adb pull /sdcard/Android/data/com.fitpilot.ai.debug/files/screens screens/tour || true
+            adb shell pm clear com.fitpilot.ai.debug || true
+            adb logcat -c || true
+            timeout 600 adb shell am instrument -w -e class com.fitpilot.ai.UsabilityMetricsTest com.fitpilot.ai.debug.test/androidx.test.runner.AndroidJUnitRunner > usability.txt 2>&1 || true
+            adb logcat -d -s FitPilotE2E:* AndroidRuntime:E > usability-logcat.txt || true
+            adb pull /sdcard/Android/data/com.fitpilot.ai.debug/files/screens screens/usability || true
             adb install -r release-ci-signed.apk > smoke.txt 2>&1 || true
             adb shell am start -W -n com.fitpilot.ai/.MainActivity >> smoke.txt 2>&1 || true
             sleep 8
             adb shell pidof com.fitpilot.ai >> smoke.txt 2>&1 || echo "NOT RUNNING" >> smoke.txt
+            # Cold start of the release build, 5 runs (am start -W TotalTime, ms).
+            for i in 1 2 3 4 5; do adb shell am force-stop com.fitpilot.ai; sleep 2; adb shell am start -W -n com.fitpilot.ai/.MainActivity | grep -E "TotalTime|WaitTime" >> startup.txt; done || true
             adb logcat -d -s AndroidRuntime:E >> smoke.txt || true
             test ! -f e2e_failed
       - name: E2E evidence
@@ -172,8 +179,11 @@ jobs:
         run: |
           cat smoke.txt 2>/dev/null || true
           tail -20 tour.txt 2>/dev/null || true
+          tail -20 usability.txt 2>/dev/null || true
+          grep -h "USABILITY" usability-logcat.txt 2>/dev/null | sed 's/.*USABILITY //' | head -80 || true
+          cat startup.txt 2>/dev/null || true
           grep -h -E 'AndroidRuntime|Caused by|FitPilotE2E' e2e-logcat.txt 2>/dev/null | head -60 || true
-          mkdir -p out && cp smoke.txt tour.txt e2e-logcat.txt tour-logcat.txt out/ 2>/dev/null || true
+          mkdir -p out && cp smoke.txt tour.txt e2e-logcat.txt tour-logcat.txt usability.txt usability-logcat.txt startup.txt out/ 2>/dev/null || true
           (cd screens && zip -qr ../out/screenshots.zip . ) 2>/dev/null || true
           (zip -qr out/e2e-reports.zip app/build/reports/androidTests app/build/outputs/androidTest-results) 2>/dev/null || true
       - uses: actions/upload-artifact@v4

@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import com.fitpilot.ai.ui.theme.FitIcons
 import com.fitpilot.ai.ui.theme.FitTheme
 import com.fitpilot.ai.ui.theme.rememberHaptics
@@ -114,7 +115,15 @@ fun WorkoutSummaryScreen(nav: NavHostController, sessionId: Long) {
                 }
             }
             if (d.muscles.isNotEmpty()) item {
-                SectionCard(title = "Muscoli allenati (serie)") {
+                SectionCard(title = "Muscoli allenati") {
+                    val max = d.muscles.values.maxOrNull()?.takeIf { it > 0 } ?: 1.0
+                    val values = d.muscles.mapValues { (it.value / max).toFloat().coerceIn(0.15f, 1f) }
+                    Row(Modifier.fillMaxWidth().heightIn(max = 240.dp).semantics(mergeDescendants = true) {
+                        contentDescription = "Figura: muscoli allenati in questa seduta, colore più intenso per più serie"
+                    }, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                        com.fitpilot.ai.ui.musclemap.MuscleMapView(values, Modifier.weight(1f))
+                        com.fitpilot.ai.ui.musclemap.MuscleMapView(values, Modifier.weight(1f), back = true)
+                    }
                     BarList(d.muscles.entries.sortedByDescending { it.value }.map { it.key.labelIt to it.value }, unit = "serie")
                 }
             }

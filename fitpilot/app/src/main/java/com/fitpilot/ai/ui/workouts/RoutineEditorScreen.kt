@@ -1,5 +1,7 @@
 package com.fitpilot.ai.ui.workouts
 
+import com.fitpilot.ai.ui.theme.FitIcons
+
 import com.fitpilot.ai.ui.go
 import com.fitpilot.ai.ui.back
 import com.fitpilot.ai.ui.backTo
@@ -7,12 +9,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -82,7 +78,7 @@ fun RoutineEditorScreen(nav: NavHostController, entry: NavBackStackEntry, progra
     Scaffold(
         topBar = {
             AppTopBar(program?.name ?: "Routine", onBack = { nav.back() }) {
-                if (program != null) IconButton(onClick = { showRename = true }) { Icon(Icons.Default.Edit, contentDescription = "Rinomina") }
+                if (program != null) IconButton(onClick = { showRename = true }) { Icon(FitIcons.Edit, contentDescription = "Rinomina") }
             }
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -127,13 +123,13 @@ fun RoutineEditorScreen(nav: NavHostController, entry: NavBackStackEntry, progra
                             pe.supersetGroup?.let { Text("Superserie $it", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary) }
                         }
                         IconButton(onClick = { commit(items.toMutableList().also { l -> l.add(i - 1, l.removeAt(i)) }) }, enabled = i > 0) {
-                            Icon(Icons.Default.KeyboardArrowUp, contentDescription = "Sposta su")
+                            Icon(FitIcons.ChevronUp, contentDescription = "Sposta su")
                         }
                         IconButton(onClick = { commit(items.toMutableList().also { l -> l.add(i + 1, l.removeAt(i)) }) }, enabled = i < items.size - 1) {
-                            Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Sposta giù")
+                            Icon(FitIcons.ChevronDown, contentDescription = "Sposta giù")
                         }
                         IconButton(onClick = { commit(items.filterIndexed { j, _ -> j != i }.let(::cleanSupersets)) }) {
-                            Icon(Icons.Default.Delete, contentDescription = "Rimuovi ${exName(lib, pe.exerciseId)}")
+                            Icon(FitIcons.Trash, contentDescription = "Rimuovi ${exName(lib, pe.exerciseId)}")
                         }
                     }
                     if (i > 0) {
@@ -175,7 +171,7 @@ fun RoutineEditorScreen(nav: NavHostController, entry: NavBackStackEntry, progra
             item {
                 FlowRowCompat {
                     OutlinedButton(onClick = { nav.go(Routes.library("add")) }) {
-                        Icon(Icons.Default.Add, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("Aggiungi esercizio")
+                        Icon(FitIcons.Plus, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("Aggiungi esercizio")
                     }
                     Button(enabled = items.isNotEmpty(), onClick = {
                         scope.launch {

@@ -1,5 +1,7 @@
 package com.fitpilot.ai.ui.nutrition
 
+import com.fitpilot.ai.ui.theme.FitIcons
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,10 +17,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Create
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -156,7 +154,7 @@ internal fun FoodPickerSheet(
             } else {
                 OutlinedTextField(
                     value = query, onValueChange = { query = it.take(60) }, singleLine = true, modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Cerca alimento") }, leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                    label = { Text("Cerca alimento") }, leadingIcon = { Icon(FitIcons.Search, contentDescription = null) },
                 )
                 if (foods == null) {
                     LoadingBox()
@@ -171,7 +169,7 @@ internal fun FoodPickerSheet(
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                         if (onScan != null) OutlinedButton(onClick = onScan, modifier = Modifier.heightIn(min = 48.dp)) { Text("Scansiona codice a barre") }
                         OutlinedButton(onClick = { showCustom = true }, modifier = Modifier.heightIn(min = 48.dp)) {
-                            Icon(Icons.Filled.Create, contentDescription = null); Text(" Crea alimento")
+                            Icon(FitIcons.Edit, contentDescription = null); Text(" Crea alimento")
                         }
                     }
                     val results = c.nutrition.search(foods, query).filter { category == null || it.category == category }
@@ -287,6 +285,6 @@ internal fun CustomFoodDialog(initialBarcode: String?, initialName: String = "",
 @Composable
 internal fun AddFoodButton(label: String, onClick: () -> Unit) {
     OutlinedButton(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) { Icon(Icons.Filled.Add, contentDescription = null); Text(" $label") }
+        Row(verticalAlignment = Alignment.CenterVertically) { Icon(FitIcons.Plus, contentDescription = null); Text(" $label") }
     }
 }

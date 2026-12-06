@@ -1,5 +1,7 @@
 package com.fitpilot.ai.ui.workouts
 
+import com.fitpilot.ai.ui.theme.FitIcons
+
 import com.fitpilot.ai.ui.go
 import com.fitpilot.ai.ui.back
 import com.fitpilot.ai.ui.backTo
@@ -8,9 +10,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -113,9 +112,9 @@ fun CalendarScreen(nav: NavHostController) {
                     LocalDate.ofEpochDay(today).withDayOfMonth(1).plusMonths(offset.toLong()).toEpochDay().let { fmtDay(it, "MMMM yyyy") }
                 }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { offset-- }) { Icon(Icons.Default.KeyboardArrowLeft, contentDescription = if (mode == 0) "Settimana precedente" else "Mese precedente") }
+                    IconButton(onClick = { offset-- }) { Icon(FitIcons.ChevronLeft, contentDescription = if (mode == 0) "Settimana precedente" else "Mese precedente") }
                     Text(title, Modifier.weight(1f), textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium)
-                    IconButton(onClick = { offset++ }) { Icon(Icons.Default.KeyboardArrowRight, contentDescription = if (mode == 0) "Settimana successiva" else "Mese successivo") }
+                    IconButton(onClick = { offset++ }) { Icon(FitIcons.ChevronRight, contentDescription = if (mode == 0) "Settimana successiva" else "Mese successivo") }
                 }
             }
             if (mode == 0) {
@@ -135,7 +134,7 @@ fun CalendarScreen(nav: NavHostController) {
                                         Text("Settimana ${s.week} · ${statusText(s.status)}" + (s.adaptedMinutes?.let { " · adattata a $it min" } ?: ""),
                                             style = MaterialTheme.typography.bodySmall)
                                     }
-                                    Icon(Icons.Default.KeyboardArrowRight, contentDescription = "Opzioni seduta")
+                                    Icon(FitIcons.ChevronRight, contentDescription = "Opzioni seduta")
                                 }
                             }
                         }

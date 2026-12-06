@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="splash_background">#FF0E1220</color>
+    <!-- Warm graphite (dark surface of the Ember & Graphite theme): the splash reads well in a dim gym and in daylight. -->
+    <color name="splash_background">#FF131211</color>
+    <color name="brand_ember">#FFB4380B</color>
 </resources>

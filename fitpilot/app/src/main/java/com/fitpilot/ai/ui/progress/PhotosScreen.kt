@@ -1,5 +1,7 @@
 package com.fitpilot.ai.ui.progress
 
+import com.fitpilot.ai.ui.theme.FitIcons
+
 import com.fitpilot.ai.ui.go
 import com.fitpilot.ai.ui.back
 import com.fitpilot.ai.ui.backTo
@@ -31,12 +33,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Face
 import androidx.compose.material3.Button
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.Icon
@@ -234,10 +230,10 @@ fun PhotosScreen(nav: NavHostController) {
                     Text("Posa", style = MaterialTheme.typography.labelLarge)
                     SegmentedChoice(PhotoPose.entries.map { it.labelIt }, poseIdx, { poseIdx = it })
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = { day -= 1 }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Giorno precedente") }
+                        IconButton(onClick = { day -= 1 }) { Icon(FitIcons.ChevronLeft, contentDescription = "Giorno precedente") }
                         Text("Data: ${fmtDay(day, "EEE d MMMM yyyy")}", textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
                         IconButton(onClick = { if (day < today) day += 1 }, enabled = day < today) {
-                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Giorno successivo")
+                            Icon(FitIcons.ChevronRight, contentDescription = "Giorno successivo")
                         }
                     }
                     OutlinedTextField(value = note, onValueChange = { note = it.take(200) }, label = { Text("Nota (facoltativa)") }, modifier = Modifier.fillMaxWidth())
@@ -289,7 +285,7 @@ fun PhotosScreen(nav: NavHostController) {
 
             if (list.isEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    EmptyState("Nessuna foto", "Scatta o importa la prima foto: potrai confrontare i progressi nel tempo.", icon = Icons.Filled.Face)
+                    EmptyState("Nessuna foto", "Scatta o importa la prima foto: potrai confrontare i progressi nel tempo.", icon = FitIcons.Camera)
                 }
             }
 
@@ -307,7 +303,7 @@ fun PhotosScreen(nav: NavHostController) {
                             Modifier.fillMaxWidth().aspectRatio(3f / 4f))
                         if (isSel) {
                             Icon(
-                                Icons.Filled.CheckCircle, contentDescription = "Selezionata", tint = MaterialTheme.colorScheme.primary,
+                                FitIcons.CheckCircle, contentDescription = "Selezionata", tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.align(Alignment.TopEnd).padding(6.dp).background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.small),
                             )
                         }
@@ -319,7 +315,7 @@ fun PhotosScreen(nav: NavHostController) {
                             if (p.note.isNotBlank()) Text(p.note, style = MaterialTheme.typography.bodySmall, maxLines = 2)
                         }
                         IconButton(onClick = { toDelete = p }) {
-                            Icon(Icons.Filled.Delete, contentDescription = "Elimina foto del ${fmtDay(p.epochDay, "d MMMM yyyy")}")
+                            Icon(FitIcons.Trash, contentDescription = "Elimina foto del ${fmtDay(p.epochDay, "d MMMM yyyy")}")
                         }
                     }
                 }

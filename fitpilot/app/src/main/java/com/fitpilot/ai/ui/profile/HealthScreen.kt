@@ -1,5 +1,7 @@
 package com.fitpilot.ai.ui.profile
 
+import com.fitpilot.ai.ui.theme.FitIcons
+
 import com.fitpilot.ai.ui.go
 import com.fitpilot.ai.ui.back
 import com.fitpilot.ai.ui.backTo
@@ -10,9 +12,6 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -135,7 +134,7 @@ fun HealthScreen(nav: NavHostController) {
                                 labels.forEach { (perm, label) ->
                                     val ok = perm in g
                                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(if (ok) Icons.Filled.CheckCircle else Icons.Filled.Close, contentDescription = null,
+                                        Icon(if (ok) FitIcons.CheckCircle else FitIcons.Close, contentDescription = null,
                                             tint = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                                         Spacer(Modifier.width(Spacing.s))
                                         Text("$label: ${if (ok) "concesso" else "non concesso"}", style = MaterialTheme.typography.bodyMedium)

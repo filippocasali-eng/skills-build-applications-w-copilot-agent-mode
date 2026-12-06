@@ -1,16 +1,13 @@
 package com.fitpilot.ai.ui.profile
 
+import com.fitpilot.ai.ui.theme.FitIcons
+
 import com.fitpilot.ai.ui.go
 import com.fitpilot.ai.ui.back
 import com.fitpilot.ai.ui.backTo
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -126,10 +123,10 @@ fun ProfileEditScreen(nav: NavHostController) {
                             Text("${i + 1}. ${g.labelIt} (${prioLabel(i + 1)})", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                             IconButton(onClick = {
                                 val l = orderedGoals.toMutableList(); l.removeAt(i); l.add(i - 1, g); setGoals(l)
-                            }, enabled = i > 0) { Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "Aumenta priorità di ${g.labelIt}") }
+                            }, enabled = i > 0) { Icon(FitIcons.ChevronUp, contentDescription = "Aumenta priorità di ${g.labelIt}") }
                             IconButton(onClick = {
                                 val l = orderedGoals.toMutableList(); l.removeAt(i); l.add(i + 1, g); setGoals(l)
-                            }, enabled = i < orderedGoals.size - 1) { Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Riduci priorità di ${g.labelIt}") }
+                            }, enabled = i < orderedGoals.size - 1) { Icon(FitIcons.ChevronDown, contentDescription = "Riduci priorità di ${g.labelIt}") }
                         }
                     }
                     ChoiceChips(Goal.entries, orderedGoals.toSet(), { it.labelIt }, { g ->
@@ -196,7 +193,7 @@ fun ProfileEditScreen(nav: NavHostController) {
                         HorizontalDivider()
                     }
                     OutlinedButton(onClick = { draft = draft.copy(limitations = draft.limitations + Limitation(BodyArea.SHOULDER)) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                        Icon(Icons.Filled.Add, contentDescription = null); Spacer(Modifier.width(Spacing.s)); Text("Aggiungi limitazione")
+                        Icon(FitIcons.Plus, contentDescription = null); Spacer(Modifier.width(Spacing.s)); Text("Aggiungi limitazione")
                     }
                 }
             }
@@ -262,7 +259,7 @@ private fun LimitationEditor(l: Limitation, onChange: (Limitation) -> Unit, onRe
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("${l.area.labelIt} – ${l.side.labelIt}", style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-            IconButton(onClick = onRemove) { Icon(Icons.Filled.Delete, contentDescription = "Rimuovi limitazione ${l.area.labelIt}") }
+            IconButton(onClick = onRemove) { Icon(FitIcons.Trash, contentDescription = "Rimuovi limitazione ${l.area.labelIt}") }
         }
         Text("Zona", style = MaterialTheme.typography.labelMedium)
         ChoiceChips(BodyArea.entries, setOf(l.area), { it.labelIt }, { onChange(l.copy(area = it)) })

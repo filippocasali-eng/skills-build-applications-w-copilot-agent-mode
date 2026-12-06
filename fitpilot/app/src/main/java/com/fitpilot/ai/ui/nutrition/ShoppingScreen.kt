@@ -1,5 +1,7 @@
 package com.fitpilot.ai.ui.nutrition
 
+import com.fitpilot.ai.ui.theme.FitIcons
+
 import com.fitpilot.ai.ui.go
 import com.fitpilot.ai.ui.back
 import com.fitpilot.ai.ui.backTo
@@ -11,9 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -93,7 +92,7 @@ fun ShoppingScreen(nav: NavHostController) {
                         putExtra(Intent.EXTRA_TEXT, shareText(items))
                     }
                     runCatching { ctx.startActivity(Intent.createChooser(send, "Condividi lista della spesa")) }
-                }) { Icon(Icons.Filled.Share, contentDescription = "Condividi lista della spesa") }
+                }) { Icon(FitIcons.Share, contentDescription = "Condividi lista della spesa") }
             }
         })
     }) { padding ->
@@ -134,7 +133,7 @@ fun ShoppingScreen(nav: NavHostController) {
                                         Text("${fmtNum(e.servings, if (e.servings % 1.0 == 0.0) 0 else 2)} porz.$kcal", style = MaterialTheme.typography.bodySmall)
                                     }
                                     IconButton(onClick = { scope.launch { c.nutrition.deletePlan(e.id) } }) {
-                                        Icon(Icons.Filled.Delete, contentDescription = "Rimuovi $name dal piano")
+                                        Icon(FitIcons.Trash, contentDescription = "Rimuovi $name dal piano")
                                     }
                                 }
                             }

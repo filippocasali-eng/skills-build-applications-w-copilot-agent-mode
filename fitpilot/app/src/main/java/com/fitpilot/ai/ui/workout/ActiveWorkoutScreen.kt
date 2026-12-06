@@ -145,6 +145,8 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
         restWasRunning = restRunning
     }
 
+    val snackbar = remember { SnackbarHostState() }
+
     fun log(pain: Boolean) {
         val pe = current ?: return
         val i = input ?: return
@@ -161,8 +163,19 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
             val idx = (already.maxOfOrNull { it.setIndex } ?: 0) + 1
             val groupNext = plan.indexOfFirst { it.supersetGroup != null && it.supersetGroup == pe.supersetGroup && it.order > pe.order }
             val inSuperset = pe.supersetGroup != null && groupNext >= 0
-            c.workouts.logSet(s.id, pe.exerciseId, idx, w, r, d, rir = rir, warmup = false, dropSet = drop, pain = pain, side = side,
+            val prevIndex = index
+            val logged = c.workouts.logSet(s.id, pe.exerciseId, idx, w, r, d, rir = rir, warmup = false, dropSet = drop, pain = pain, side = side,
                 restSeconds = if (drop || inSuperset) null else pe.restSeconds)
+            if (logged != null && !pain) launch {
+                val what = listOfNotNull(w?.let { fmtKg(it) }, r?.let { "× $it" }, d?.let { "$it s" }).joinToString(" ")
+                snackbar.currentSnackbarData?.dismiss()
+                val res = snackbar.showSnackbar("Serie $idx registrata: $what", actionLabel = "Annulla", duration = SnackbarDuration.Short)
+                if (res == SnackbarResult.ActionPerformed) {
+                    haptics.reject()
+                    c.workouts.undoLastSet(s.id)
+                    c.workouts.setCurrent(s.id, prevIndex)
+                }
+            }
             if (!drop) {
                 val workDone = already.size + 1
                 if (inSuperset) c.workouts.setCurrent(s.id, groupNext)
@@ -177,6 +190,7 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
     }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             Column(Modifier.background(MaterialTheme.colorScheme.background)) {
                 AppTopBar(s.templateName, onBack = { nav.back() }) {

@@ -1,5 +1,7 @@
 package com.fitpilot.ai.ui.profile
 
+import com.fitpilot.ai.ui.theme.FitIcons
+
 import com.fitpilot.ai.ui.go
 import com.fitpilot.ai.ui.back
 import com.fitpilot.ai.ui.backTo
@@ -9,10 +11,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -46,18 +44,18 @@ fun NavGraphBuilder.profileGraph(nav: NavHostController) {
     composable(Routes.ABOUT) { AboutScreen(nav) }
 }
 
-private data class Entry(val route: String, val title: String, val subtitle: String)
+private data class Entry(val route: String, val title: String, val subtitle: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
 
 private val ENTRIES = listOf(
-    Entry(Routes.PROFILE_EDIT, "Modifica profilo", "Dati personali, obiettivi, giorni, limitazioni"),
-    Entry(Routes.GYMS, "Palestre e attrezzatura", "Attrezzi disponibili, dischi e incrementi di carico"),
-    Entry(Routes.CALCULATORS, "Calcolatori", "Dischi, riscaldamento, 1RM e carichi per ripetizioni"),
-    Entry(Routes.SETTINGS, "Impostazioni", "Tema, notifiche, recupero, promemoria"),
-    Entry(Routes.COACH_SETTINGS, "Coach AI esterno", "Fornitore opzionale, chiave API e consenso"),
-    Entry(Routes.HEALTH, "Health Connect", "Peso, passi, sonno e allenamenti dal telefono"),
-    Entry(Routes.DATA, "Backup ed esportazione", "Backup, ripristino, CSV, calendario, eliminazione dati"),
-    Entry(Routes.PRIVACY, "Privacy", "Come vengono trattati i tuoi dati"),
-    Entry(Routes.ABOUT, "Informazioni e licenze", "Versione, licenze, avvertenze"),
+    Entry(Routes.PROFILE_EDIT, "Modifica profilo", "Dati personali, obiettivi, giorni, limitazioni", com.fitpilot.ai.ui.theme.FitIcons.Profile),
+    Entry(Routes.GYMS, "Palestre e attrezzatura", "Attrezzi disponibili, dischi e incrementi di carico", com.fitpilot.ai.ui.theme.FitIcons.Dumbbell),
+    Entry(Routes.CALCULATORS, "Calcolatori", "Dischi, riscaldamento, 1RM e carichi per ripetizioni", com.fitpilot.ai.ui.theme.FitIcons.Calculator),
+    Entry(Routes.SETTINGS, "Impostazioni", "Tema, notifiche, recupero, promemoria", com.fitpilot.ai.ui.theme.FitIcons.Settings),
+    Entry(Routes.COACH_SETTINGS, "Coach AI esterno", "Fornitore opzionale, chiave API e consenso", com.fitpilot.ai.ui.theme.FitIcons.Coach),
+    Entry(Routes.HEALTH, "Health Connect", "Peso, passi, sonno e allenamenti dal telefono", com.fitpilot.ai.ui.theme.FitIcons.Heart),
+    Entry(Routes.DATA, "Backup ed esportazione", "Backup, ripristino, CSV, calendario, eliminazione dati", com.fitpilot.ai.ui.theme.FitIcons.Download),
+    Entry(Routes.PRIVACY, "Privacy", "Come vengono trattati i tuoi dati", com.fitpilot.ai.ui.theme.FitIcons.Lock),
+    Entry(Routes.ABOUT, "Informazioni e licenze", "Versione, licenze, avvertenze", com.fitpilot.ai.ui.theme.FitIcons.Info),
 )
 
 /** Kind of regeneration offered after a change to vacation or home mode. */
@@ -117,7 +115,7 @@ fun ProfileScreen(nav: NavHostController) {
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     TextButton(onClick = { nav.go(Routes.PROFILE_EDIT) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                        Icon(Icons.Filled.Edit, contentDescription = null); Spacer(Modifier.width(Spacing.s)); Text("Modifica profilo")
+                        Icon(FitIcons.Edit, contentDescription = null); Spacer(Modifier.width(Spacing.s)); Text("Modifica profilo")
                     }
                 }
             }
@@ -185,7 +183,7 @@ fun ProfileScreen(nav: NavHostController) {
                         }
                     }
                     OutlinedButton(onClick = { confirmNewProfile = true }, modifier = Modifier.heightIn(min = 48.dp)) {
-                        Icon(Icons.Filled.Add, contentDescription = null); Spacer(Modifier.width(Spacing.s)); Text("Nuovo profilo")
+                        Icon(FitIcons.Plus, contentDescription = null); Spacer(Modifier.width(Spacing.s)); Text("Nuovo profilo")
                     }
                 }
             }
@@ -194,6 +192,7 @@ fun ProfileScreen(nav: NavHostController) {
                 Column(Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
                     ENTRIES.forEachIndexed { i, e ->
                         ListItem(
+                            leadingContent = { Icon(e.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
                             headlineContent = { Text(e.title, style = MaterialTheme.typography.titleSmall) },
                             supportingContent = { Text(e.subtitle, style = MaterialTheme.typography.bodySmall) },
                             trailingContent = { Icon(com.fitpilot.ai.ui.theme.FitIcons.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },

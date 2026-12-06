@@ -1,5 +1,7 @@
 package com.fitpilot.ai.ui.coach
 
+import com.fitpilot.ai.ui.theme.FitIcons
+
 import com.fitpilot.ai.ui.go
 import com.fitpilot.ai.ui.back
 import com.fitpilot.ai.ui.backTo
@@ -10,9 +12,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -170,7 +169,7 @@ fun CoachScreen(nav: NavHostController) {
         topBar = {
             AppTopBar("Coach", actions = {
                 if (messages.isNotEmpty()) IconButton(onClick = { confirmClear = true }) {
-                    Icon(Icons.Filled.Delete, contentDescription = "Cancella conversazione")
+                    Icon(FitIcons.Trash, contentDescription = "Cancella conversazione")
                 }
             })
         },
@@ -197,7 +196,7 @@ fun CoachScreen(nav: NavHostController) {
                         )
                         Spacer(Modifier.width(Spacing.s))
                         FilledIconButton(onClick = { send(input) }, enabled = !busy && input.isNotBlank(), modifier = Modifier.size(52.dp)) {
-                            Icon(Icons.AutoMirrored.Filled.Send, contentDescription = "Invia")
+                            Icon(FitIcons.Send, contentDescription = "Invia")
                         }
                     }
                 }

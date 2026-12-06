@@ -1,5 +1,7 @@
 package com.fitpilot.ai.ui.profile
 
+import com.fitpilot.ai.ui.theme.FitIcons
+
 import com.fitpilot.ai.ui.go
 import com.fitpilot.ai.ui.back
 import com.fitpilot.ai.ui.backTo
@@ -7,9 +9,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -127,7 +126,7 @@ fun GymsScreen(nav: NavHostController) {
                     val isActive = g.id == activeId
                     SectionCard(title = g.name) {
                         if (isActive) Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Icon(FitIcons.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                             Spacer(Modifier.width(Spacing.xs)); Text("Palestra attiva", style = MaterialTheme.typography.labelLarge)
                         }
                         Text("${g.equipment.size} tipi di attrezzatura · bilanciere ${fmtKg(g.increments.barbellBarKg)} · incremento ${fmtKg(g.increments.barbellKg)}",
@@ -148,7 +147,7 @@ fun GymsScreen(nav: NavHostController) {
                     Button(onClick = {
                         form = GymForm(Gym(0, "", Equipment.COMMERCIAL_GYM)); makeActive = gyms.isEmpty(); errors = emptyList()
                     }, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-                        Icon(Icons.Filled.Add, contentDescription = null); Spacer(Modifier.width(Spacing.s)); Text("Aggiungi palestra")
+                        Icon(FitIcons.Plus, contentDescription = null); Spacer(Modifier.width(Spacing.s)); Text("Aggiungi palestra")
                     }
                 }
             } else {

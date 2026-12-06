@@ -1,5 +1,7 @@
 package com.fitpilot.ai.ui.progress
 
+import com.fitpilot.ai.ui.theme.FitIcons
+
 import com.fitpilot.ai.ui.go
 import com.fitpilot.ai.ui.back
 import com.fitpilot.ai.ui.backTo
@@ -13,10 +15,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -130,13 +128,13 @@ fun BodyScreen(nav: NavHostController) {
                     error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                     Text("Valori accettati: ${fmtNum(range.start, 0)}–${fmtNum(range.endInclusive, 0)} ${type.unit}", style = MaterialTheme.typography.bodySmall)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = { day -= 1 }) { Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = "Giorno precedente") }
+                        IconButton(onClick = { day -= 1 }) { Icon(FitIcons.ChevronLeft, contentDescription = "Giorno precedente") }
                         Text(
                             fmtDay(day, "EEEE d MMMM yyyy"), textAlign = TextAlign.Center, style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.weight(1f).semantics { contentDescription = "Data della misura: ${fmtDay(day, "EEEE d MMMM yyyy")}" },
                         )
                         IconButton(onClick = { if (day < today) day += 1 }, enabled = day < today) {
-                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = "Giorno successivo")
+                            Icon(FitIcons.ChevronRight, contentDescription = "Giorno successivo")
                         }
                     }
                     if (day != today) TextButton(onClick = { day = today }) { Text("Torna a oggi") }
@@ -251,7 +249,7 @@ fun BodyScreen(nav: NavHostController) {
                         Text("${fmtDay(m.epochDay)} · ${sourceLabel(m.source)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     IconButton(onClick = { toDelete = m }) {
-                        Icon(Icons.Filled.Delete, contentDescription = "Elimina misura del ${fmtDay(m.epochDay)}")
+                        Icon(FitIcons.Trash, contentDescription = "Elimina misura del ${fmtDay(m.epochDay)}")
                     }
                 }
                 HorizontalDivider()

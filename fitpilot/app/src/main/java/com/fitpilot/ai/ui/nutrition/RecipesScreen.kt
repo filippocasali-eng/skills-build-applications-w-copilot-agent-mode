@@ -1,5 +1,7 @@
 package com.fitpilot.ai.ui.nutrition
 
+import com.fitpilot.ai.ui.theme.FitIcons
+
 import com.fitpilot.ai.ui.go
 import com.fitpilot.ai.ui.back
 import com.fitpilot.ai.ui.backTo
@@ -12,9 +14,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExtendedFloatingActionButton
@@ -87,7 +86,7 @@ fun RecipesScreen(nav: NavHostController) {
         topBar = { AppTopBar(if (editing) "Nuova ricetta" else "Ricette e pasti salvati", onBack = { if (editing) editing = false else nav.back() }) },
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
-            if (!editing && pid > 0) ExtendedFloatingActionButton(onClick = { editing = true }, icon = { Icon(Icons.Filled.Add, contentDescription = null) }, text = { Text("Nuova ricetta") })
+            if (!editing && pid > 0) ExtendedFloatingActionButton(onClick = { editing = true }, icon = { Icon(FitIcons.Plus, contentDescription = null) }, text = { Text("Nuova ricetta") })
         },
     ) { padding ->
         if (pid <= 0L) {
@@ -172,7 +171,7 @@ private fun RecipeCard(r: RecipeView, onLog: () -> Unit, onPlan: () -> Unit, onD
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
-            IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, contentDescription = "Elimina ${r.recipe.name}") }
+            IconButton(onClick = onDelete) { Icon(FitIcons.Trash, contentDescription = "Elimina ${r.recipe.name}") }
         }
         Text("Per porzione: ${kcalText(r.perServing.kcal)}", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
         Text(macroLine(r.perServing), style = MaterialTheme.typography.bodySmall)
@@ -258,7 +257,7 @@ private fun RecipeEditor(pid: Long, padding: androidx.compose.foundation.layout.
                 Text(ing.food.nameIt, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                 NumberField("Grammi", ing.grams, { ing.grams = it; error = null }, Modifier.width(120.dp), suffix = "g",
                     isError = ing.grams.toDoubleIt()?.let { it !in 1.0..5000.0 } ?: true)
-                IconButton(onClick = { ingredients.remove(ing) }) { Icon(Icons.Filled.Delete, contentDescription = "Rimuovi ${ing.food.nameIt}") }
+                IconButton(onClick = { ingredients.remove(ing) }) { Icon(FitIcons.Trash, contentDescription = "Rimuovi ${ing.food.nameIt}") }
             }
             HorizontalDivider()
         }

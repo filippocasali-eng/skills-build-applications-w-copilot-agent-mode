@@ -1,5 +1,7 @@
 package com.fitpilot.ai.ui.progress
 
+import com.fitpilot.ai.ui.theme.FitIcons
+
 import com.fitpilot.ai.ui.go
 import com.fitpilot.ai.ui.back
 import com.fitpilot.ai.ui.backTo
@@ -13,10 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -126,7 +124,7 @@ fun ReportScreen(nav: NavHostController) {
         topBar = {
             AppTopBar("Report", onBack = { nav.back() }, actions = {
                 val rep = report
-                if (rep != null && rep.hasData) IconButton(onClick = { share(rep) }) { Icon(Icons.Filled.Share, contentDescription = "Condividi report") }
+                if (rep != null && rep.hasData) IconButton(onClick = { share(rep) }) { Icon(FitIcons.Share, contentDescription = "Condividi report") }
             })
         },
     ) { padding ->
@@ -142,11 +140,11 @@ fun ReportScreen(nav: NavHostController) {
             item {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { offset -= 1 }) {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = if (kind == 1) "Mese precedente" else "Settimana precedente")
+                        Icon(FitIcons.ChevronLeft, contentDescription = if (kind == 1) "Mese precedente" else "Settimana precedente")
                     }
                     Text(range.label, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                     IconButton(onClick = { if (offset < 0) offset += 1 }, enabled = offset < 0) {
-                        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = if (kind == 1) "Mese successivo" else "Settimana successiva")
+                        Icon(FitIcons.ChevronRight, contentDescription = if (kind == 1) "Mese successivo" else "Settimana successiva")
                     }
                 }
             }
@@ -173,7 +171,7 @@ fun ReportScreen(nav: NavHostController) {
                 }
                 item {
                     Button(onClick = { share(rep) }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                        Icon(Icons.Filled.Share, contentDescription = null)
+                        Icon(FitIcons.Share, contentDescription = null)
                         Text("  Condividi come testo")
                     }
                 }

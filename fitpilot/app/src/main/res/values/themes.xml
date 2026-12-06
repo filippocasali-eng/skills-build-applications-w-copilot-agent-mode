@@ -9,6 +9,7 @@
     <style name="Theme.FitPilot.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/splash_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/brand_ember</item>
         <item name="postSplashScreenTheme">@style/Theme.FitPilot</item>
     </style>
 </resources>

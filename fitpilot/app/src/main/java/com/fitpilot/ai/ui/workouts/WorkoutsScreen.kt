@@ -1,17 +1,13 @@
 package com.fitpilot.ai.ui.workouts
 
+import com.fitpilot.ai.ui.theme.FitIcons
+
 import com.fitpilot.ai.ui.go
 import com.fitpilot.ai.ui.back
 import com.fitpilot.ai.ui.backTo
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.List
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -135,13 +131,13 @@ fun WorkoutsScreen(nav: NavHostController) {
             item {
                 FlowRowCompat {
                     OutlinedButton(onClick = { nav.go(Routes.CALENDAR) }) {
-                        Icon(com.fitpilot.ai.ui.theme.FitIcons.Today, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("Calendario")
+                        Icon(FitIcons.Calendar, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("Calendario")
                     }
                     OutlinedButton(onClick = { nav.go(Routes.HISTORY) }) {
                         Icon(com.fitpilot.ai.ui.theme.FitIcons.History, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("Storico")
                     }
                     OutlinedButton(onClick = { nav.go(Routes.library()) }) {
-                        Icon(Icons.Default.Search, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("Libreria esercizi")
+                        Icon(FitIcons.Book, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("Libreria esercizi")
                     }
                 }
             }
@@ -150,7 +146,7 @@ fun WorkoutsScreen(nav: NavHostController) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text("Le mie routine", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                     FilledTonalButton(onClick = { showNewRoutine = true }) {
-                        Icon(Icons.Default.Add, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("Nuova routine")
+                        Icon(FitIcons.Plus, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("Nuova routine")
                     }
                 }
             }

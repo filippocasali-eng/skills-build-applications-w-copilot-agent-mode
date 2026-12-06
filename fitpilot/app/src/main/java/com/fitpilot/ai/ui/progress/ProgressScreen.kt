@@ -1,5 +1,7 @@
 package com.fitpilot.ai.ui.progress
 
+import com.fitpilot.ai.ui.theme.FitIcons
+
 import com.fitpilot.ai.ui.go
 import com.fitpilot.ai.ui.back
 import com.fitpilot.ai.ui.backTo
@@ -12,13 +14,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -54,6 +56,10 @@ import com.fitpilot.ai.ui.components.fmtThousands
 import com.fitpilot.ai.ui.rememberActivePid
 import com.fitpilot.ai.ui.rememberContainer
 import com.fitpilot.ai.ui.theme.Spacing
+import com.fitpilot.ai.ui.components.SectionHeader
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import com.fitpilot.engine.analytics.AnalyticsEngine
 import com.fitpilot.engine.analytics.Point
 import com.fitpilot.engine.analytics.RecordType
@@ -176,7 +182,7 @@ fun ProgressScreen(nav: NavHostController) {
                             Box {
                                 OutlinedButton(onClick = { pickerOpen = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                                     Text(ex?.nameIt ?: exId, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Scegli esercizio")
+                                    Icon(FitIcons.ChevronDown, contentDescription = "Scegli esercizio")
                                 }
                                 DropdownMenu(expanded = pickerOpen, onDismissRequest = { pickerOpen = false }) {
                                     candidates.forEach { id ->
@@ -267,20 +273,31 @@ fun ProgressScreen(nav: NavHostController) {
                 }
             }
 
-            item { Text("Approfondimenti", style = MaterialTheme.typography.titleMedium) }
-            item { NavCard("Mappa muscolare", "Serie per muscolo, recupero stimato e muscoli trascurati su una figura interattiva.") { nav.go(Routes.MUSCLE_MAP) } }
-            item { NavCard("Corpo e misure", "Peso, circonferenze, BMI e andamento con media mobile.") { nav.go(Routes.BODY) } }
-            item { NavCard("Record personali", "Carichi massimi, 1RM stimati, ripetizioni e volume per esercizio.") { nav.go(Routes.RECORDS) } }
-            item { NavCard("Foto progressi", "Foto private sul dispositivo, con confronto affiancato.") { nav.go(Routes.PHOTOS) } }
-            item { NavCard("Report", "Riepilogo settimanale e mensile da condividere.") { nav.go(Routes.REPORT) } }
-            item { NavCard("Nutrizione", "Diario alimentare, obiettivi calorici e macronutrienti.") { nav.go(Routes.NUTRITION) } }
+            item { SectionHeader("Approfondimenti") }
+            item {
+                val links = listOf(
+                    Triple("Mappa muscolare", "Serie per muscolo e recupero stimato", FitIcons.Muscle) to Routes.MUSCLE_MAP,
+                    Triple("Corpo e misure", "Peso, circonferenze e andamento", FitIcons.Scale) to Routes.BODY,
+                    Triple("Record personali", "Massimali, 1RM stimati e volume", FitIcons.Trophy) to Routes.RECORDS,
+                    Triple("Foto progressi", "Private sul dispositivo, con confronto", FitIcons.Camera) to Routes.PHOTOS,
+                    Triple("Report", "Riepilogo settimanale e mensile", FitIcons.Share) to Routes.REPORT,
+                    Triple("Nutrizione", "Diario, calorie e macronutrienti", FitIcons.Flame) to Routes.NUTRITION,
+                )
+                Column(Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
+                    links.forEachIndexed { i, (t, route) ->
+                        ListItem(
+                            leadingContent = { Icon(t.third, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                            headlineContent = { Text(t.first, style = MaterialTheme.typography.titleSmall) },
+                            supportingContent = { Text(t.second, style = MaterialTheme.typography.bodySmall) },
+                            trailingContent = { Icon(FitIcons.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+                            colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                            modifier = Modifier.clickable { nav.go(route) },
+                        )
+                        if (i < links.size - 1) HorizontalDivider(Modifier.padding(horizontal = Spacing.l), color = MaterialTheme.colorScheme.outlineVariant)
+                    }
+                }
+            }
         }
     }
 }
 
-@Composable
-private fun NavCard(title: String, description: String, onClick: () -> Unit) {
-    SectionCard(title = title, onClick = onClick) {
-        Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}

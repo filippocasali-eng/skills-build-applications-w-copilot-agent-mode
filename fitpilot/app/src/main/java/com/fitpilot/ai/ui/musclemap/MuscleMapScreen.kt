@@ -1,5 +1,7 @@
 package com.fitpilot.ai.ui.musclemap
 
+import com.fitpilot.ai.ui.theme.FitIcons
+
 import com.fitpilot.ai.ui.go
 import com.fitpilot.ai.ui.back
 import com.fitpilot.ai.ui.backTo
@@ -14,9 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -188,7 +187,7 @@ fun MuscleMapScreen(nav: NavHostController) {
                         Text(m.labelIt, style = MaterialTheme.typography.bodyLarge, fontWeight = if (m == selected) FontWeight.Bold else FontWeight.Normal)
                         Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                    Icon(FitIcons.ChevronRight, contentDescription = null)
                 }
                 HorizontalDivider()
             }
@@ -256,7 +255,7 @@ private fun MuscleDetailCard(
     SectionCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(muscle.labelIt, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-            IconButton(onClick = onClose) { Icon(Icons.Filled.Close, contentDescription = "Chiudi dettagli") }
+            IconButton(onClick = onClose) { Icon(FitIcons.Close, contentDescription = "Chiudi dettagli") }
         }
         Text("Gruppo: ${muscle.group.labelIt}", style = MaterialTheme.typography.bodyMedium)
         if (muscle !in visible) Text("Visibile nella vista ${if (back) "frontale" else "posteriore"}.", style = MaterialTheme.typography.bodySmall)
@@ -284,7 +283,7 @@ private fun MuscleDetailCard(
                     Text(e.nameIt, style = MaterialTheme.typography.bodyMedium)
                     Text(e.equipment.joinToString { it.labelIt }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                Icon(FitIcons.ChevronRight, contentDescription = null)
             }
         }
         if (exercises.size > 8) TextButton(onClick = { showAll = !showAll }) { Text(if (showAll) "Mostra meno" else "Mostra tutti (${exercises.size})") }

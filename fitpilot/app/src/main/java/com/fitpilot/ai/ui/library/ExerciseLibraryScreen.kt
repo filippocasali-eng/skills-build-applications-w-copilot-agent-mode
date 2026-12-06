@@ -1,5 +1,7 @@
 package com.fitpilot.ai.ui.library
 
+import com.fitpilot.ai.ui.theme.FitIcons
+
 import com.fitpilot.ai.ui.go
 import com.fitpilot.ai.ui.back
 import com.fitpilot.ai.ui.backTo
@@ -9,13 +11,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -103,7 +98,7 @@ fun ExerciseLibraryScreen(nav: NavHostController, pick: String?) {
         },
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
-            if (!pickMode) ExtendedFloatingActionButton(onClick = { showCreate = true }, icon = { Icon(Icons.Default.Add, contentDescription = null) },
+            if (!pickMode) ExtendedFloatingActionButton(onClick = { showCreate = true }, icon = { Icon(FitIcons.Plus, contentDescription = null) },
                 text = { Text("Esercizio personalizzato") })
         },
     ) { padding ->
@@ -121,8 +116,8 @@ fun ExerciseLibraryScreen(nav: NavHostController, pick: String?) {
                 OutlinedTextField(
                     value = query, onValueChange = { query = it.take(60) }, singleLine = true,
                     label = { Text("Cerca (italiano, inglese o sinonimi)") },
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                    trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Default.Clear, contentDescription = "Cancella ricerca") } },
+                    leadingIcon = { Icon(FitIcons.Search, contentDescription = null) },
+                    trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(FitIcons.Close, contentDescription = "Cancella ricerca") } },
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -210,9 +205,9 @@ private fun ExerciseRow(
                 }
                 if (tags.isNotEmpty()) Text(tags.joinToString(" · "), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
             }
-            if (onInfo != null) IconButton(onClick = onInfo) { Icon(Icons.Default.Info, contentDescription = "Dettagli ${e.nameIt}") }
+            if (onInfo != null) IconButton(onClick = onInfo) { Icon(FitIcons.Info, contentDescription = "Dettagli ${e.nameIt}") }
             IconButton(onClick = onFavorite) {
-                Icon(if (favorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                Icon(if (favorite) FitIcons.HeartFilled else FitIcons.Heart,
                     contentDescription = if (favorite) "Rimuovi ${e.nameIt} dai preferiti" else "Aggiungi ${e.nameIt} ai preferiti")
             }
         }
