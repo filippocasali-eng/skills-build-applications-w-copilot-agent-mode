@@ -28,6 +28,7 @@ import com.fitpilot.ai.ui.components.*
 import com.fitpilot.ai.ui.rememberActivePid
 import com.fitpilot.ai.ui.rememberContainer
 import com.fitpilot.ai.ui.theme.Spacing
+import com.fitpilot.ai.ui.theme.recoveryContainer
 import com.fitpilot.engine.model.WeekPhase
 import com.fitpilot.engine.schedule.ScheduledSession
 import com.fitpilot.engine.schedule.Scheduler
