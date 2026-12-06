@@ -17,4 +17,12 @@
 - Conserva il keystore: senza la stessa chiave non è possibile aggiornare l'app sopra questa installazione.
 
 ## Interfaccia
+- In modalità palestra l'intestazione "Precedente · data" viene troncata su schermi stretti (si legge "Precedente · 27").
+  La prestazione precedente resta visibile riga per riga.
+- Il calcolo dei dischi per il bilanciere non è mostrato in modalità palestra (c'è il calcolatore in Profilo).
+- Il dettaglio esercizio mostra prima le istruzioni e poi lo storico; non c'è ancora uno storico per esercizio
+  direttamente in modalità palestra.
+- Non sono stati eseguiti test automatici con caratteri di sistema ingranditi (font scale 1,3+) né in orizzontale su telefono.
+- La seconda tornata di revisioni indipendenti dopo le correzioni non è stata svolta: i punteggi in `SCORECARD.md` sono
+  un'autovalutazione basata su misure e screenshot.
 - Nel Coach, con la tastiera aperta, può comparire un piccolo spazio sopra la tastiera (barra di navigazione inferiore).
