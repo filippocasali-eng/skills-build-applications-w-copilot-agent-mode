@@ -113,7 +113,7 @@ class BackupManager(private val context: Context, private val repo: FitRepositor
         if (sha256(d) != m.sha256) return RestoreResult(false, "Checksum non valido: il file è corrotto o modificato.")
         val payload = runCatching { AppJson.decodeFromString(BackupPayload.serializer(), String(d)) }.getOrElse { return RestoreResult(false, "Contenuto del backup non valido.") }
         if (payload.db.profiles.isEmpty()) return RestoreResult(false, "Il backup non contiene profili.")
-        db.clearAllTables()
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { db.clearAllTables() }
         db.withTransaction { db.backup().restore(payload.db) }
         photosDir.mkdirs()
         photos.forEach { (n, b) -> File(photosDir, n).writeBytes(b) }
@@ -219,7 +219,7 @@ class BackupManager(private val context: Context, private val repo: FitRepositor
 
     /** Irreversible deletion of every personal datum: database, settings, secrets, photos, exports. */
     suspend fun deleteEverything() {
-        db.clearAllTables()
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { db.clearAllTables() }
         secrets.clearAll()
         photosDir.deleteRecursively()
         File(context.cacheDir, "exports").deleteRecursively()
