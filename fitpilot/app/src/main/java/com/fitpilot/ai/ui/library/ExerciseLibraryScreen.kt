@@ -1,5 +1,8 @@
 package com.fitpilot.ai.ui.library
 
+import com.fitpilot.ai.ui.go
+import com.fitpilot.ai.ui.back
+import com.fitpilot.ai.ui.backTo
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -68,8 +71,8 @@ fun ExerciseLibraryScreen(nav: NavHostController, pick: String?) {
     fun choose(id: String) {
         if (pickMode) {
             nav.previousBackStackEntry?.savedStateHandle?.set(Routes.PICKED_EXERCISE, id)
-            nav.popBackStack()
-        } else nav.navigate(Routes.exerciseDetail(id))
+            nav.back()
+        } else nav.go(Routes.exerciseDetail(id))
     }
 
     val results = remember(lib, query, group, equipment, pattern, difficulty, type, onlyFav, onlyGym, onlyCustom, favs, gymEquipment) {
@@ -95,7 +98,7 @@ fun ExerciseLibraryScreen(nav: NavHostController, pick: String?) {
                     pickMode -> "Scegli un esercizio"
                     else -> "Libreria esercizi"
                 },
-                onBack = { nav.popBackStack() },
+                onBack = { nav.back() },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -154,7 +157,7 @@ fun ExerciseLibraryScreen(nav: NavHostController, pick: String?) {
                     e = e, favorite = e.id in favs, excluded = e.id in excluded,
                     available = gymEquipment?.let { e.isAvailableWith(it) },
                     onClick = { choose(e.id) },
-                    onInfo = if (pickMode) ({ nav.navigate(Routes.exerciseDetail(e.id)) }) else null,
+                    onInfo = if (pickMode) ({ nav.go(Routes.exerciseDetail(e.id)) }) else null,
                     onFavorite = { scope.launch { c.repo.setExercisePref(pid, e.id, favorite = e.id !in favs) } },
                 )
             }

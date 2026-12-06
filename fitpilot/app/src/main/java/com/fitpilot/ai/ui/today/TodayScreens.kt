@@ -1,5 +1,8 @@
 package com.fitpilot.ai.ui.today
 
+import com.fitpilot.ai.ui.go
+import com.fitpilot.ai.ui.back
+import com.fitpilot.ai.ui.backTo
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -101,7 +104,7 @@ fun TodayScreen(nav: NavHostController) {
         scope.launch {
             startPlannedWorkout(ctx, pid, p)
             starting = false
-            nav.navigate(Routes.ACTIVE_WORKOUT)
+            nav.go(Routes.ACTIVE_WORKOUT)
         }
     }
 
@@ -116,10 +119,10 @@ fun TodayScreen(nav: NavHostController) {
             }
             active?.let { s ->
                 item {
-                    SectionCard(title = "Allenamento in corso", onClick = { nav.navigate(Routes.ACTIVE_WORKOUT) }) {
+                    SectionCard(title = "Allenamento in corso", onClick = { nav.go(Routes.ACTIVE_WORKOUT) }) {
                         Text(s.templateName, style = MaterialTheme.typography.titleMedium)
                         Text("Iniziato alle " + java.time.Instant.ofEpochMilli(s.startedAt).atZone(c.repo.zone()).toLocalTime().withNano(0).withSecond(0))
-                        Button(onClick = { nav.navigate(Routes.ACTIVE_WORKOUT) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("RIPRENDI ALLENAMENTO") }
+                        Button(onClick = { nav.go(Routes.ACTIVE_WORKOUT) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("RIPRENDI ALLENAMENTO") }
                     }
                 }
             }
@@ -129,7 +132,7 @@ fun TodayScreen(nav: NavHostController) {
                     val p = r.getOrNull()
                     if (r.isFailure) item { InfoBanner("Non è stato possibile calcolare l'allenamento di oggi. Rigenera il programma dal tab Allenamenti.", BannerTone.WARNING) }
                     else if (p == null) item {
-                        EmptyState("Nessun programma attivo", "Genera un programma per ricevere l'allenamento del giorno.", "Vai ai programmi", { nav.navigate(Routes.WORKOUTS) })
+                        EmptyState("Nessun programma attivo", "Genera un programma per ricevere l'allenamento del giorno.", "Vai ai programmi", { nav.go(Routes.WORKOUTS) })
                     } else {
                         if (p.safety.blockAllTraining) item {
                             InfoBanner(p.safety.messages.joinToString("\n"), BannerTone.DANGER)
@@ -150,21 +153,21 @@ fun TodayScreen(nav: NavHostController) {
                                 Text("Adatto esercizi, serie e recuperi mantenendo le priorità del programma.", style = MaterialTheme.typography.bodySmall)
                             }
                         }
-                        item { RecoveryCard(p, checkIn != null) { nav.navigate(Routes.CHECKIN) } }
+                        item { RecoveryCard(p, checkIn != null) { nav.go(Routes.CHECKIN) } }
                     }
                 }
             }
-            item { WeekCard(schedule, today) { nav.navigate(Routes.CALENDAR) } }
+            item { WeekCard(schedule, today) { nav.go(Routes.CALENDAR) } }
             nutritionTargets?.let { t ->
                 item {
-                    SectionCard(title = "Nutrizione", onClick = { nav.navigate(Routes.NUTRITION) }) {
+                    SectionCard(title = "Nutrizione", onClick = { nav.go(Routes.NUTRITION) }) {
                         Text("Obiettivo indicativo: ${t.kcal} kcal · ${t.proteinG} g proteine · ${fmtNum(t.waterMl / 1000.0)} L acqua")
-                        TextButton(onClick = { nav.navigate(Routes.NUTRITION) }) { Text("Apri il diario") }
+                        TextButton(onClick = { nav.go(Routes.NUTRITION) }) { Text("Apri il diario") }
                     }
                 }
             }
             item {
-                SectionCard(title = "Chiedi al coach", onClick = { nav.navigate(Routes.COACH) }) {
+                SectionCard(title = "Chiedi al coach", onClick = { nav.go(Routes.COACH) }) {
                     Text("“Cosa devo fare oggi?”, “Quanto peso devo usare?”, “Ho solo 30 minuti”…", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -202,7 +205,7 @@ private fun WorkoutCard(nav: NavHostController, p: TodayPlan, canStart: Boolean,
             Icon(Icons.Filled.PlayArrow, null); Spacer(Modifier.width(Spacing.s))
             Text("INIZIA ALLENAMENTO", style = MaterialTheme.typography.titleMedium)
         }
-        TextButton(onClick = { nav.navigate(Routes.PROGRAM) }) { Text("Perché questi esercizi?") }
+        TextButton(onClick = { nav.go(Routes.PROGRAM) }) { Text("Perché questi esercizi?") }
     }
 }
 
@@ -266,7 +269,7 @@ fun CheckInScreen(nav: NavHostController) {
         loaded = true
     }
 
-    Scaffold(topBar = { AppTopBar("Check-in di oggi", onBack = { nav.popBackStack() }) }) { padding ->
+    Scaffold(topBar = { AppTopBar("Check-in di oggi", onBack = { nav.back() }) }) { padding ->
         if (!loaded) { LoadingBox(); return@Scaffold }
         LazyColumn(
             contentPadding = PaddingValues(start = Spacing.l, end = Spacing.l, top = padding.calculateTopPadding() + Spacing.s, bottom = Spacing.xxl),
@@ -330,7 +333,7 @@ fun CheckInScreen(nav: NavHostController) {
                         val bundle = c.repo.loadBundle(pid)
                         val safety = bundle?.let { c.repo.safetyToday(pid, it.profile) }
                         result = safety?.messages.orEmpty()
-                        if (safety?.messages.isNullOrEmpty()) nav.popBackStack()
+                        if (safety?.messages.isNullOrEmpty()) nav.back()
                     }
                 }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Salva check-in") }
             }

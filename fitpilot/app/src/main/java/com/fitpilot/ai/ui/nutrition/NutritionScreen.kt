@@ -1,5 +1,8 @@
 package com.fitpilot.ai.ui.nutrition
 
+import com.fitpilot.ai.ui.go
+import com.fitpilot.ai.ui.back
+import com.fitpilot.ai.ui.backTo
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -81,7 +84,7 @@ fun NutritionScreen(nav: NavHostController) {
     var pickerMeal by remember { mutableStateOf<Meal?>(null) }
 
     Scaffold(
-        topBar = { AppTopBar("Nutrizione", onBack = { nav.popBackStack() }) },
+        topBar = { AppTopBar("Nutrizione", onBack = { nav.back() }) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         if (pid <= 0L) {
@@ -122,7 +125,7 @@ fun NutritionScreen(nav: NavHostController) {
                 if (day != today) TextButton(onClick = { day = today }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Torna a oggi") }
             }
 
-            item { TargetsCard(targetsState.done, targets, onProfile = { nav.navigate(Routes.PROFILE_EDIT) }) }
+            item { TargetsCard(targetsState.done, targets, onProfile = { nav.go(Routes.PROFILE_EDIT) }) }
 
             item { TotalsCard(total, targets) }
 
@@ -198,9 +201,9 @@ fun NutritionScreen(nav: NavHostController) {
             item {
                 SectionCard(title = "Strumenti") {
                     FlowRowCompat {
-                        OutlinedButton(onClick = { nav.navigate(scanRoute(day, null)) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Scansiona codice a barre") }
-                        OutlinedButton(onClick = { nav.navigate(Routes.RECIPES) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Ricette e pasti salvati") }
-                        OutlinedButton(onClick = { nav.navigate(Routes.SHOPPING) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Piano pasti e lista della spesa") }
+                        OutlinedButton(onClick = { nav.go(scanRoute(day, null)) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Scansiona codice a barre") }
+                        OutlinedButton(onClick = { nav.go(Routes.RECIPES) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Ricette e pasti salvati") }
+                        OutlinedButton(onClick = { nav.go(Routes.SHOPPING) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Piano pasti e lista della spesa") }
                     }
                 }
             }
@@ -223,7 +226,7 @@ fun NutritionScreen(nav: NavHostController) {
                         snackbar.showSnackbar(if (id != null) "${food.nameIt} aggiunto" else "Impossibile aggiungere: quantità non valida.")
                     }
                 },
-                onScan = { pickerMeal = null; nav.navigate(scanRoute(day, pm)) },
+                onScan = { pickerMeal = null; nav.go(scanRoute(day, pm)) },
             )
         }
     }

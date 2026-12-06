@@ -1,5 +1,8 @@
 package com.fitpilot.ai.ui.workouts
 
+import com.fitpilot.ai.ui.go
+import com.fitpilot.ai.ui.back
+import com.fitpilot.ai.ui.backTo
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -36,7 +39,7 @@ fun HistoryScreen(nav: NavHostController) {
     val allSets by remember(pid) { c.db.workouts().observeAllCompletedSets(pid) }.collectAsState(initial = emptyList())
     val bySession = remember(allSets) { allSets.groupBy { it.sessionId } }
 
-    Scaffold(topBar = { AppTopBar("Storico allenamenti", onBack = { nav.popBackStack() }) }) { padding ->
+    Scaffold(topBar = { AppTopBar("Storico allenamenti", onBack = { nav.back() }) }) { padding ->
         LazyColumn(
             contentPadding = PaddingValues(
                 start = Spacing.l, end = Spacing.l,
@@ -49,7 +52,7 @@ fun HistoryScreen(nav: NavHostController) {
             if (sessions.isEmpty()) {
                 item {
                     EmptyState("Nessun allenamento completato", "Quando concludi una seduta la trovi qui con durata, serie e volume.",
-                        actionLabel = "Torna agli allenamenti", onAction = { nav.popBackStack() })
+                        actionLabel = "Torna agli allenamenti", onAction = { nav.back() })
                 }
                 return@LazyColumn
             }
@@ -59,7 +62,7 @@ fun HistoryScreen(nav: NavHostController) {
                 val work = sets.filter { !it.isWarmup }
                 val volume = sets.sumOf { AnalyticsEngine.setVolume(it.toRecord()) }
                 val day = Instant.ofEpochMilli(s.startedAt).atZone(c.repo.zone()).toLocalDate().toEpochDay()
-                SectionCard(title = s.templateName, onClick = { nav.navigate(Routes.sessionDetail(s.id)) }) {
+                SectionCard(title = s.templateName, onClick = { nav.go(Routes.sessionDetail(s.id)) }) {
                     Text(fmtDay(day, "EEEE d MMMM yyyy"), style = MaterialTheme.typography.bodyMedium)
                     Text("Durata ${fmtDuration(c.workouts.elapsedMs(s, s.endedAt ?: s.startedAt))} · ${work.size} serie · " +
                         "volume ${fmtNum(volume, 0)} kg" + (s.sessionRpe?.let { " · RPE seduta $it" } ?: ""),
@@ -82,7 +85,7 @@ fun SessionDetailScreen(nav: NavHostController, sessionId: Long) {
     var confirmDelete by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
 
-    Scaffold(topBar = { AppTopBar("Dettaglio seduta", onBack = { nav.popBackStack() }) }) { padding ->
+    Scaffold(topBar = { AppTopBar("Dettaglio seduta", onBack = { nav.back() }) }) { padding ->
         LazyColumn(
             contentPadding = PaddingValues(
                 start = Spacing.l, end = Spacing.l,
@@ -93,7 +96,7 @@ fun SessionDetailScreen(nav: NavHostController, sessionId: Long) {
             if (sessionState == null) { item { LoadingBox() }; return@LazyColumn }
             val s = sessionState?.value
             if (s == null) {
-                item { EmptyState("Seduta non trovata", "Potrebbe essere stata eliminata.", actionLabel = "Indietro", onAction = { nav.popBackStack() }) }
+                item { EmptyState("Seduta non trovata", "Potrebbe essere stata eliminata.", actionLabel = "Indietro", onAction = { nav.back() }) }
                 return@LazyColumn
             }
             val plan = Codec.plannedList(s.planJson)
@@ -126,7 +129,7 @@ fun SessionDetailScreen(nav: NavHostController, sessionId: Long) {
             if (ids.isEmpty()) item { Text("Nessuna serie registrata in questa seduta.") }
             items(ids, key = { "ex_$it" }) { id ->
                 val ex = lib[id]
-                SectionCard(title = exName(lib, id), onClick = { nav.navigate(Routes.exerciseDetail(id)) }) {
+                SectionCard(title = exName(lib, id), onClick = { nav.go(Routes.exerciseDetail(id)) }) {
                     grouped[id].orEmpty().sortedWith(compareBy<SetLogEntity>({ !it.isWarmup }, { it.setIndex }, { it.side })).forEach { st ->
                         Column {
                             Text((if (st.isWarmup) "Riscaldamento ${st.setIndex + 1}" else "Serie ${st.setIndex + 1}") + ": " + setText(st, ex),
@@ -148,7 +151,7 @@ fun SessionDetailScreen(nav: NavHostController, sessionId: Long) {
                             }.map { it.copy(rationale = it.rationale.ifBlank { "Dalla seduta del ${fmtDay(day)}." }) }
                             val id = c.repo.saveRoutine(pid, s.templateName, routine)
                             busy = false
-                            nav.navigate(Routes.routineEditor(id))
+                            nav.go(Routes.routineEditor(id))
                         }
                     }) { Text("Ripeti come routine") }
                     TextButton(onClick = { confirmDelete = true }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
@@ -178,7 +181,7 @@ fun SessionDetailScreen(nav: NavHostController, sessionId: Long) {
                             c.repo.setSessionStatus(sid, st)
                         }
                     }
-                    nav.popBackStack()
+                    nav.back()
                 }
             },
         )

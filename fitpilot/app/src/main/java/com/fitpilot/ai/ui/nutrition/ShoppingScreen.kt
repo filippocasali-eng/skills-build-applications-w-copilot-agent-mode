@@ -1,5 +1,8 @@
 package com.fitpilot.ai.ui.nutrition
 
+import com.fitpilot.ai.ui.go
+import com.fitpilot.ai.ui.back
+import com.fitpilot.ai.ui.backTo
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -80,7 +83,7 @@ fun ShoppingScreen(nav: NavHostController) {
     }
 
     Scaffold(topBar = {
-        AppTopBar("Piano pasti e spesa", onBack = { nav.popBackStack() }, actions = {
+        AppTopBar("Piano pasti e spesa", onBack = { nav.back() }, actions = {
             val items = shopping
             if (!items.isNullOrEmpty()) {
                 IconButton(onClick = {
@@ -111,7 +114,7 @@ fun ShoppingScreen(nav: NavHostController) {
                     EmptyState(
                         "Nessun pasto pianificato",
                         "Dalle ricette usa \"Pianifica\" per inserire un pasto in uno dei prossimi 7 giorni: la lista della spesa si crea in automatico.",
-                        actionLabel = "Vai alle ricette", onAction = { nav.navigate(Routes.RECIPES) },
+                        actionLabel = "Vai alle ricette", onAction = { nav.go(Routes.RECIPES) },
                     )
                 }
             } else {

@@ -1,5 +1,8 @@
 package com.fitpilot.ai.ui.nutrition
 
+import com.fitpilot.ai.ui.go
+import com.fitpilot.ai.ui.back
+import com.fitpilot.ai.ui.backTo
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -81,7 +84,7 @@ fun RecipesScreen(nav: NavHostController) {
     var action by remember { mutableStateOf<Pair<RecipeView, RecipeAction>?>(null) }
 
     Scaffold(
-        topBar = { AppTopBar(if (editing) "Nuova ricetta" else "Ricette e pasti salvati", onBack = { if (editing) editing = false else nav.popBackStack() }) },
+        topBar = { AppTopBar(if (editing) "Nuova ricetta" else "Ricette e pasti salvati", onBack = { if (editing) editing = false else nav.back() }) },
         snackbarHost = { SnackbarHost(snackbar) },
         floatingActionButton = {
             if (!editing && pid > 0) ExtendedFloatingActionButton(onClick = { editing = true }, icon = { Icon(Icons.Filled.Add, contentDescription = null) }, text = { Text("Nuova ricetta") })

@@ -1,5 +1,8 @@
 package com.fitpilot.ai.ui.progress
 
+import com.fitpilot.ai.ui.go
+import com.fitpilot.ai.ui.back
+import com.fitpilot.ai.ui.backTo
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -103,7 +106,7 @@ fun ProgressScreen(nav: NavHostController) {
                             message = if (sessions.isEmpty()) "Completa e salva un allenamento: qui vedrai sedute, serie allenanti, volume e andamento dei carichi."
                             else "Nelle ultime $weeks settimane non ci sono allenamenti completati. Prova un periodo più lungo.",
                             actionLabel = if (sessions.isEmpty()) "Vai agli allenamenti" else null,
-                            onAction = if (sessions.isEmpty()) ({ nav.navigate(Routes.WORKOUTS) { launchSingleTop = true } }) else null,
+                            onAction = if (sessions.isEmpty()) ({ nav.go(Routes.WORKOUTS) { launchSingleTop = true } }) else null,
                             icon = Icons.Filled.Star,
                         )
                     }
@@ -214,7 +217,7 @@ fun ProgressScreen(nav: NavHostController) {
                 item {
                     val last2 = sessions.inRange(today - 13, today)
                     val neglected = AnalyticsEngine.neglectedMuscles(last2, lib)
-                    SectionCard(title = "Muscoli trascurati (ultime 2 settimane)", onClick = { nav.navigate(Routes.MUSCLE_MAP) }) {
+                    SectionCard(title = "Muscoli trascurati (ultime 2 settimane)", onClick = { nav.go(Routes.MUSCLE_MAP) }) {
                         when {
                             last2.isEmpty() -> Text("Nessun allenamento nelle ultime 2 settimane.", style = MaterialTheme.typography.bodyMedium)
                             neglected.isEmpty() -> Text("Tutti i muscoli monitorati hanno almeno 4 serie allenanti a settimana.", style = MaterialTheme.typography.bodyMedium)
@@ -232,7 +235,7 @@ fun ProgressScreen(nav: NavHostController) {
                     val pts = measurements.pointsOf(MeasureType.WEIGHT).filter { it.epochDay in from..today }.dailyMeans()
                     if (pts.isEmpty()) {
                         Text("Nessuna pesata nel periodo.", style = MaterialTheme.typography.bodyMedium)
-                        FilledTonalButton(onClick = { nav.navigate(Routes.BODY) }) { Text("Registra il peso") }
+                        FilledTonalButton(onClick = { nav.go(Routes.BODY) }) { Text("Registra il peso") }
                     } else {
                         val ma = AnalyticsEngine.movingAverage(pts, 7)
                         LineChart(pts.map { ChartPoint(it.epochDay, it.value) }, secondary = ma.map { ChartPoint(it.epochDay, it.value) }, unit = "kg")
@@ -247,7 +250,7 @@ fun ProgressScreen(nav: NavHostController) {
 
             if (records.isNotEmpty()) {
                 item {
-                    SectionCard(title = "Record recenti", onClick = { nav.navigate(Routes.RECORDS) }) {
+                    SectionCard(title = "Record recenti", onClick = { nav.go(Routes.RECORDS) }) {
                         records.take(5).forEach { r ->
                             val type = r.type.toEnumOr(RecordType.E1RM)
                             Text("${lib[r.exerciseId]?.nameIt ?: r.exerciseId} · ${type.labelIt}: ${r.detail.ifBlank { fmtNum(r.value) }} (${fmtDay(r.epochDay, "d MMM")})",
@@ -259,12 +262,12 @@ fun ProgressScreen(nav: NavHostController) {
             }
 
             item { Text("Approfondimenti", style = MaterialTheme.typography.titleMedium) }
-            item { NavCard("Mappa muscolare", "Serie per muscolo, recupero stimato e muscoli trascurati su una figura interattiva.") { nav.navigate(Routes.MUSCLE_MAP) } }
-            item { NavCard("Corpo e misure", "Peso, circonferenze, BMI e andamento con media mobile.") { nav.navigate(Routes.BODY) } }
-            item { NavCard("Record personali", "Carichi massimi, 1RM stimati, ripetizioni e volume per esercizio.") { nav.navigate(Routes.RECORDS) } }
-            item { NavCard("Foto progressi", "Foto private sul dispositivo, con confronto affiancato.") { nav.navigate(Routes.PHOTOS) } }
-            item { NavCard("Report", "Riepilogo settimanale e mensile da condividere.") { nav.navigate(Routes.REPORT) } }
-            item { NavCard("Nutrizione", "Diario alimentare, obiettivi calorici e macronutrienti.") { nav.navigate(Routes.NUTRITION) } }
+            item { NavCard("Mappa muscolare", "Serie per muscolo, recupero stimato e muscoli trascurati su una figura interattiva.") { nav.go(Routes.MUSCLE_MAP) } }
+            item { NavCard("Corpo e misure", "Peso, circonferenze, BMI e andamento con media mobile.") { nav.go(Routes.BODY) } }
+            item { NavCard("Record personali", "Carichi massimi, 1RM stimati, ripetizioni e volume per esercizio.") { nav.go(Routes.RECORDS) } }
+            item { NavCard("Foto progressi", "Foto private sul dispositivo, con confronto affiancato.") { nav.go(Routes.PHOTOS) } }
+            item { NavCard("Report", "Riepilogo settimanale e mensile da condividere.") { nav.go(Routes.REPORT) } }
+            item { NavCard("Nutrizione", "Diario alimentare, obiettivi calorici e macronutrienti.") { nav.go(Routes.NUTRITION) } }
         }
     }
 }

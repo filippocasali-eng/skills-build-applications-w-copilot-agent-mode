@@ -1,5 +1,8 @@
 package com.fitpilot.ai.ui.coach
 
+import com.fitpilot.ai.ui.go
+import com.fitpilot.ai.ui.back
+import com.fitpilot.ai.ui.backTo
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -126,7 +129,7 @@ fun CoachScreen(nav: NavHostController) {
     }
 
     fun goToday() {
-        nav.navigate(Routes.TODAY) {
+        nav.go(Routes.TODAY) {
             popUpTo(nav.graph.findStartDestination().id)
             launchSingleTop = true
         }
@@ -155,11 +158,11 @@ fun CoachScreen(nav: NavHostController) {
             }
             CoachActionType.SWAP_EXERCISE -> {
                 val id = a.exerciseId
-                if (id == null) { info = "Esercizio non indicato." } else { nav.navigate(Routes.exerciseDetail(id)) }
+                if (id == null) { info = "Esercizio non indicato." } else { nav.go(Routes.exerciseDetail(id)) }
             }
-            CoachActionType.START_WORKOUT -> nav.navigate(Routes.ACTIVE_WORKOUT)
-            CoachActionType.OPEN_CHECKIN -> nav.navigate(Routes.CHECKIN)
-            CoachActionType.OPEN_NUTRITION -> nav.navigate(Routes.NUTRITION)
+            CoachActionType.START_WORKOUT -> nav.go(Routes.ACTIVE_WORKOUT)
+            CoachActionType.OPEN_CHECKIN -> nav.go(Routes.CHECKIN)
+            CoachActionType.OPEN_NUTRITION -> nav.go(Routes.NUTRITION)
         }
     }
 

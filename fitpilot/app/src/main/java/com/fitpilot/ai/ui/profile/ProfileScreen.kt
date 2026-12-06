@@ -1,5 +1,8 @@
 package com.fitpilot.ai.ui.profile
 
+import com.fitpilot.ai.ui.go
+import com.fitpilot.ai.ui.back
+import com.fitpilot.ai.ui.backTo
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -91,7 +94,7 @@ fun ProfileScreen(nav: NavHostController) {
             item {
                 val b = bundle
                 if (b == null) LoadingBox()
-                else SectionCard(title = b.profile.name.ifBlank { "Profilo" }, onClick = { nav.navigate(Routes.PROFILE_EDIT) }) {
+                else SectionCard(title = b.profile.name.ifBlank { "Profilo" }, onClick = { nav.go(Routes.PROFILE_EDIT) }) {
                     val p = b.profile
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                         StatTile("Età", "${p.age} anni", Modifier.weight(1f))
@@ -111,7 +114,7 @@ fun ProfileScreen(nav: NavHostController) {
                         "Limitazioni: " + p.activeLimitations.joinToString { "${it.area.labelIt} ${it.side.labelIt} (${it.severity.labelIt.lowercase()})" },
                         style = MaterialTheme.typography.bodyMedium,
                     )
-                    TextButton(onClick = { nav.navigate(Routes.PROFILE_EDIT) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    TextButton(onClick = { nav.go(Routes.PROFILE_EDIT) }, modifier = Modifier.heightIn(min = 48.dp)) {
                         Icon(Icons.Filled.Edit, contentDescription = null); Spacer(Modifier.width(Spacing.s)); Text("Modifica profilo")
                     }
                 }
@@ -190,7 +193,7 @@ fun ProfileScreen(nav: NavHostController) {
                     headlineContent = { Text(e.title) },
                     supportingContent = { Text(e.subtitle) },
                     trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
-                    modifier = Modifier.clickable { nav.navigate(e.route) },
+                    modifier = Modifier.clickable { nav.go(e.route) },
                 )
             }
         }

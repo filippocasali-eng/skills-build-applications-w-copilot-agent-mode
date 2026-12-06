@@ -1,5 +1,8 @@
 package com.fitpilot.ai.ui.nutrition
 
+import com.fitpilot.ai.ui.go
+import com.fitpilot.ai.ui.back
+import com.fitpilot.ai.ui.backTo
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -126,7 +129,7 @@ fun BarcodeScannerScreen(nav: NavHostController, presetDay: Long? = null, preset
         scanActive.set(true)
     }
 
-    Scaffold(topBar = { AppTopBar("Scansiona codice a barre", onBack = { nav.popBackStack() }) }) { padding ->
+    Scaffold(topBar = { AppTopBar("Scansiona codice a barre", onBack = { nav.back() }) }) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(Spacing.l),
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
@@ -194,7 +197,7 @@ fun BarcodeScannerScreen(nav: NavHostController, presetDay: Long? = null, preset
                     when (val r = s.result) {
                         is BarcodeResult.Found -> FoundProduct(
                             food = r.food, fromCache = r.fromCache, day = day, initialMeal = presetMeal ?: defaultMealNow(), pid = pid,
-                            onAdded = { nav.popBackStack() },
+                            onAdded = { nav.back() },
                         )
                         BarcodeResult.NeedsConsent -> SectionCard(title = "Codice ${s.code}") {
                             Text("Il prodotto non è nell'archivio sul dispositivo e la ricerca online non è autorizzata.", style = MaterialTheme.typography.bodyMedium)

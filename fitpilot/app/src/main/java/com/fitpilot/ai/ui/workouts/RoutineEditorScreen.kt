@@ -1,5 +1,8 @@
 package com.fitpilot.ai.ui.workouts
 
+import com.fitpilot.ai.ui.go
+import com.fitpilot.ai.ui.back
+import com.fitpilot.ai.ui.backTo
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -78,7 +81,7 @@ fun RoutineEditorScreen(nav: NavHostController, entry: NavBackStackEntry, progra
 
     Scaffold(
         topBar = {
-            AppTopBar(program?.name ?: "Routine", onBack = { nav.popBackStack() }) {
+            AppTopBar(program?.name ?: "Routine", onBack = { nav.back() }) {
                 if (program != null) IconButton(onClick = { showRename = true }) { Icon(Icons.Default.Edit, contentDescription = "Rinomina") }
             }
         },
@@ -93,7 +96,7 @@ fun RoutineEditorScreen(nav: NavHostController, entry: NavBackStackEntry, progra
         ) {
             if (templatesState == null) { item { LoadingBox() }; return@LazyColumn }
             if (current == null) {
-                item { EmptyState("Nessuna seduta da modificare", "Questa routine o programma non contiene sedute.", actionLabel = "Indietro", onAction = { nav.popBackStack() }) }
+                item { EmptyState("Nessuna seduta da modificare", "Questa routine o programma non contiene sedute.", actionLabel = "Indietro", onAction = { nav.back() }) }
                 return@LazyColumn
             }
             if (templates.size > 1) item {
@@ -118,7 +121,7 @@ fun RoutineEditorScreen(nav: NavHostController, entry: NavBackStackEntry, progra
                 fun upd(f: (PlannedExercise) -> PlannedExercise) { commit(items.mapIndexed { j, p -> if (j == i) f(p) else p }) }
                 SectionCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f).clickable { nav.navigate(Routes.exerciseDetail(pe.exerciseId)) }) {
+                        Column(Modifier.weight(1f).clickable { nav.go(Routes.exerciseDetail(pe.exerciseId)) }) {
                             Text("${i + 1}. ${exName(lib, pe.exerciseId)}", style = MaterialTheme.typography.titleSmall)
                             Text(prescriptionText(pe, ex), style = MaterialTheme.typography.bodySmall)
                             pe.supersetGroup?.let { Text("Superserie $it", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary) }
@@ -171,7 +174,7 @@ fun RoutineEditorScreen(nav: NavHostController, entry: NavBackStackEntry, progra
             }
             item {
                 FlowRowCompat {
-                    OutlinedButton(onClick = { nav.navigate(Routes.library("add")) }) {
+                    OutlinedButton(onClick = { nav.go(Routes.library("add")) }) {
                         Icon(Icons.Default.Add, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("Aggiungi esercizio")
                     }
                     Button(enabled = items.isNotEmpty(), onClick = {
@@ -184,7 +187,7 @@ fun RoutineEditorScreen(nav: NavHostController, entry: NavBackStackEntry, progra
                                 val pId = program?.takeIf { !it.isTemplate }?.id
                                 c.workouts.start(pid, current.name, items, null, pId, gymId, false)
                             }
-                            nav.navigate(Routes.ACTIVE_WORKOUT) { launchSingleTop = true }
+                            nav.go(Routes.ACTIVE_WORKOUT) { launchSingleTop = true }
                         }
                     }) { Text("Avvia") }
                 }

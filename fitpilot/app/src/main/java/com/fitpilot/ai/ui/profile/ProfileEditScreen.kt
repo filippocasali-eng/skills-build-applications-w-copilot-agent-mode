@@ -1,5 +1,8 @@
 package com.fitpilot.ai.ui.profile
 
+import com.fitpilot.ai.ui.go
+import com.fitpilot.ai.ui.back
+import com.fitpilot.ai.ui.backTo
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -81,7 +84,7 @@ fun ProfileEditScreen(nav: NavHostController) {
         return e
     }
 
-    Scaffold(topBar = { AppTopBar("Modifica profilo", onBack = { nav.popBackStack() }) }) { padding ->
+    Scaffold(topBar = { AppTopBar("Modifica profilo", onBack = { nav.back() }) }) { padding ->
         if (!loaded) { Box(Modifier.padding(padding)) { LoadingBox() }; return@Scaffold }
         LazyColumn(
             Modifier.fillMaxSize(),
@@ -234,7 +237,7 @@ fun ProfileEditScreen(nav: NavHostController) {
                             scope.launch {
                                 val ok = runCatching { c.repo.updateProfile(pid, d, regenerate) }.isSuccess
                                 saving = false
-                                if (ok) { nav.popBackStack() } else { errors = listOf("Salvataggio non riuscito. Riprova.") }
+                                if (ok) { nav.back() } else { errors = listOf("Salvataggio non riuscito. Riprova.") }
                             }
                         }
                     },

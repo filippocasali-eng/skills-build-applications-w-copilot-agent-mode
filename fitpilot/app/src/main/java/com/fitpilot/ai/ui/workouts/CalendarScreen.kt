@@ -1,5 +1,8 @@
 package com.fitpilot.ai.ui.workouts
 
+import com.fitpilot.ai.ui.go
+import com.fitpilot.ai.ui.back
+import com.fitpilot.ai.ui.backTo
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -61,7 +64,7 @@ fun CalendarScreen(nav: NavHostController) {
     LaunchedEffect(pid) { if (pid > 0) messages = c.repo.refreshSchedule(pid) }
 
     Scaffold(
-        topBar = { AppTopBar("Calendario", onBack = { nav.popBackStack() }) },
+        topBar = { AppTopBar("Calendario", onBack = { nav.back() }) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         LazyColumn(
@@ -75,7 +78,7 @@ fun CalendarScreen(nav: NavHostController) {
             if (program == null) {
                 item {
                     EmptyState("Nessun programma attivo", "Genera un programma per vedere le sedute nel calendario.",
-                        actionLabel = "Vai al programma", onAction = { nav.navigate(Routes.PROGRAM) })
+                        actionLabel = "Vai al programma", onAction = { nav.go(Routes.PROGRAM) })
                 }
                 return@LazyColumn
             }
@@ -168,7 +171,7 @@ fun CalendarScreen(nav: NavHostController) {
                 scope.launch {
                     if (c.workouts.active() != null) {
                         snackbar.showSnackbar("Hai già un allenamento in corso: lo riapro.")
-                        nav.navigate(Routes.ACTIVE_WORKOUT) { launchSingleTop = true }
+                        nav.go(Routes.ACTIVE_WORKOUT) { launchSingleTop = true }
                         return@launch
                     }
                     val plan = c.repo.todayPlan(pid)
@@ -182,7 +185,7 @@ fun CalendarScreen(nav: NavHostController) {
                     val exercises = if (usePlan) plan!!.exercises else tEntity?.let { c.repo.templateOf(it).exercises }.orEmpty()
                     val deload = c.repo.weekPlans(program).firstOrNull { it.week == selected.week }?.phase == WeekPhase.DELOAD
                     c.workouts.start(pid, tEntity?.name ?: "Allenamento", exercises, selected.id, program.id, gymId, deload)
-                    nav.navigate(Routes.ACTIVE_WORKOUT) { launchSingleTop = true }
+                    nav.go(Routes.ACTIVE_WORKOUT) { launchSingleTop = true }
                 }
             },
         )

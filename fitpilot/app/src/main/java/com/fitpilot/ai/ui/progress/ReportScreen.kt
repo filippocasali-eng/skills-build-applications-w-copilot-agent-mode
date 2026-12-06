@@ -1,5 +1,8 @@
 package com.fitpilot.ai.ui.progress
 
+import com.fitpilot.ai.ui.go
+import com.fitpilot.ai.ui.back
+import com.fitpilot.ai.ui.backTo
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
@@ -121,7 +124,7 @@ fun ReportScreen(nav: NavHostController) {
 
     Scaffold(
         topBar = {
-            AppTopBar("Report", onBack = { nav.popBackStack() }, actions = {
+            AppTopBar("Report", onBack = { nav.back() }, actions = {
                 val rep = report
                 if (rep != null && rep.hasData) IconButton(onClick = { share(rep) }) { Icon(Icons.Filled.Share, contentDescription = "Condividi report") }
             })

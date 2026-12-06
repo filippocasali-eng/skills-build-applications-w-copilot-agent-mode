@@ -1,5 +1,8 @@
 package com.fitpilot.ai.ui.profile
 
+import com.fitpilot.ai.ui.go
+import com.fitpilot.ai.ui.back
+import com.fitpilot.ai.ui.backTo
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
@@ -56,7 +59,7 @@ fun SettingsScreen(nav: NavHostController) {
     fun hasNotificationPermission(): Boolean = Build.VERSION.SDK_INT < 33 ||
         ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
-    Scaffold(topBar = { AppTopBar("Impostazioni", onBack = { nav.popBackStack() }) }) { padding ->
+    Scaffold(topBar = { AppTopBar("Impostazioni", onBack = { nav.back() }) }) { padding ->
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(

@@ -1,5 +1,8 @@
 package com.fitpilot.ai.ui.workout
 
+import com.fitpilot.ai.ui.go
+import com.fitpilot.ai.ui.back
+import com.fitpilot.ai.ui.backTo
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -73,10 +76,10 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
 
     val s = session
     if (s == null) {
-        Scaffold(topBar = { AppTopBar("Allenamento", onBack = { nav.popBackStack() }) }) { p ->
+        Scaffold(topBar = { AppTopBar("Allenamento", onBack = { nav.back() }) }) { p ->
             Box(Modifier.padding(p)) {
                 if (!loaded) LoadingBox() else EmptyState("Nessun allenamento in corso", "Avvia l'allenamento di oggi dalla schermata Oggi o un allenamento libero dal tab Allenamenti.",
-                    "Vai a Oggi", { nav.navigate(Routes.TODAY) { popUpTo(Routes.TODAY) { inclusive = true } } })
+                    "Vai a Oggi", { nav.go(Routes.TODAY) { popUpTo(Routes.TODAY) { inclusive = true } } })
             }
         }
         return
@@ -123,7 +126,7 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
 
     Scaffold(
         topBar = {
-            AppTopBar(s.templateName, onBack = { nav.popBackStack() }) {
+            AppTopBar(s.templateName, onBack = { nav.back() }) {
                 IconButton(onClick = { scope.launch { if (s.pausedAt == null) c.workouts.pause(s.id) else c.workouts.resume(s.id) } }) {
                     Text(if (s.pausedAt == null) "⏸" else "▶", fontSize = 20.sp, modifier = Modifier.semantics { contentDescription = if (s.pausedAt == null) "Metti in pausa" else "Riprendi" })
                 }
@@ -135,9 +138,9 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
                         DropdownMenuItem({ Text("Sposta prima") }, { showMenu = false; scope.launch { c.workouts.move(s.id, index, index - 1); c.workouts.setCurrent(s.id, index - 1) } }, enabled = index > 0)
                         DropdownMenuItem({ Text("Sposta dopo") }, { showMenu = false; scope.launch { c.workouts.move(s.id, index, index + 1); c.workouts.setCurrent(s.id, index + 1) } }, enabled = index < plan.size - 1)
                         DropdownMenuItem({ Text("Rimuovi esercizio") }, { showMenu = false; scope.launch { c.workouts.removeExercise(s.id, current.exerciseId) } })
-                        DropdownMenuItem({ Text("Dettagli esercizio") }, { showMenu = false; nav.navigate(Routes.exerciseDetail(current.exerciseId)) })
+                        DropdownMenuItem({ Text("Dettagli esercizio") }, { showMenu = false; nav.go(Routes.exerciseDetail(current.exerciseId)) })
                     }
-                    DropdownMenuItem({ Text("Aggiungi esercizio") }, { showMenu = false; pendingSwap = null; nav.navigate(Routes.library("add")) })
+                    DropdownMenuItem({ Text("Aggiungi esercizio") }, { showMenu = false; pendingSwap = null; nav.go(Routes.library("add")) })
                     DropdownMenuItem({ Text("Segnala dolore") }, { showMenu = false; showPain = true })
                     DropdownMenuItem({ Text("Note allenamento") }, { showMenu = false; showNotes = true })
                     DropdownMenuItem({ Text("Annulla ultima serie") }, {
@@ -179,7 +182,7 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
                 }
             }
             if (current == null || ex == null) {
-                item { EmptyState("Nessun esercizio", "Aggiungi un esercizio per iniziare.", "Aggiungi esercizio", { pendingSwap = null; nav.navigate(Routes.library("add")) }) }
+                item { EmptyState("Nessun esercizio", "Aggiungi un esercizio per iniziare.", "Aggiungi esercizio", { pendingSwap = null; nav.go(Routes.library("add")) }) }
             } else {
                 item {
                     ExerciseCard(
@@ -216,7 +219,7 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
 
     if (showSwap && current != null && ex != null) {
         SwapSheet(ex, ctxData, plan.map { it.exerciseId }.toSet(), onDismiss = { showSwap = false }, onLibrary = {
-            showSwap = false; pendingSwap = current.exerciseId; nav.navigate(Routes.library("swap:${current.exerciseId}"))
+            showSwap = false; pendingSwap = current.exerciseId; nav.go(Routes.library("swap:${current.exerciseId}"))
         }) { repl, reason ->
             showSwap = false
             scope.launch { c.workouts.swapExercise(s.id, current.exerciseId, repl, reason) }
@@ -247,7 +250,7 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
     if (showDiscard) ConfirmDialog("Scartare l'allenamento?", "Le serie registrate in questa seduta verranno ignorate nelle statistiche.", "Scarta", destructive = true,
         onConfirm = {
             showDiscard = false
-            scope.launch { c.workouts.discard(s.id); WorkoutService.stop(ctx); StartWorkoutWidget.refresh(ctx); nav.popBackStack(Routes.TODAY, false) }
+            scope.launch { c.workouts.discard(s.id); WorkoutService.stop(ctx); StartWorkoutWidget.refresh(ctx); nav.backTo(Routes.TODAY, false) }
         }, onDismiss = { showDiscard = false })
     if (showFinish) FinishDialog(sets.count { !it.isWarmup }, onDismiss = { showFinish = false }) { rpe, notes ->
         showFinish = false
@@ -258,7 +261,7 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
             StartWorkoutWidget.refresh(ctx)
             if (summary != null) {
                 if (settings.healthConnectEnabled) c.db.workouts().get(s.id)?.let { e -> c.health.writeWorkout(e.id, e.templateName, e.startedAt, e.endedAt ?: e.startedAt) }
-                nav.navigate(Routes.workoutSummary(summary.sessionId)) { popUpTo(Routes.TODAY) }
+                nav.go(Routes.workoutSummary(summary.sessionId)) { popUpTo(Routes.TODAY) }
             }
         }
     }

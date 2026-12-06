@@ -1,5 +1,8 @@
 package com.fitpilot.ai.ui.profile
 
+import com.fitpilot.ai.ui.go
+import com.fitpilot.ai.ui.back
+import com.fitpilot.ai.ui.backTo
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.*
@@ -30,7 +33,7 @@ fun CalculatorsScreen(nav: NavHostController) {
         value = (g?.name ?: "Valori predefiniti") to (g?.increments ?: LoadIncrements())
     }
 
-    Scaffold(topBar = { AppTopBar("Calcolatori", onBack = { nav.popBackStack() }) }) { padding ->
+    Scaffold(topBar = { AppTopBar("Calcolatori", onBack = { nav.back() }) }) { padding ->
         val data = gymData
         if (data == null) { Box(Modifier.padding(padding)) { LoadingBox() }; return@Scaffold }
         val inc = data.second

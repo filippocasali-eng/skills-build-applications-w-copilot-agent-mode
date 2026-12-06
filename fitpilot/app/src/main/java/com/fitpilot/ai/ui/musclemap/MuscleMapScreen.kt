@@ -1,5 +1,8 @@
 package com.fitpilot.ai.ui.musclemap
 
+import com.fitpilot.ai.ui.go
+import com.fitpilot.ai.ui.back
+import com.fitpilot.ai.ui.backTo
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -84,7 +87,7 @@ fun MuscleMapScreen(nav: NavHostController) {
         value = MapData(plan, rec)
     }
 
-    Scaffold(topBar = { AppTopBar("Mappa muscolare", onBack = { nav.popBackStack() }) }) { padding ->
+    Scaffold(topBar = { AppTopBar("Mappa muscolare", onBack = { nav.back() }) }) { padding ->
         if (sessions == null || pid <= 0) {
             Column(Modifier.padding(padding)) { LoadingBox() }
             return@Scaffold
@@ -136,7 +139,7 @@ fun MuscleMapScreen(nav: NavHostController) {
                     MuscleDetailCard(
                         muscle = selected, back = back, weekSets = weekSets[selected] ?: 0.0, last4 = last4, lib = lib, recovery = recovery,
                         planRole = when (selected) { in planPrimary -> "principale"; in planSecondary -> "secondario"; else -> null }, hasPlan = plan != null,
-                        onClose = { selectedName = null }, onExercise = { id -> nav.navigate(Routes.exerciseDetail(id)) },
+                        onClose = { selectedName = null }, onExercise = { id -> nav.go(Routes.exerciseDetail(id)) },
                     )
                 }
             }

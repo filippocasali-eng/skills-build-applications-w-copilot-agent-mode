@@ -1,5 +1,8 @@
 package com.fitpilot.ai.ui.progress
 
+import com.fitpilot.ai.ui.go
+import com.fitpilot.ai.ui.back
+import com.fitpilot.ai.ui.backTo
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -203,7 +206,7 @@ fun PhotosScreen(nav: NavHostController) {
     }
 
     Scaffold(
-        topBar = { AppTopBar("Foto progressi", onBack = { nav.popBackStack() }) },
+        topBar = { AppTopBar("Foto progressi", onBack = { nav.back() }) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         val list = photos

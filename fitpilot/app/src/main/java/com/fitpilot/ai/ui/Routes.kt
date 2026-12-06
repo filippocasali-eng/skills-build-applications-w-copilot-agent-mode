@@ -54,3 +54,18 @@ object Routes {
     const val PRIVACY = "profile/privacy"
     const val ABOUT = "profile/about"
 }
+
+private val mainHandler by lazy { android.os.Handler(android.os.Looper.getMainLooper()) }
+
+private inline fun onMain(crossinline block: () -> Unit) {
+    if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) block() else mainHandler.post { block() }
+}
+
+/** Navigation must happen on the main thread; these wrappers guarantee it even when called after a suspend call
+ *  that resumed elsewhere (e.g. right after a Room transaction). */
+fun androidx.navigation.NavController.go(route: String, builder: androidx.navigation.NavOptionsBuilder.() -> Unit = {}) =
+    onMain { navigate(route, builder) }
+
+fun androidx.navigation.NavController.back() = onMain { popBackStack() }
+
+fun androidx.navigation.NavController.backTo(route: String, inclusive: Boolean) = onMain { popBackStack(route, inclusive) }

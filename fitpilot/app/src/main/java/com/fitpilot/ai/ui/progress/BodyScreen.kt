@@ -1,5 +1,8 @@
 package com.fitpilot.ai.ui.progress
 
+import com.fitpilot.ai.ui.go
+import com.fitpilot.ai.ui.back
+import com.fitpilot.ai.ui.backTo
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -100,7 +103,7 @@ fun BodyScreen(nav: NavHostController) {
     val type = MeasureType.entries[typeIdx]
 
     Scaffold(
-        topBar = { AppTopBar("Corpo e misure", onBack = { nav.popBackStack() }) },
+        topBar = { AppTopBar("Corpo e misure", onBack = { nav.back() }) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         if (measurements == null || pid <= 0) {

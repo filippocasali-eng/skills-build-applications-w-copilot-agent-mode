@@ -1,5 +1,8 @@
 package com.fitpilot.ai.ui.progress
 
+import com.fitpilot.ai.ui.go
+import com.fitpilot.ai.ui.back
+import com.fitpilot.ai.ui.backTo
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -44,7 +47,7 @@ fun RecordsScreen(nav: NavHostController) {
         value = c.db.profiles().gyms(pid).associate { it.id to it.name }
     }
 
-    Scaffold(topBar = { AppTopBar("Record personali", onBack = { nav.popBackStack() }) }) { padding ->
+    Scaffold(topBar = { AppTopBar("Record personali", onBack = { nav.back() }) }) { padding ->
         val list = records
         if (list == null || pid <= 0) {
             Box(Modifier.padding(padding)) { LoadingBox() }
@@ -77,7 +80,7 @@ fun RecordsScreen(nav: NavHostController) {
             items(groups, key = { it.first }) { (exId, recs) ->
                 val ex = lib[exId]
                 val machine = ex?.loadType?.isMachineSpecific == true
-                SectionCard(title = ex?.nameIt ?: exId, onClick = { nav.navigate(Routes.exerciseDetail(exId)) }) {
+                SectionCard(title = ex?.nameIt ?: exId, onClick = { nav.go(Routes.exerciseDetail(exId)) }) {
                     // Machine loads are not comparable across gyms: one block per gym. Free weights: one block.
                     val sections: List<Pair<Long?, List<PersonalRecordEntity>>> =
                         if (machine) recs.groupBy { it.gymId }.entries.map { (g, l) -> Pair<Long?, List<PersonalRecordEntity>>(g, l) } else listOf(Pair<Long?, List<PersonalRecordEntity>>(null, recs))

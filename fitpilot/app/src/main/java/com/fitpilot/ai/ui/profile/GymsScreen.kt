@@ -1,5 +1,8 @@
 package com.fitpilot.ai.ui.profile
 
+import com.fitpilot.ai.ui.go
+import com.fitpilot.ai.ui.back
+import com.fitpilot.ai.ui.backTo
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -100,7 +103,7 @@ fun GymsScreen(nav: NavHostController) {
     BackHandler(enabled = editing != null) { form = null; errors = emptyList() }
     Scaffold(topBar = {
         AppTopBar(if (editing == null) "Palestre" else if (editing.id == 0L) "Nuova palestra" else "Modifica palestra",
-            onBack = { if (form != null) { form = null; errors = emptyList() } else nav.popBackStack() })
+            onBack = { if (form != null) { form = null; errors = emptyList() } else nav.back() })
     }) { padding ->
         LazyColumn(
             Modifier.fillMaxSize(),

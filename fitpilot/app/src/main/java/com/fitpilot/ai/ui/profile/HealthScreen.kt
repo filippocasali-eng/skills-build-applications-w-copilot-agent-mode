@@ -1,5 +1,8 @@
 package com.fitpilot.ai.ui.profile
 
+import com.fitpilot.ai.ui.go
+import com.fitpilot.ai.ui.back
+import com.fitpilot.ai.ui.backTo
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -87,7 +90,7 @@ fun HealthScreen(nav: NavHostController) {
         }
     }
 
-    Scaffold(topBar = { AppTopBar("Health Connect", onBack = { nav.popBackStack() }) }) { padding ->
+    Scaffold(topBar = { AppTopBar("Health Connect", onBack = { nav.back() }) }) { padding ->
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(

@@ -1,5 +1,8 @@
 package com.fitpilot.ai.ui.profile
 
+import com.fitpilot.ai.ui.go
+import com.fitpilot.ai.ui.back
+import com.fitpilot.ai.ui.backTo
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -94,7 +97,7 @@ private val LICENSES = listOf(
 
 @Composable
 fun PrivacyScreen(nav: NavHostController) {
-    Scaffold(topBar = { AppTopBar("Privacy", onBack = { nav.popBackStack() }) }) { padding ->
+    Scaffold(topBar = { AppTopBar("Privacy", onBack = { nav.back() }) }) { padding ->
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
@@ -111,7 +114,7 @@ fun PrivacyScreen(nav: NavHostController) {
 
 @Composable
 fun AboutScreen(nav: NavHostController) {
-    Scaffold(topBar = { AppTopBar("Informazioni e licenze", onBack = { nav.popBackStack() }) }) { padding ->
+    Scaffold(topBar = { AppTopBar("Informazioni e licenze", onBack = { nav.back() }) }) { padding ->
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(

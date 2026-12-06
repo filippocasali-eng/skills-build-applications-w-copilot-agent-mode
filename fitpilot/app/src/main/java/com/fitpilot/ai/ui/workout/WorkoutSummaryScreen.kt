@@ -1,5 +1,8 @@
 package com.fitpilot.ai.ui.workout
 
+import com.fitpilot.ai.ui.go
+import com.fitpilot.ai.ui.back
+import com.fitpilot.ai.ui.backTo
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.*
@@ -43,7 +46,7 @@ fun WorkoutSummaryScreen(nav: NavHostController, sessionId: Long) {
             c.db.tracking().recordsForSession(sessionId), c.db.tracking().recommendations(pid).filter { it.sessionId == sessionId },
         )
     }
-    Scaffold(topBar = { AppTopBar("Riepilogo", onBack = { nav.popBackStack() }) }) { padding ->
+    Scaffold(topBar = { AppTopBar("Riepilogo", onBack = { nav.back() }) }) { padding ->
         val d = data
         if (d == null) { Box(Modifier.padding(padding)) { LoadingBox() }; return@Scaffold }
         LazyColumn(
@@ -97,7 +100,7 @@ fun WorkoutSummaryScreen(nav: NavHostController, sessionId: Long) {
                 }
             }
             item {
-                Button({ nav.navigate(Routes.TODAY) { popUpTo(Routes.TODAY) { inclusive = true } } }, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Fine") }
+                Button({ nav.go(Routes.TODAY) { popUpTo(Routes.TODAY) { inclusive = true } } }, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text("Fine") }
             }
         }
     }

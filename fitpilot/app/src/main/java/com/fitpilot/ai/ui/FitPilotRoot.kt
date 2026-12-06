@@ -75,7 +75,7 @@ private fun MainScaffold(activity: MainActivity) {
     LaunchedEffect(pending) {
         if (pending == MainActivity.ACTION_OPEN_WORKOUT) {
             activity.pendingAction.value = null
-            nav.navigate(Routes.ACTIVE_WORKOUT) { launchSingleTop = true }
+            nav.go(Routes.ACTIVE_WORKOUT) { launchSingleTop = true }
         }
     }
 
@@ -87,7 +87,7 @@ private fun MainScaffold(activity: MainActivity) {
                     NavigationBarItem(
                         selected = selected,
                         onClick = {
-                            nav.navigate(t.route) {
+                            nav.go(t.route) {
                                 popUpTo(nav.graph.findStartDestination().id) { saveState = true }
                                 launchSingleTop = true
                                 restoreState = true

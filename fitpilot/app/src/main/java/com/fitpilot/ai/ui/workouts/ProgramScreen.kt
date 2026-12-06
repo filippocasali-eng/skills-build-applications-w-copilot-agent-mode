@@ -1,5 +1,8 @@
 package com.fitpilot.ai.ui.workouts
 
+import com.fitpilot.ai.ui.go
+import com.fitpilot.ai.ui.back
+import com.fitpilot.ai.ui.backTo
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -44,7 +47,7 @@ fun ProgramScreen(nav: NavHostController) {
     val today = c.repo.today()
 
     Scaffold(
-        topBar = { AppTopBar("Programma", onBack = { nav.popBackStack() }) },
+        topBar = { AppTopBar("Programma", onBack = { nav.back() }) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         LazyColumn(
@@ -78,8 +81,8 @@ fun ProgramScreen(nav: NavHostController) {
                     Text(if (week != null) "Settimana attuale: $week" else "Programma concluso", style = MaterialTheme.typography.titleSmall)
                     FlowRowCompat {
                         Button(onClick = { showRegen = true }, enabled = !busy) { Text("Rigenera programma") }
-                        OutlinedButton(onClick = { nav.navigate(Routes.routineEditor(program.id)) }) { Text("Modifica esercizi") }
-                        OutlinedButton(onClick = { nav.navigate(Routes.CALENDAR) }) { Text("Calendario") }
+                        OutlinedButton(onClick = { nav.go(Routes.routineEditor(program.id)) }) { Text("Modifica esercizi") }
+                        OutlinedButton(onClick = { nav.go(Routes.CALENDAR) }) { Text("Calendario") }
                     }
                 }
             }
@@ -101,7 +104,7 @@ fun ProgramScreen(nav: NavHostController) {
                         Column(Modifier.fillMaxWidth()) {
                             Text("${i + 1}. ${exName(lib, pe.exerciseId)}" + (pe.supersetGroup?.let { " (superserie $it)" } ?: ""),
                                 style = MaterialTheme.typography.titleSmall,
-                                modifier = Modifier.clickable { nav.navigate(Routes.exerciseDetail(pe.exerciseId)) }.padding(vertical = 4.dp))
+                                modifier = Modifier.clickable { nav.go(Routes.exerciseDetail(pe.exerciseId)) }.padding(vertical = 4.dp))
                             Text(prescriptionText(pe, ex), style = MaterialTheme.typography.bodySmall)
                             if (pe.rationale.isNotBlank()) Expandable("Perché questo esercizio") {
                                 Text(pe.rationale, style = MaterialTheme.typography.bodySmall)

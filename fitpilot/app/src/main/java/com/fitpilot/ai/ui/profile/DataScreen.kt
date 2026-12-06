@@ -1,5 +1,8 @@
 package com.fitpilot.ai.ui.profile
 
+import com.fitpilot.ai.ui.go
+import com.fitpilot.ai.ui.back
+import com.fitpilot.ai.ui.backTo
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -131,7 +134,7 @@ fun DataScreen(nav: NavHostController) {
     val stamp = remember { LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE) }
     val passwordOk = !usePassword || (password.length >= 8 && password == password2)
 
-    Scaffold(topBar = { AppTopBar("Backup ed esportazione", onBack = { nav.popBackStack() }) }) { padding ->
+    Scaffold(topBar = { AppTopBar("Backup ed esportazione", onBack = { nav.back() }) }) { padding ->
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(

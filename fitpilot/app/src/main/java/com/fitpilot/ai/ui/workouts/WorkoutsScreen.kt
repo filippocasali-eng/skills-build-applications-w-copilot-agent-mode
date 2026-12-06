@@ -1,5 +1,8 @@
 package com.fitpilot.ai.ui.workouts
 
+import com.fitpilot.ai.ui.go
+import com.fitpilot.ai.ui.back
+import com.fitpilot.ai.ui.backTo
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -61,7 +64,7 @@ fun WorkoutsScreen(nav: NavHostController) {
                 val gymId = c.repo.loadBundle(pid)?.gym?.id ?: 0L
                 c.workouts.start(pid, name, exercises, null, null, gymId, false)
             }
-            nav.navigate(Routes.ACTIVE_WORKOUT) { launchSingleTop = true }
+            nav.go(Routes.ACTIVE_WORKOUT) { launchSingleTop = true }
         }
     }
 
@@ -78,7 +81,7 @@ fun WorkoutsScreen(nav: NavHostController) {
         ) {
             activeSession?.let { s ->
                 item {
-                    SectionCard(title = "Allenamento in corso", onClick = { nav.navigate(Routes.ACTIVE_WORKOUT) { launchSingleTop = true } }) {
+                    SectionCard(title = "Allenamento in corso", onClick = { nav.go(Routes.ACTIVE_WORKOUT) { launchSingleTop = true } }) {
                         Text("${s.templateName} – tocca per riprendere.")
                     }
                 }
@@ -92,10 +95,10 @@ fun WorkoutsScreen(nav: NavHostController) {
                         EmptyState(
                             title = "Nessun programma attivo",
                             message = "Genera un programma personalizzato in base al tuo profilo per avere un calendario e le progressioni.",
-                            actionLabel = "Vai al programma", onAction = { nav.navigate(Routes.PROGRAM) },
+                            actionLabel = "Vai al programma", onAction = { nav.go(Routes.PROGRAM) },
                         )
                     }
-                    else -> ProgramCard(c.repo.weekPlans(program), program, today, onClick = { nav.navigate(Routes.PROGRAM) })
+                    else -> ProgramCard(c.repo.weekPlans(program), program, today, onClick = { nav.go(Routes.PROGRAM) })
                 }
             }
 
@@ -104,7 +107,7 @@ fun WorkoutsScreen(nav: NavHostController) {
                 item {
                     val monday = mondayOf(today)
                     val week = scheduled.filter { it.epochDay in monday..(monday + 6) }
-                    SectionCard(title = "Questa settimana", onClick = { nav.navigate(Routes.CALENDAR) }) {
+                    SectionCard(title = "Questa settimana", onClick = { nav.go(Routes.CALENDAR) }) {
                         if (week.isEmpty()) Text("Nessuna seduta pianificata questa settimana.", style = MaterialTheme.typography.bodyMedium)
                         week.forEach { s ->
                             val tName = templates.firstOrNull { it.dayIndex == s.templateIndex }?.name ?: "Seduta"
@@ -131,13 +134,13 @@ fun WorkoutsScreen(nav: NavHostController) {
 
             item {
                 FlowRowCompat {
-                    OutlinedButton(onClick = { nav.navigate(Routes.CALENDAR) }) {
+                    OutlinedButton(onClick = { nav.go(Routes.CALENDAR) }) {
                         Icon(Icons.Default.DateRange, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("Calendario")
                     }
-                    OutlinedButton(onClick = { nav.navigate(Routes.HISTORY) }) {
+                    OutlinedButton(onClick = { nav.go(Routes.HISTORY) }) {
                         Icon(Icons.Default.List, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("Storico")
                     }
-                    OutlinedButton(onClick = { nav.navigate(Routes.library()) }) {
+                    OutlinedButton(onClick = { nav.go(Routes.library()) }) {
                         Icon(Icons.Default.Search, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("Libreria esercizi")
                     }
                 }
@@ -174,7 +177,7 @@ fun WorkoutsScreen(nav: NavHostController) {
                     )
                     FlowRowCompat {
                         Button(onClick = { startSession(r.name, exercises) }, enabled = exercises.isNotEmpty()) { Text("Avvia") }
-                        OutlinedButton(onClick = { nav.navigate(Routes.routineEditor(r.id)) }) { Text("Modifica") }
+                        OutlinedButton(onClick = { nav.go(Routes.routineEditor(r.id)) }) { Text("Modifica") }
                         OutlinedButton(onClick = {
                             scope.launch {
                                 c.repo.duplicateProgram(r.id)
@@ -201,7 +204,7 @@ fun WorkoutsScreen(nav: NavHostController) {
                     showNewRoutine = false
                     scope.launch {
                         val id = c.repo.saveRoutine(pid, name.trim().ifBlank { "Routine" }, emptyList())
-                        nav.navigate(Routes.routineEditor(id))
+                        nav.go(Routes.routineEditor(id))
                     }
                 }) { Text("Crea") }
             },

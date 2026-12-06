@@ -1,5 +1,8 @@
 package com.fitpilot.ai.ui.library
 
+import com.fitpilot.ai.ui.go
+import com.fitpilot.ai.ui.back
+import com.fitpilot.ai.ui.backTo
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -57,7 +60,7 @@ fun ExerciseDetailScreen(nav: NavHostController, exerciseId: String) {
     var confirmDelete by remember { mutableStateOf(false) }
     var backView by rememberSaveable { mutableStateOf(false) }
 
-    Scaffold(topBar = { AppTopBar(ex?.nameIt ?: "Esercizio", onBack = { nav.popBackStack() }) }) { padding ->
+    Scaffold(topBar = { AppTopBar(ex?.nameIt ?: "Esercizio", onBack = { nav.back() }) }) { padding ->
         LazyColumn(
             contentPadding = PaddingValues(
                 start = Spacing.l, end = Spacing.l,
@@ -68,7 +71,7 @@ fun ExerciseDetailScreen(nav: NavHostController, exerciseId: String) {
             if (ex == null) {
                 item {
                     if (lib.size == 0) LoadingBox()
-                    else EmptyState("Esercizio non trovato", "Potrebbe essere un esercizio personalizzato eliminato.", actionLabel = "Indietro", onAction = { nav.popBackStack() })
+                    else EmptyState("Esercizio non trovato", "Potrebbe essere un esercizio personalizzato eliminato.", actionLabel = "Indietro", onAction = { nav.back() })
                 }
                 return@LazyColumn
             }
@@ -223,7 +226,7 @@ fun ExerciseDetailScreen(nav: NavHostController, exerciseId: String) {
                     val res = remember(ex, lib, b, excluded) { SwapEngine.alternatives(ex, SwapReason.DISLIKED, lib, b.gym.equipment, excluded = excluded) }
                     if (res.candidates.isEmpty()) Text(res.message ?: "Nessuna alternativa disponibile con la tua attrezzatura.", style = MaterialTheme.typography.bodyMedium)
                     res.candidates.forEach { cand ->
-                        Column(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { nav.navigate(Routes.exerciseDetail(cand.exercise.id)) }.padding(vertical = 6.dp)) {
+                        Column(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { nav.go(Routes.exerciseDetail(cand.exercise.id)) }.padding(vertical = 6.dp)) {
                             Text(cand.exercise.nameIt, style = MaterialTheme.typography.titleSmall)
                             if (cand.why.isNotBlank()) Text(cand.why, style = MaterialTheme.typography.bodySmall)
                         }
@@ -249,7 +252,7 @@ fun ExerciseDetailScreen(nav: NavHostController, exerciseId: String) {
                 scope.launch {
                     c.db.exercises().deleteCustom(ex.id)
                     c.repo.reloadLibrary()
-                    nav.popBackStack()
+                    nav.back()
                 }
             },
         )
