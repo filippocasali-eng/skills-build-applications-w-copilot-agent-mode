@@ -101,3 +101,22 @@ Obiettivo: «Apro l'app, so cosa allenare, avvio la seduta, registro le serie e 
 - I test usano un profilo sintetico.
 - Le immagini RepDB non sono nel repository: vengono importate in CI da un commit fisso e sono incluse solo nell'APK.
 - Per lo stesso motivo gli screenshot con miniature degli esercizi non sono pubblicati nel repository.
+
+## Aggiornamento 1.2.1 (versionCode 10201)
+Motivo: sul telefono icone e immagini risultavano poco visibili e l'app difficile da usare.
+
+- **APK**: `FitPilot-AI-v1.2.1.apk`, SHA-256 `08f054f777c4e280ce4c386c79879c501425b9af304f812f9291deab5ba83ec3`, stessa chiave (certificato `6D:B8:…:BB:5F:6A`).
+- **Build**: run CI 47884282218, commit `6132249`.
+- **Modifiche**:
+  - immagini grandi A/B nell'allenamento;
+  - immagini nella scheda Oggi, in libreria e in «Cambia esercizio»;
+  - pittogramma al posto del vuoto quando manca la foto;
+  - griglie di icone in Piano e Progressi;
+  - menu del Profilo in alto;
+  - azioni in basso a riquadri («Termina» visibile anche al 200 %).
+- **Verifiche ripetute su emulatore, tutte superate**:
+  - 13 test strumentali;
+  - metriche di usabilità (1 tocco avvio, 1 tocco serie, funzioni ≤ 2 tocchi);
+  - aggiornamento, offline + notifiche negate, morte del processo;
+  - caratteri 100/150/200 % in tema chiaro e scuro.
+- **Ancora da fare**: Samsung reale non verificato, TalkBack non provato, prova pilota non eseguita.

@@ -1,3 +1,16 @@
+# FitPilot AI 1.2.1 (versionCode 10201)
+
+Interfaccia più visiva e più semplice, dopo il primo riscontro (icone e immagini poco visibili, app difficile da usare).
+Si installa sopra la 1.2.0 e la 1.1.0 (stessa chiave, nessuna migrazione).
+
+- **Allenamento**: in alto le posizioni A e B dell'esercizio, grandi (o lo schema del movimento se manca la foto). Sotto ci sono «Serie k di n» in evidenza e tre azioni con icona: Come si esegue, Cambia esercizio, Dettagli. In basso tre riquadri con icona: Avverto dolore, Ho meno tempo, Termina. «Termina» resta visibile anche con i caratteri al 200 %.
+- **Oggi**: le immagini degli esercizi della seduta nella scheda principale. Immagini più grandi nell'elenco. Pulsanti del tempo che vanno a capo invece di uscire dallo schermo.
+- **Libreria e «Cambia esercizio»**: un'immagine per ogni esercizio.
+- **Mai un riquadro vuoto**: se un esercizio non ha la foto, compare il pittogramma del movimento.
+- **Navigazione**:
+  - Piano e Progressi hanno in alto una griglia di riquadri con icona (Calendario, Storico, Libreria, Programma, Record, Mappa muscolare, Corpo e misure…).
+  - In Profilo il menu è subito sotto la scheda del profilo.
+
 # FitPilot AI 1.2.0 (versionCode 10200)
 
 Si installa sopra la 1.1.0 (stessa chiave di firma, nessuna migrazione del database: i dati restano).

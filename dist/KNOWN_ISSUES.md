@@ -1,11 +1,10 @@
-# Limiti noti — FitPilot AI 1.2.0
+# Limiti noti — FitPilot AI 1.2.1
 
 ## Novità 1.2.0 da verificare
 - **Samsung reale non verificato**: tutte le prove (aggiornamento da 1.1.0, offline, notifiche negate, morte del processo, caratteri 100/150/200 %) sono state fatte su emulatore Android 14.
 - **TalkBack** non provato con il lettore di schermo reale.
-- Caratteri al 200 %: nella schermata allenamento il pannello di inserimento copre in parte «Serie k di n» e la tabella serie; i pulsanti principali restano visibili.
-- In Oggi i chip del tempo disponibile vanno scorsi in orizzontale su schermi stretti.
-- Immagini esercizi (RepDB) per 224 esercizi su 322; gli altri 98 mostrano solo la descrizione testuale.
+- Caratteri al 200 %: nella schermata allenamento il pannello di inserimento copre nome e «Serie k di n» (si scorre per vederli); immagini, «Serie completata» e le tre azioni restano visibili.
+- Immagini esercizi (RepDB) per 224 esercizi su 322; gli altri 98 mostrano il pittogramma schematico del movimento (non una foto).
 - Lint: 29 avvisi `ProduceStateDoesNotAssignValue` sono falsi positivi (il valore viene assegnato).
 - Le due alternative di design sono descritte a parole (`1.2.0/ALTERNATIVE_DESIGN.md`), non implementate.
 
