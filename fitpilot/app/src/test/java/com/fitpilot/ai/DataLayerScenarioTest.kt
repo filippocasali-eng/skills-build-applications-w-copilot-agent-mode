@@ -79,6 +79,55 @@ class DataLayerScenarioTest {
         assertTrue("most exercises kept on regeneration", (before intersect after).size >= before.size / 2)
         assertEquals(1, db.workouts().completed(pid).size)
 
+        // 1.2: set numbers computed in the transaction, undo/restore, per-mode storage, "Ho meno tempo", discard.
+        run {
+            val sid2 = workouts.start(pid, "Seduta 2", plan.exercises, null, plan.programId, 0, false)
+            val ex1 = plan.exercises.first().exerciseId
+            val (id1, n1) = workouts.logNextSet(sid2, ex1, 40.0, 10, null, null, false, false, "", 90)!!
+            val (id2, n2) = workouts.logNextSet(sid2, ex1, 40.0, 9, null, null, false, false, "", 90)!!
+            assertEquals(1, n1); assertEquals(2, n2)
+            assertNotEquals("a second tap never overwrites the first set", id1, id2)
+            assertEquals(2, db.workouts().sets(sid2).size)
+            // Undo of the latest set clears the rest it started and goes back to its exercise.
+            assertTrue(workouts.undoSet(sid2, id2, 0))
+            assertNull(db.workouts().get(sid2)!!.restEndsAt)
+            assertEquals(1, db.workouts().sets(sid2).size)
+            // Delete + restore keeps the original values and time (same row in the table).
+            val kept = db.workouts().sets(sid2).single()
+            assertTrue(workouts.undoSet(sid2, kept.id, null))
+            workouts.restoreSet(kept)
+            val back = db.workouts().sets(sid2).single()
+            assertEquals(kept.completedAt, back.completedAt); assertEquals(kept.weightKg, back.weightKg); assertEquals(kept.setIndex, back.setIndex)
+
+            // Carry: duration + optional load + optional distance stored together.
+            val farmer = lib["dumbbell_farmers_walk"]!!
+            val v = com.fitpilot.ai.ui.workout.SetModes.values(farmer, 24.0, 10, 40, "30", null, null)
+            workouts.logNextSet(sid2, farmer.id, v.weightKg, v.reps, v.durationSec, null, false, false, "", null, v.distanceM, v.note)!!
+            val carry = db.workouts().sets(sid2).last { it.exerciseId == farmer.id }
+            assertEquals(24.0, carry.weightKg!!, 0.0); assertEquals(40, carry.durationSec); assertEquals(30.0, carry.distanceM!!, 0.0); assertNull(carry.reps)
+            // Jump rope: time required, jumps optional, never a distance.
+            val rope = lib["jump_rope"]!!
+            val r = com.fitpilot.ai.ui.workout.SetModes.values(rope, null, 10, 120, "500", null, null)
+            assertNull(r.distanceM); assertNull(r.reps); assertEquals(120, r.durationSec)
+            assertNotNull(workouts.logNextSet(sid2, rope.id, r.weightKg, r.reps, r.durationSec, null, false, false, "", null, r.distanceM, r.note))
+            // Band-assisted: band identified by name, no kg.
+            val band = lib["band_assisted_pull_up"]!!
+            val b = com.fitpilot.ai.ui.workout.SetModes.values(band, 30.0, 6, 0, "", null, "Forte")
+            assertNull(b.weightKg); assertEquals(6, b.reps); assertEquals("Forte", com.fitpilot.ai.ui.workout.SetModes.bandOf(b.note))
+
+            // "Ho meno tempo": started exercises untouched, total sets never grow.
+            val beforeSets = workouts.plan(db.workouts().get(sid2)!!).sumOf { it.sets }
+            workouts.adaptRemaining(sid2, 15)
+            val afterPlan = workouts.plan(db.workouts().get(sid2)!!)
+            assertTrue(afterPlan.sumOf { it.sets } <= beforeSets)
+            assertTrue("started exercise kept", afterPlan.any { it.exerciseId == ex1 })
+
+            // Discard: not counted as a completed session, finish afterwards is a no-op.
+            workouts.discard(sid2)
+            assertNull(workouts.finish(sid2, 5, "", SafetyAssessment.CLEAR))
+            assertEquals(1, db.workouts().completed(pid).size)
+        }
+
         // Nutrition diary
         val nutrition = NutritionRepository(ctx, repo, settings)
         val food = nutrition.foods().first()

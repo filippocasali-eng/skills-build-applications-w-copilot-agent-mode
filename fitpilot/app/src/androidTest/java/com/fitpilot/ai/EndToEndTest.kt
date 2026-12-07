@@ -44,31 +44,31 @@ class EndToEndTest {
             val p = c.db.profiles().get(c.settings.current().activeProfileId)
             check(p != null && p.experience.contains("INTERMEDI", ignoreCase = true)) { "experience not saved: ${p?.experience}" }
         }
-        rule.clickTextNoScroll("INIZIA ALLENAMENTO")
+        rule.clickTextNoScroll("Inizia allenamento")
         Log.i(TAG, "start clicked")
-        rule.waitText("SERIE COMPLETATA", 30_000)
+        rule.waitText("Serie completata", 30_000)
         Log.i(TAG, "gym mode open")
-        rule.clickText("SERIE COMPLETATA")
+        rule.clickText("Serie completata")
         rule.waitText("Recupero", 10_000)
         rule.clickTextNoScroll("Salta")
-        rule.clickText("SERIE COMPLETATA")
+        rule.clickText("Serie completata")
         Log.i(TAG, "sets logged")
-        rule.clickTextNoScroll("Termina allenamento")
         rule.clickTextNoScroll("Termina")
+        rule.clickTextNoScroll("Termina e salva")
         rule.waitText("Riepilogo", 20_000)
         rule.waitText("Serie")
         Log.i(TAG, "summary ok")
         rule.clickText("Fine")
-        for (tab in listOf("Schede", "Progressi", "Coach", "Profilo", "Oggi")) {
+        for (tab in listOf("Piano", "Progressi", "Oggi")) {
             rule.onNodeWithContentDescription("Sezione $tab").performClick()
             rule.waitForIdle()
             Log.i(TAG, "tab $tab ok")
         }
         // Process-death style recovery: an ACTIVE session is restored from the database.
-        rule.clickText("INIZIA ALLENAMENTO")
-        rule.waitText("SERIE COMPLETATA", 20_000)
+        rule.clickText("Inizia allenamento")
+        rule.waitText("Serie completata", 20_000)
         rule.activityRule.scenario.recreate()
-        rule.waitText("SERIE COMPLETATA", 20_000)
+        rule.waitText("Serie completata", 20_000)
         Log.i(TAG, "session recovery ok")
     }
 }

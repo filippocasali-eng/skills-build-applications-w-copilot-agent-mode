@@ -68,7 +68,7 @@ fun Rule.completeOnboarding() {
     // Close the keyboard left open by the name field before leaving onboarding.
     runCatching { InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("input keyevent 111").close() }
     clickTextNoScroll("Crea il mio programma")
-    waitText("INIZIA ALLENAMENTO", 30_000)
+    waitText("Inizia allenamento", 30_000)
 }
 
 fun screenshot(name: String) {

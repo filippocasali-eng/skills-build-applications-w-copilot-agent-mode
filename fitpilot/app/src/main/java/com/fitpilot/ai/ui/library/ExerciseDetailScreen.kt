@@ -92,10 +92,12 @@ fun ExerciseDetailScreen(nav: NavHostController, exerciseId: String) {
                 }
             }
             item {
-                SectionCard(title = "Rappresentazione schematica") {
+                if (com.fitpilot.ai.ui.media.rememberExerciseFrames(ex.id).isNotEmpty()) {
+                    SectionCard(title = "Posizioni") { com.fitpilot.ai.ui.media.ExerciseFramesPanel(ex.id, ex.nameIt) }
+                } else SectionCard(title = "Rappresentazione schematica") {
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { ExercisePictogram(ex.pattern) }
-                    Text("Schema generico del movimento \"${ex.pattern.labelIt}\": figura, attrezzo e direzione del movimento (freccia). " +
-                        "Schema del movimento: i passaggi esatti sono in \"Come si esegue\".", style = MaterialTheme.typography.bodySmall)
+                    Text("Schema generico del movimento \"${ex.pattern.labelIt}\", non una foto dell'esercizio: " +
+                        "i passaggi esatti sono in \"Come si esegue\".", style = MaterialTheme.typography.bodySmall)
                 }
             }
             item {

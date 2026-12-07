@@ -65,7 +65,7 @@ fun WorkoutsScreen(nav: NavHostController) {
     }
 
     Scaffold(
-        topBar = { AppTopBar("Schede e allenamenti") },
+        topBar = { AppTopBar("Piano", actions = { ProfileAvatarButton { nav.go(Routes.PROFILE) } }) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         LazyColumn(

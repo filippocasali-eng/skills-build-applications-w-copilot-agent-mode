@@ -44,6 +44,8 @@ data class AppSettings(
     val homeMode: Boolean = false,
     val seedVersion: Int = 0,
     val keepScreenOn: Boolean = true,
+    /** Usual time available for a session in minutes; 0 = use the full planned session. */
+    val preferredMinutes: Int = 0,
 )
 
 class SettingsStore(private val context: Context) {
@@ -67,6 +69,7 @@ class SettingsStore(private val context: Context) {
         val home = booleanPreferencesKey("home_mode")
         val seed = intPreferencesKey("seed_version")
         val screenOn = booleanPreferencesKey("keep_screen_on")
+        val minutes = intPreferencesKey("preferred_minutes")
     }
 
     val flow: Flow<AppSettings> = context.dataStore.data.map { p ->
@@ -90,6 +93,7 @@ class SettingsStore(private val context: Context) {
             homeMode = p[K.home] ?: false,
             seedVersion = p[K.seed] ?: 0,
             keepScreenOn = p[K.screenOn] ?: true,
+            preferredMinutes = p[K.minutes] ?: 0,
         )
     }
 
@@ -107,7 +111,7 @@ class SettingsStore(private val context: Context) {
                 coachModel = p[K.model] ?: "", coachConsent = p[K.coachConsent] ?: false, offConsent = p[K.offConsent] ?: false,
                 healthConnectEnabled = p[K.hc] ?: false, healthConnectLastSync = p[K.hcSync] ?: 0,
                 vacationUntilEpochDay = p[K.vacation] ?: 0, homeMode = p[K.home] ?: false, seedVersion = p[K.seed] ?: 0,
-                keepScreenOn = p[K.screenOn] ?: true,
+                keepScreenOn = p[K.screenOn] ?: true, preferredMinutes = p[K.minutes] ?: 0,
             )
             val n = transform(cur)
             p[K.profile] = n.activeProfileId
@@ -129,6 +133,7 @@ class SettingsStore(private val context: Context) {
             p[K.home] = n.homeMode
             p[K.seed] = n.seedVersion
             p[K.screenOn] = n.keepScreenOn
+            p[K.minutes] = n.preferredMinutes.coerceIn(0, 240)
         }
     }
 

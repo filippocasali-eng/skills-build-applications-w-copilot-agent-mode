@@ -46,11 +46,10 @@ private data class Tab(val route: String, val label: String, val icon: ImageVect
 
 private val tabs = listOf(
     Tab(Routes.TODAY, "Oggi", FitIcons.Today),
-    Tab(Routes.WORKOUTS, "Schede", FitIcons.Dumbbell),
+    Tab(Routes.WORKOUTS, "Piano", FitIcons.Dumbbell),
     Tab(Routes.PROGRESS, "Progressi", FitIcons.Progress),
-    Tab(Routes.COACH, "Coach", FitIcons.Coach),
-    Tab(Routes.PROFILE, "Profilo", FitIcons.Profile),
 )
+// Profile, settings, Coach and Nutrition open from the avatar button (ProfileAvatarButton) in each tab's top bar.
 
 @Composable
 fun FitPilotRoot(activity: MainActivity) {

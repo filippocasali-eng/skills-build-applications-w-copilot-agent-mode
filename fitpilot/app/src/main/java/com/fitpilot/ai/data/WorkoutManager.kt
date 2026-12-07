@@ -34,6 +34,9 @@ class WorkoutManager(private val repo: FitRepository) {
 
     suspend fun active(): WorkoutSessionEntity? = dao.anyActive()
 
+    /** The active session of this profile only (another profile's session is never offered for resume). */
+    suspend fun active(pid: Long): WorkoutSessionEntity? = dao.activeFor(pid)
+
     suspend fun start(pid: Long, name: String, exercises: List<PlannedExercise>, scheduledId: Long?, programId: Long?, gymId: Long, deload: Boolean): Long {
         // Check and insert under one lock and one transaction: a double tap cannot open two sessions.
         // Per profile: another profile's open session is never reused (it would mix two people's sets).
@@ -60,11 +63,12 @@ class WorkoutManager(private val repo: FitRepository) {
         val w = weightKg?.takeIf { it in 0.0..1000.0 }
         val r = reps?.takeIf { it in 0..500 }
         val d = durationSec?.takeIf { it in 0..36_000 }
-        if (w == null && r == null && d == null && distanceM == null) return null
+        val dist = distanceM?.takeIf { it in 0.0..100_000.0 }
+        if (w == null && r == null && d == null && dist == null) return null
         return db.withTransaction {
             val existing = dao.sets(sessionId).firstOrNull { it.exerciseId == exerciseId && it.setIndex == setIndex && it.isWarmup == warmup && it.side == side }
             val entity = SetLogEntity(id = existing?.id ?: 0, sessionId = sessionId, exerciseId = exerciseId, setIndex = setIndex, weightKg = w, reps = r,
-                durationSec = d, distanceM = distanceM, rir = rir?.coerceIn(0, 10), rpe = rpe?.coerceIn(1.0, 10.0), isWarmup = warmup, isDropSet = dropSet,
+                durationSec = d, distanceM = dist, rir = rir?.coerceIn(0, 10), rpe = rpe?.coerceIn(1.0, 10.0), isWarmup = warmup, isDropSet = dropSet,
                 pain = pain, side = side, note = note.take(200), completedAt = existing?.completedAt ?: repo.now())
             val id = if (existing != null) { dao.updateSet(entity); existing.id } else dao.insertSet(entity)
             if (restSeconds != null && restSeconds > 0 && !pain) {
@@ -82,11 +86,11 @@ class WorkoutManager(private val repo: FitRepository) {
      */
     suspend fun logNextSet(
         sessionId: Long, exerciseId: String, weightKg: Double?, reps: Int?, durationSec: Int?, rir: Int?, dropSet: Boolean, pain: Boolean,
-        side: String, restSeconds: Int?,
+        side: String, restSeconds: Int?, distanceM: Double? = null, note: String = "",
     ): Pair<Long, Int>? = db.withTransaction {
         val idx = (dao.sets(sessionId).filter { it.exerciseId == exerciseId && !it.isWarmup && it.side == side }.maxOfOrNull { it.setIndex } ?: 0) + 1
-        logSet(sessionId, exerciseId, idx, weightKg, reps, durationSec, rir = rir, warmup = false, dropSet = dropSet, pain = pain, side = side,
-            restSeconds = restSeconds)?.let { it to idx }
+        logSet(sessionId, exerciseId, idx, weightKg, reps, durationSec, distanceM, rir = rir, warmup = false, dropSet = dropSet, pain = pain, side = side,
+            note = note, restSeconds = restSeconds)?.let { it to idx }
     }
 
     /** Puts back a deleted set exactly as it was (same values and time, so it returns to its place in the table). */
@@ -150,6 +154,29 @@ class WorkoutManager(private val repo: FitRepository) {
         val list = plan(s).toMutableList()
         transform(list)
         s.copy(planJson = Codec.plannedJson(list.mapIndexed { i, e -> e.copy(order = i) }), currentIndex = s.currentIndex.coerceIn(0, (list.size - 1).coerceAtLeast(0)))
+    }
+
+    /**
+     * "Ho meno tempo": exercises already started stay as they are; the ones not started yet are shortened with the same
+     * engine rule used on Today (fewer accessory sets first, then optional exercises, main lifts kept). Returns how many
+     * sets were removed.
+     */
+    suspend fun adaptRemaining(sessionId: Long, minutesLeft: Int): Int {
+        val s = dao.get(sessionId) ?: return 0
+        val started = dao.sets(sessionId).filter { !it.isWarmup }.map { it.exerciseId }.toSet()
+        val before = plan(s)
+        val (doneOrStarted, todo) = before.partition { it.exerciseId in started }
+        if (todo.isEmpty()) return 0
+        val budget = (minutesLeft - com.fitpilot.engine.model.DurationEstimator.minutes(doneOrStarted) / 2).coerceAtLeast(5)
+        val adapted = com.fitpilot.engine.training.TrainingEngine.adaptToMinutes(todo, budget)
+        val removed = todo.sumOf { it.sets } - adapted.sumOf { it.sets }
+        // Keep the original order; drop the exercises the adaptation removed.
+        val result = before.mapNotNull { pe -> if (pe.exerciseId in started) pe else adapted.firstOrNull { it.exerciseId == pe.exerciseId } }
+        val currentId = before.getOrNull(s.currentIndex)?.exerciseId
+        updatePlan(sessionId) { l -> l.clear(); l += result }
+        val newIndex = result.indexOfFirst { it.exerciseId == currentId }
+        if (newIndex >= 0) setCurrent(sessionId, newIndex)
+        return removed
     }
 
     suspend fun move(sessionId: Long, from: Int, to: Int) = updatePlan(sessionId) { l ->

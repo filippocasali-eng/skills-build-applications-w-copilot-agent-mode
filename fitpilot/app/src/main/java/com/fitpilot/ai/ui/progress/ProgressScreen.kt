@@ -89,7 +89,7 @@ fun ProgressScreen(nav: NavHostController) {
     var metricIdx by rememberSaveable { mutableStateOf(0) }
     var pickerOpen by remember { mutableStateOf(false) }
 
-    Scaffold(topBar = { AppTopBar("Progressi") }) { padding ->
+    Scaffold(topBar = { AppTopBar("Progressi", actions = { com.fitpilot.ai.ui.components.ProfileAvatarButton { nav.go(Routes.PROFILE) } }) }) { padding ->
         if (sessions == null || measurements == null) {
             Box(Modifier.padding(padding)) { LoadingBox() }
             return@Scaffold

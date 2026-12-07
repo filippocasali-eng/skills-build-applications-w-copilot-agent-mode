@@ -74,7 +74,8 @@ private val LICENSES = listOf(
         "• Android Jetpack / AndroidX (Compose, Material 3, Navigation, Lifecycle, Room, WorkManager, DataStore, CameraX, Health Connect client, " +
             "Core, Activity): Apache License 2.0.\n" +
             "• Kotlin, kotlinx.coroutines, kotlinx.serialization: Apache License 2.0.\n" +
-            "• ZXing (lettura dei codici a barre): Apache License 2.0.",
+            "• ZXing (lettura dei codici a barre): Apache License 2.0.\n" +
+            "• Lucide (icone): ISC License, © Lucide Contributors (testo in assets/third_party/LUCIDE_LICENSE.txt).",
     ),
     InfoSection(
         "Dati nutrizionali",
@@ -92,6 +93,12 @@ private val LICENSES = listOf(
         "Esercizi",
         "Le descrizioni degli esercizi sono testi originali di FitPilot AI basati sulla tecnica esecutiva standard (riferimento generale: " +
             "NSCA, Essentials of Strength Training and Conditioning).",
+    ),
+    InfoSection(
+        "Immagini degli esercizi",
+        "Exercise data by RepDB (repdb.co). Le immagini \"Posizione A / Posizione B\" sono incluse nell'app e funzionano offline; sono " +
+            "mostrate solo per gli esercizi la cui corrispondenza è stata controllata. Il dataset RepDB non viene ridistribuito. " +
+            "Per gli altri esercizi FitPilot mostra la descrizione testuale.",
     ),
 )
 

@@ -146,7 +146,7 @@ class UsabilityMetricsTest {
         val taps = runCatching { tapPath(steps) }.getOrElse { line("FAIL | $name | percorso non eseguibile: ${it.message?.take(80)}"); failures += name; return }
         // Arrived = the destination title is there and Today (its start button) is gone.
         val arrived = runCatching { rule.waitUntil(10_000) {
-            rule.onAllNodes(hasText(title)).fetchSemanticsNodes().isNotEmpty() && rule.onAllNodes(hasText("INIZIA ALLENAMENTO")).fetchSemanticsNodes().isEmpty()
+            rule.onAllNodes(hasText(title)).fetchSemanticsNodes().isNotEmpty() && rule.onAllNodes(hasText("Inizia allenamento")).fetchSemanticsNodes().isEmpty()
         } }.isSuccess
         if (!arrived) { line("FAIL | $name | destinazione '$title' non raggiunta"); failures += name; return }
         check("$name (${steps.joinToString(" > ") { it.removePrefix("@") }})", taps, 3)
@@ -159,23 +159,23 @@ class UsabilityMetricsTest {
         auditTargets("Oggi")
 
         // 1. Start from Today: the start button must be on screen without scrolling -> 1 tap.
-        val start = hasText("INIZIA ALLENAMENTO")
+        val start = hasText("Inizia allenamento")
         val pid = runBlocking { c.settings.current().activeProfileId }
         val plan = runBlocking { c.repo.todayPlan(pid)!! }
         val startVisible = visibleNow(start)
         check("Avvio allenamento da Oggi (visibile senza scorrere: $startVisible)", if (startVisible) 1 else 2, 1)
         rule.onAllNodes(start)[0].performClick()
-        rule.waitText("SERIE COMPLETATA", 30_000)
+        rule.waitText("Serie completata", 30_000)
         auditTargets("Modalità palestra")
 
         // 2. Log a set with prefilled values: 1 tap on a button that is already on screen.
         val sid = runBlocking { c.workouts.active()!!.id }
         val before = runBlocking { c.db.workouts().sets(sid).size }
         val t0 = System.currentTimeMillis()
-        rule.waitEnabled("SERIE COMPLETATA")
-        line("INFO | pulsante SERIE COMPLETATA attivo (prestazioni e consigli caricati) dopo ${System.currentTimeMillis() - t0} ms dall'apertura")
-        val logVisible = visibleNow(hasText("SERIE COMPLETATA"))
-        rule.onAllNodes(hasText("SERIE COMPLETATA"))[0].performClick()
+        rule.waitEnabled("Serie completata")
+        line("INFO | pulsante Serie completata attivo (prestazioni e consigli caricati) dopo ${System.currentTimeMillis() - t0} ms dall'apertura")
+        val logVisible = visibleNow(hasText("Serie completata"))
+        rule.onAllNodes(hasText("Serie completata"))[0].performClick()
         rule.waitUntil(10_000) { runBlocking { c.db.workouts().sets(sid).size } == before + 1 }
         val set = runBlocking { c.db.workouts().sets(sid).maxBy { it.completedAt } }
         val prefilled = set.reps != null || set.durationSec != null
@@ -196,11 +196,11 @@ class UsabilityMetricsTest {
         // Same exercises again (what a user repeating the routine sees), opened like "resume session".
         runBlocking { startPlannedWorkout(ctx, pid, plan) }
         go(Routes.ACTIVE_WORKOUT)
-        rule.waitText("SERIE COMPLETATA", 30_000)
+        rule.waitText("Serie completata", 30_000)
 
         // 5. Previous performance in gym mode: shown without any tap (<= 1 tap target).
-        val prevShown = runCatching { rule.waitUntil(10_000) { rule.onAllNodes(hasContentDescription("Prestazione precedente del", substring = true)).fetchSemanticsNodes().isNotEmpty() } }.isSuccess
-        val prevVisible = prevShown && visibleNow(hasContentDescription("Prestazione precedente del", substring = true))
+        val prevShown = runCatching { rule.waitUntil(10_000) { rule.onAllNodes(hasText("Ultima volta (", substring = true)).fetchSemanticsNodes().isNotEmpty() } }.isSuccess
+        val prevVisible = prevShown && visibleNow(hasText("Ultima volta (", substring = true))
         check("Prestazione precedente in modalità palestra (visibile senza tap: $prevVisible)", if (prevVisible) 0 else if (prevShown) 1 else 9, 1)
         runBlocking { c.workouts.active()?.let { c.workouts.discard(it.id) } }
         WorkoutService.stop(ctx)
@@ -208,18 +208,18 @@ class UsabilityMetricsTest {
         // 6. Main features from Today (target <= 3 taps). "@" = content description (navigation tabs).
         featurePath("Check-in", listOf("Fai il check-in (30 secondi)"), "Check-in di oggi")
         featurePath("Calendario", listOf("Calendario"), "Calendario")
-        featurePath("Nutrizione", listOf("Nutrizione"), "Nutrizione")
+        featurePath("Nutrizione", listOf("@Profilo e impostazioni", "Alimentazione"), "Nutrizione")
         featurePath("Programma", listOf("Perché questi esercizi?"), "Programma")
-        featurePath("Coach", listOf("@Sezione Coach"), "Coach")
-        featurePath("Storico", listOf("@Sezione Schede", "Storico"), "Storico allenamenti")
-        featurePath("Libreria esercizi", listOf("@Sezione Schede", "Libreria esercizi"), "Libreria esercizi")
+        featurePath("Coach", listOf("@Profilo e impostazioni", "Coach"), "Coach")
+        featurePath("Storico", listOf("@Sezione Piano", "Storico"), "Storico allenamenti")
+        featurePath("Libreria esercizi", listOf("@Sezione Piano", "Libreria esercizi"), "Libreria esercizi")
         featurePath("Progressi", listOf("@Sezione Progressi"), "Progressi")
         featurePath("Record personali", listOf("@Sezione Progressi", "Record personali"), "Record personali")
         featurePath("Corpo e misure", listOf("@Sezione Progressi", "Corpo e misure"), "Corpo e misure")
         featurePath("Mappa muscolare", listOf("@Sezione Progressi", "Mappa muscolare"), "Mappa muscolare")
-        featurePath("Impostazioni", listOf("@Sezione Profilo", "Impostazioni"), "Impostazioni")
-        featurePath("Backup", listOf("@Sezione Profilo", "Backup ed esportazione"), "Backup ed esportazione")
-        featurePath("Palestre e attrezzatura", listOf("@Sezione Profilo", "Palestre e attrezzatura"), "Palestre")
+        featurePath("Impostazioni", listOf("@Profilo e impostazioni", "Impostazioni"), "Impostazioni")
+        featurePath("Backup", listOf("@Profilo e impostazioni", "Backup ed esportazione"), "Backup ed esportazione")
+        featurePath("Palestre e attrezzatura", listOf("@Profilo e impostazioni", "Palestre e attrezzatura"), "Palestre")
 
         // 7. Touch targets.
         line("${if (smallTargets.isEmpty()) "PASS" else "FAIL"} | Area di tocco >= 48 dp senza conflitti sulle schermate visitate | conflitti: ${smallTargets.size}")

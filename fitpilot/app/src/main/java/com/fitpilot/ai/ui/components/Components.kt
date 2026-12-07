@@ -61,6 +61,18 @@ fun AppTopBar(title: String, onBack: (() -> Unit)? = null, actions: @Composable 
     )
 }
 
+/** Top-bar entry to Profile and settings, shown on every tab (they are not tabs themselves). */
+@Composable
+fun ProfileAvatarButton(onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = Modifier.size(48.dp)) {
+        Surface(shape = androidx.compose.foundation.shape.CircleShape, color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.size(36.dp)) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(FitIcons.Profile, contentDescription = "Profilo e impostazioni", modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer)
+            }
+        }
+    }
+}
+
 @Composable
 fun SectionCard(modifier: Modifier = Modifier, title: String? = null, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     val m = modifier.fillMaxWidth()

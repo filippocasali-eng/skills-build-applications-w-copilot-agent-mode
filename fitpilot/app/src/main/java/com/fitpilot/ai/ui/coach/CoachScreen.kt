@@ -167,7 +167,7 @@ fun CoachScreen(nav: NavHostController) {
 
     Scaffold(
         topBar = {
-            AppTopBar("Coach", actions = {
+            AppTopBar("Coach", onBack = { nav.back() }, actions = {
                 if (messages.isNotEmpty()) IconButton(onClick = { confirmClear = true }) {
                     Icon(FitIcons.Trash, contentDescription = "Cancella conversazione")
                 }

@@ -334,7 +334,7 @@ class FitRepository(
             performances(pid, pe.exerciseId, gym.id), gym.increments, today(), deload, readiness, safety.freezesProgression(ex)))
     }
 
-    suspend fun todayPlan(pid: Long, minutesOverride: Int? = null): TodayPlan? {
+    suspend fun todayPlan(pid: Long, minutesOverride: Int? = null, preferredMinutes: Int? = null): TodayPlan? {
         val bundle = loadBundle(pid) ?: return null
         val messages = refreshSchedule(pid).toMutableList()
         val program = db.programs().active(pid) ?: return null
@@ -348,7 +348,7 @@ class FitRepository(
         val safety = safetyToday(pid, bundle.profile)
         if (safety.blockAllTraining) messages += safety.messages
         val checkInMinutes = db.tracking().checkIn(pid, today())?.availableMinutes
-        val minutes = minutesOverride ?: next?.adaptedMinutes ?: checkInMinutes
+        val minutes = minutesOverride ?: next?.adaptedMinutes ?: checkInMinutes ?: preferredMinutes?.takeIf { it > 0 }
         var list = template.exercises.filter { pe -> library.value[pe.exerciseId]?.let { safety.allows(it) } ?: false }
         val removed = template.exercises.size - list.size
         if (removed > 0) messages += "$removed esercizi esclusi oggi per sicurezza (zona segnalata nel check-in)."

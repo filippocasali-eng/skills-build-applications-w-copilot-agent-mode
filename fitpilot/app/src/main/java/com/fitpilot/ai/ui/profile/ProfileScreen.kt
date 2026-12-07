@@ -47,6 +47,8 @@ fun NavGraphBuilder.profileGraph(nav: NavHostController) {
 private data class Entry(val route: String, val title: String, val subtitle: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
 
 private val ENTRIES = listOf(
+    Entry(Routes.COACH, "Coach", "Domande e spiegazioni sul tuo allenamento", com.fitpilot.ai.ui.theme.FitIcons.Coach),
+    Entry(Routes.NUTRITION, "Alimentazione", "Diario alimentare, ricette e lista della spesa", com.fitpilot.ai.ui.theme.FitIcons.Flame),
     Entry(Routes.PROFILE_EDIT, "Modifica profilo", "Dati personali, obiettivi, giorni, limitazioni", com.fitpilot.ai.ui.theme.FitIcons.Profile),
     Entry(Routes.GYMS, "Palestre e attrezzatura", "Attrezzi disponibili, dischi e incrementi di carico", com.fitpilot.ai.ui.theme.FitIcons.Dumbbell),
     Entry(Routes.CALCULATORS, "Calcolatori", "Dischi, riscaldamento, 1RM e carichi per ripetizioni", com.fitpilot.ai.ui.theme.FitIcons.Calculator),
@@ -82,7 +84,7 @@ fun ProfileScreen(nav: NavHostController) {
     val onVacation = settings.vacationUntilEpochDay >= today
     val currentWeight = measures.lastOrNull { it.type == MeasureType.WEIGHT.name }?.value
 
-    Scaffold(topBar = { AppTopBar("Profilo") }) { padding ->
+    Scaffold(topBar = { AppTopBar("Profilo e impostazioni", onBack = { nav.back() }) }) { padding ->
         LazyColumn(
             Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
