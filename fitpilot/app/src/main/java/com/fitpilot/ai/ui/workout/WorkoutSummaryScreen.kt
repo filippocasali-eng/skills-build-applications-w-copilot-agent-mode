@@ -56,10 +56,10 @@ fun WorkoutSummaryScreen(nav: NavHostController, sessionId: Long) {
         val sets = c.db.workouts().sets(sessionId).map { it.toRecord() }
         val work = sets.filter { !it.isWarmup }
         val prev = c.db.workouts().completed(pid).filter { it.templateName == s.templateName && it.id != s.id && it.startedAt < s.startedAt }.maxByOrNull { it.startedAt }
-        val prevVol = prev?.let { p -> c.db.workouts().sets(p.id).map { it.toRecord() }.sumOf { AnalyticsEngine.setVolume(it) } }
+        val prevVol = prev?.let { p -> c.db.workouts().sets(p.id).map { it.toRecord() }.sumOf { AnalyticsEngine.setVolume(it, lib) } }
         value = SummaryData(
             s.templateName, c.workouts.elapsedMs(s, s.endedAt ?: c.repo.now()) / 60_000, work.map { it.exerciseId }.distinct().size, work.size,
-            sets.sumOf { AnalyticsEngine.setVolume(it) }, s.sessionRpe, AnalyticsEngine.setsPerMuscle(sets, lib), prevVol,
+            sets.sumOf { AnalyticsEngine.setVolume(it, lib) }, s.sessionRpe, AnalyticsEngine.setsPerMuscle(sets, lib), prevVol,
             c.db.tracking().recordsForSession(sessionId), c.db.tracking().recommendations(pid).filter { it.sessionId == sessionId },
             work.groupBy { it.exerciseId }.map { (id, l) -> Triple(id, l.size, l.maxWithOrNull(compareBy({ it.weightKg ?: 0.0 }, { it.reps ?: 0 }))) },
         )

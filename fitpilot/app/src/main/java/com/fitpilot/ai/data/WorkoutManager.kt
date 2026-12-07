@@ -36,7 +36,8 @@ class WorkoutManager(private val repo: FitRepository) {
 
     suspend fun start(pid: Long, name: String, exercises: List<PlannedExercise>, scheduledId: Long?, programId: Long?, gymId: Long, deload: Boolean): Long {
         // Check and insert under one lock and one transaction: a double tap cannot open two sessions.
-        return startLock.withLock { db.withTransaction { dao.anyActive()?.id ?: dao.insert(
+        // Per profile: another profile's open session is never reused (it would mix two people's sets).
+        return startLock.withLock { db.withTransaction { dao.activeFor(pid)?.id ?: dao.insert(
             WorkoutSessionEntity(profileId = pid, programId = programId, scheduledId = scheduledId, templateName = name, gymId = gymId,
                 startedAt = repo.now(), endedAt = null, status = "ACTIVE", planJson = Codec.plannedJson(exercises.mapIndexed { i, e -> e.copy(order = i) }),
                 currentIndex = 0, restEndsAt = null, restTotalSec = 0, pausedAt = null, pausedAccumMs = 0, sessionRpe = null, notes = "", isDeload = deload),
@@ -74,11 +75,50 @@ class WorkoutManager(private val repo: FitRepository) {
         }
     }
 
-    suspend fun undoLastSet(sessionId: Long): SetLogEntity? {
-        val last = dao.sets(sessionId).maxByOrNull { it.completedAt } ?: return null
+    /**
+     * Logs the next work set of an exercise. The set number is computed inside the transaction from the stored rows, so a
+     * fast second tap can never reuse the number of the set just written (which would overwrite it).
+     * Returns the new row id and its set number, or null if the values are invalid.
+     */
+    suspend fun logNextSet(
+        sessionId: Long, exerciseId: String, weightKg: Double?, reps: Int?, durationSec: Int?, rir: Int?, dropSet: Boolean, pain: Boolean,
+        side: String, restSeconds: Int?,
+    ): Pair<Long, Int>? = db.withTransaction {
+        val idx = (dao.sets(sessionId).filter { it.exerciseId == exerciseId && !it.isWarmup && it.side == side }.maxOfOrNull { it.setIndex } ?: 0) + 1
+        logSet(sessionId, exerciseId, idx, weightKg, reps, durationSec, rir = rir, warmup = false, dropSet = dropSet, pain = pain, side = side,
+            restSeconds = restSeconds)?.let { it to idx }
+    }
+
+    /** Puts back a deleted set exactly as it was (same values and time, so it returns to its place in the table). */
+    suspend fun restoreSet(set: SetLogEntity): Long = dao.insertSet(set.copy(id = 0))
+
+    /**
+     * Removes the most recent set and realigns the session in the same transaction: the rest it started is cleared and the
+     * current exercise goes back to the one of the removed set, so counters, timer and the next prefill agree again.
+     */
+    suspend fun undoLastSet(sessionId: Long): SetLogEntity? = db.withTransaction {
+        val last = dao.sets(sessionId).maxByOrNull { it.completedAt } ?: return@withTransaction null
         dao.deleteSet(last)
-        mutate(sessionId) { it.copy(restEndsAt = null) }
-        return last
+        dao.get(sessionId)?.let { s ->
+            val idx = plan(s).indexOfFirst { it.exerciseId == last.exerciseId }
+            dao.update(s.copy(restEndsAt = null, currentIndex = if (idx >= 0) idx else s.currentIndex))
+        }
+        last
+    }
+
+    /** Deletes one specific set (by id) and, if it was the latest one, clears the rest it started. */
+    suspend fun undoSet(sessionId: Long, setId: Long, returnToIndex: Int?): Boolean = db.withTransaction {
+        val all = dao.sets(sessionId)
+        val set = all.firstOrNull { it.id == setId } ?: return@withTransaction false
+        val wasLatest = all.maxByOrNull { it.completedAt }?.id == setId
+        dao.deleteSet(set)
+        dao.get(sessionId)?.let { s ->
+            var n = s
+            if (wasLatest) n = n.copy(restEndsAt = null)
+            if (returnToIndex != null) n = n.copy(currentIndex = returnToIndex.coerceIn(0, (plan(s).size - 1).coerceAtLeast(0)))
+            if (n != s) dao.update(n)
+        }
+        true
     }
 
     suspend fun deleteSet(set: SetLogEntity) = dao.deleteSet(set)
@@ -145,6 +185,8 @@ class WorkoutManager(private val repo: FitRepository) {
 
     suspend fun finish(sessionId: Long, sessionRpe: Int?, notes: String, safety: SafetyAssessment): FinishSummary? {
         val s = dao.get(sessionId) ?: return null
+        // Idempotent: a second call (double tap, notification action) must not store records and recommendations twice.
+        if (s.status != "ACTIVE") return null
         val sets = dao.sets(sessionId)
         val now = repo.now()
         val pausedExtra = s.pausedAt?.let { now - it } ?: 0
@@ -182,9 +224,9 @@ class WorkoutManager(private val repo: FitRepository) {
         return FinishSummary(
             sessionId = s.id, durationMin = (repo.db.workouts().get(s.id)?.let { elapsedMs(it, now) } ?: 0L).div(60_000).toInt(),
             exercisesDone = work.map { it.exerciseId }.distinct().size, setsDone = work.size,
-            volumeKg = summary.sets.sumOf { AnalyticsEngine.setVolume(it) }, records = records,
+            volumeKg = summary.sets.sumOf { AnalyticsEngine.setVolume(it, lib) }, records = records,
             musclesTrained = AnalyticsEngine.setsPerMuscle(summary.sets, lib),
-            previousVolumeKg = prevSame?.sets?.sumOf { AnalyticsEngine.setVolume(it) },
+            previousVolumeKg = prevSame?.sets?.sumOf { AnalyticsEngine.setVolume(it, lib) },
             nextRecommendations = nextRecs, programUpdates = updates,
         )
     }

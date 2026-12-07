@@ -91,6 +91,7 @@ interface ProgramDao {
 interface WorkoutDao {
     @Query("SELECT * FROM workout_sessions WHERE profileId = :pid AND status = 'ACTIVE' ORDER BY startedAt DESC LIMIT 1") fun observeActive(pid: Long): Flow<WorkoutSessionEntity?>
     @Query("SELECT * FROM workout_sessions WHERE status = 'ACTIVE' ORDER BY startedAt DESC LIMIT 1") suspend fun anyActive(): WorkoutSessionEntity?
+    @Query("SELECT * FROM workout_sessions WHERE profileId = :pid AND status = 'ACTIVE' ORDER BY startedAt DESC LIMIT 1") suspend fun activeFor(pid: Long): WorkoutSessionEntity?
     @Query("SELECT * FROM workout_sessions WHERE id = :id") suspend fun get(id: Long): WorkoutSessionEntity?
     @Query("SELECT * FROM workout_sessions WHERE id = :id") fun observe(id: Long): Flow<WorkoutSessionEntity?>
     @Query("SELECT * FROM workout_sessions WHERE profileId = :pid AND status = 'COMPLETED' ORDER BY startedAt DESC") fun observeCompleted(pid: Long): Flow<List<WorkoutSessionEntity>>

@@ -121,7 +121,7 @@ fun ProgressScreen(nav: NavHostController) {
             } else {
                 item {
                     val hard = hardSets(period)
-                    val vol = volumeKg(period)
+                    val vol = volumeKg(period, lib)
                     val adh = schedule?.let { adherence(it.sessions, from, today, today) }
                     Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
@@ -199,7 +199,7 @@ fun ProgressScreen(nav: NavHostController) {
                                 0 -> AnalyticsEngine.e1rmTrend(period, exId, gymId)
                                 1 -> AnalyticsEngine.topWeightTrend(period, exId, gymId)
                                 2 -> AnalyticsEngine.repsTrend(scoped, exId)
-                                else -> AnalyticsEngine.exerciseVolumeTrend(scoped, exId)
+                                else -> AnalyticsEngine.exerciseVolumeTrend(scoped, exId, lib)
                             }
                             val unit = when (metricIdx) { 2 -> "rip."; else -> "kg" }
                             LineChart(pts.map { ChartPoint(it.epochDay, it.value) }, unit = unit)

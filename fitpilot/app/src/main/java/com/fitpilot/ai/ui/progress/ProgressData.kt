@@ -49,7 +49,7 @@ internal fun List<Point>.dailyMeans(): List<Point> =
 internal fun List<SessionSummary>.inRange(fromDay: Long, toDay: Long): List<SessionSummary> = filter { it.dateEpochDay in fromDay..toDay }
 
 internal fun hardSets(list: List<SessionSummary>): Int = list.sumOf { s -> s.sets.count { AnalyticsEngine.isHardSet(it) } }
-internal fun volumeKg(list: List<SessionSummary>): Double = list.sumOf { s -> s.sets.sumOf { AnalyticsEngine.setVolume(it) } }
+internal fun volumeKg(list: List<SessionSummary>, library: com.fitpilot.engine.library.ExerciseLibrary? = null): Double = list.sumOf { s -> s.sets.sumOf { AnalyticsEngine.setVolume(it, library) } }
 
 /** Scheduled (non-rest, non-cancelled) sessions of the active program in a day range. */
 internal fun plannedIn(scheduled: List<ScheduledSessionEntity>, fromDay: Long, toDay: Long): List<ScheduledSessionEntity> =

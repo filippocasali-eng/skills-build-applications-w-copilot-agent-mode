@@ -60,7 +60,7 @@ fun HistoryScreen(nav: NavHostController) {
             items(sessions, key = { it.id }) { s ->
                 val sets = bySession[s.id].orEmpty()
                 val work = sets.filter { !it.isWarmup }
-                val volume = sets.sumOf { AnalyticsEngine.setVolume(it.toRecord()) }
+                val volume = sets.sumOf { AnalyticsEngine.setVolume(it.toRecord(), c.repo.library.value) }
                 val day = Instant.ofEpochMilli(s.startedAt).atZone(c.repo.zone()).toLocalDate().toEpochDay()
                 SectionCard(title = s.templateName, onClick = { nav.go(Routes.sessionDetail(s.id)) }) {
                     Text(fmtDay(day, "EEEE d MMMM yyyy"), style = MaterialTheme.typography.bodyMedium)
@@ -102,7 +102,7 @@ fun SessionDetailScreen(nav: NavHostController, sessionId: Long) {
             val plan = Codec.plannedList(s.planJson)
             val day = Instant.ofEpochMilli(s.startedAt).atZone(c.repo.zone()).toLocalDate().toEpochDay()
             val work = sets.filter { !it.isWarmup }
-            val volume = sets.sumOf { AnalyticsEngine.setVolume(it.toRecord()) }
+            val volume = sets.sumOf { AnalyticsEngine.setVolume(it.toRecord(), c.repo.library.value) }
             item {
                 SectionCard(title = s.templateName) {
                     Text(fmtDay(day, "EEEE d MMMM yyyy"), style = MaterialTheme.typography.bodyMedium)

@@ -42,7 +42,15 @@ object AnalyticsEngine {
 
     fun isHardSet(s: SetRecord) = !s.isWarmup && s.completed && (s.rir == null || s.rir <= 4)
 
-    fun setVolume(s: SetRecord): Double = if (!s.isWarmup && s.completed && s.weightKg != null && s.reps != null) s.weightKg * s.reps else 0.0
+    /**
+     * Lifted load × reps. Assisted exercises store the assistance (more = easier) in weightKg: it is not a lifted load,
+     * so it never counts as volume. Without the library the assisted check cannot be made: pass it wherever available.
+     */
+    fun setVolume(s: SetRecord, library: ExerciseLibrary? = null): Double {
+        if (s.isWarmup || !s.completed || s.weightKg == null || s.reps == null) return 0.0
+        if (library?.get(s.exerciseId)?.logging == LoggingMode.ASSISTED_REPS) return 0.0
+        return s.weightKg * s.reps
+    }
 
     fun weekStart(epochDay: Long): Long = LocalDate.ofEpochDay(epochDay).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).toEpochDay()
 
@@ -60,7 +68,7 @@ object AnalyticsEngine {
     fun weekly(sessions: List<SessionSummary>, library: ExerciseLibrary): List<WeekStats> =
         sessions.groupBy { weekStart(it.dateEpochDay) }.toSortedMap().map { (ws, list) ->
             val sets = list.flatMap { it.sets }
-            WeekStats(ws, list.size, sets.count { isHardSet(it) }, sets.sumOf { setVolume(it) }, list.sumOf { it.durationMinutes }, setsPerMuscle(sets, library))
+            WeekStats(ws, list.size, sets.count { isHardSet(it) }, sets.sumOf { setVolume(it, library) }, list.sumOf { it.durationMinutes }, setsPerMuscle(sets, library))
         }
 
     fun groupDistribution(sessions: List<SessionSummary>, library: ExerciseLibrary): Map<MuscleGroup, Double> {
@@ -89,9 +97,9 @@ object AnalyticsEngine {
                 ?.let { Point(s.dateEpochDay, it.sum().toDouble()) }
         }
 
-    fun exerciseVolumeTrend(sessions: List<SessionSummary>, exerciseId: String): List<Point> =
+    fun exerciseVolumeTrend(sessions: List<SessionSummary>, exerciseId: String, library: ExerciseLibrary? = null): List<Point> =
         sessions.sortedBy { it.dateEpochDay }.mapNotNull { s ->
-            val v = s.sets.filter { it.exerciseId == exerciseId }.sumOf { setVolume(it) }
+            val v = s.sets.filter { it.exerciseId == exerciseId }.sumOf { setVolume(it, library) }
             if (v > 0) Point(s.dateEpochDay, v) else null
         }
 
@@ -176,8 +184,8 @@ object AnalyticsEngine {
         val prevHard = previous.sumOf { s -> s.sets.count { isHardSet(it) } }
         if (current.isNotEmpty()) {
             obs += "Serie allenanti: $hard" + if (prevHard > 0) " (${pct(hard.toDouble(), prevHard.toDouble())} rispetto al periodo precedente)." else "."
-            val vol = current.sumOf { s -> s.sets.sumOf { setVolume(it) } }
-            val pvol = previous.sumOf { s -> s.sets.sumOf { setVolume(it) } }
+            val vol = current.sumOf { s -> s.sets.sumOf { setVolume(it, library) } }
+            val pvol = previous.sumOf { s -> s.sets.sumOf { setVolume(it, library) } }
             obs += "Volume totale: ${fmt((vol).roundToInt().toDouble())} kg" + if (pvol > 0) " (${pct(vol, pvol)})." else "."
             obs += "Durata media: ${current.map { it.durationMinutes }.average().roundToInt()} minuti."
         }
