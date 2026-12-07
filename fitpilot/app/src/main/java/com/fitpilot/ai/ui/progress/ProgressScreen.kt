@@ -57,6 +57,7 @@ import com.fitpilot.ai.ui.rememberActivePid
 import com.fitpilot.ai.ui.rememberContainer
 import com.fitpilot.ai.ui.theme.Spacing
 import com.fitpilot.ai.ui.components.SectionHeader
+import com.fitpilot.ai.ui.components.ShortcutGrid
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
@@ -103,6 +104,16 @@ fun ProgressScreen(nav: NavHostController) {
             contentPadding = PaddingValues(start = Spacing.l, end = Spacing.l, top = padding.calculateTopPadding() + Spacing.l, bottom = padding.calculateBottomPadding() + Spacing.l),
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
+            item {
+                ShortcutGrid(listOf<Triple<androidx.compose.ui.graphics.vector.ImageVector, String, () -> Unit>>(
+                    Triple(FitIcons.Trophy, "Record personali") { nav.go(Routes.RECORDS) },
+                    Triple(FitIcons.Muscle, "Mappa muscolare") { nav.go(Routes.MUSCLE_MAP) },
+                    Triple(FitIcons.Scale, "Corpo e misure") { nav.go(Routes.BODY) },
+                    Triple(FitIcons.Camera, "Foto progressi") { nav.go(Routes.PHOTOS) },
+                    Triple(FitIcons.Share, "Report") { nav.go(Routes.REPORT) },
+                    Triple(FitIcons.Flame, "Nutrizione") { nav.go(Routes.NUTRITION) },
+                ))
+            }
             item { SegmentedChoice(PERIOD_WEEKS.map { "$it settimane" }, periodIdx, { periodIdx = it }) }
 
             if (period.isEmpty()) {
@@ -273,30 +284,6 @@ fun ProgressScreen(nav: NavHostController) {
                 }
             }
 
-            item { SectionHeader("Approfondimenti") }
-            item {
-                val links = listOf(
-                    Triple("Mappa muscolare", "Serie per muscolo e recupero stimato", FitIcons.Muscle) to Routes.MUSCLE_MAP,
-                    Triple("Corpo e misure", "Peso, circonferenze e andamento", FitIcons.Scale) to Routes.BODY,
-                    Triple("Record personali", "Massimali, 1RM stimati e volume", FitIcons.Trophy) to Routes.RECORDS,
-                    Triple("Foto progressi", "Private sul dispositivo, con confronto", FitIcons.Camera) to Routes.PHOTOS,
-                    Triple("Report", "Riepilogo settimanale e mensile", FitIcons.Share) to Routes.REPORT,
-                    Triple("Nutrizione", "Diario, calorie e macronutrienti", FitIcons.Flame) to Routes.NUTRITION,
-                )
-                Column(Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
-                    links.forEachIndexed { i, (t, route) ->
-                        ListItem(
-                            leadingContent = { Icon(t.third, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-                            headlineContent = { Text(t.first, style = MaterialTheme.typography.titleSmall) },
-                            supportingContent = { Text(t.second, style = MaterialTheme.typography.bodySmall) },
-                            trailingContent = { Icon(FitIcons.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-                            colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-                            modifier = Modifier.clickable { nav.go(route) },
-                        )
-                        if (i < links.size - 1) HorizontalDivider(Modifier.padding(horizontal = Spacing.l), color = MaterialTheme.colorScheme.outlineVariant)
-                    }
-                }
-            }
         }
     }
 }

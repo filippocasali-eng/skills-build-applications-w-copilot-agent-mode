@@ -231,6 +231,7 @@ private fun NextStepCard(p: TodayPlan, firstEver: Boolean, doneToday: Boolean, c
                 style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
             )
             Text(p.template.name, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
+            SessionStrip(p)
             Text(listOfNotNull(
                 "${p.exercises.size} esercizi", "circa $estimated min",
                 p.weekPlan?.let { "settimana ${it.week}" },
@@ -269,13 +270,15 @@ private fun TimeAvailable(selected: Int?, fullMinutes: Int, onSelect: (Int?) -> 
             "Tempo disponibile: " + (selected?.let { "$it min" } ?: "seduta completa (circa $fullMinutes min)"),
             style = MaterialTheme.typography.titleSmall,
         )
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-            FilterChip(selected = selected == null, onClick = { haptics.tick(); onSelect(null) }, label = { Text("Completa") }, modifier = Modifier.heightIn(min = 48.dp))
+        FlowRowCompat {
+            FilterChip(selected = selected == null, onClick = { haptics.tick(); onSelect(null) }, label = { Text("Completa") },
+                leadingIcon = { Icon(FitIcons.Timer, null, Modifier.size(18.dp)) }, modifier = Modifier.padding(end = Spacing.s).heightIn(min = 48.dp))
             listOf(20, 30, 45, 60).forEach { m ->
-                FilterChip(selected = selected == m, onClick = { haptics.tick(); onSelect(if (selected == m) null else m) }, label = { Text("$m min") }, modifier = Modifier.heightIn(min = 48.dp))
+                FilterChip(selected = selected == m, onClick = { haptics.tick(); onSelect(if (selected == m) null else m) }, label = { Text("$m min") },
+                    modifier = Modifier.padding(end = Spacing.s).heightIn(min = 48.dp))
             }
         }
-        Text("La scelta viene ricordata per le prossime sedute; gli esercizi principali restano.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Scelta ricordata; gli esercizi principali restano.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -296,9 +299,9 @@ private fun ExercisePreview(nav: NavHostController, p: TodayPlan) {
                         .padding(horizontal = Spacing.m, vertical = Spacing.s).semantics(mergeDescendants = true) {},
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    com.fitpilot.ai.ui.media.ExerciseThumb(pe.exerciseId, 48.dp) {
-                        Box(Modifier.size(48.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
-                            Text("${i + 1}", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    com.fitpilot.ai.ui.media.ExerciseThumb(pe.exerciseId, 60.dp, pattern = ex?.pattern) {
+                        Box(Modifier.size(60.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
+                            Icon(FitIcons.Dumbbell, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
                     Spacer(Modifier.width(Spacing.m))
@@ -309,13 +312,39 @@ private fun ExercisePreview(nav: NavHostController, p: TodayPlan) {
                         Text(repsLabel(pe, ex?.isTimed == true) + load, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
-                if (i < shown.size - 1) HorizontalDivider(Modifier.padding(start = 76.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                if (i < shown.size - 1) HorizontalDivider(Modifier.padding(start = 88.dp), color = MaterialTheme.colorScheme.outlineVariant)
             }
         }
         if (p.exercises.size > 3) TextButton(onClick = { all = !all }, modifier = Modifier.heightIn(min = 48.dp)) {
+            Icon(if (all) FitIcons.ChevronUp else FitIcons.ChevronDown, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp))
             Text(if (all) "Mostra meno" else "Vedi tutti e ${p.exercises.size} gli esercizi")
         }
-        TextButton(onClick = { nav.go(Routes.PROGRAM) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Perché questi esercizi?") }
+        TextButton(onClick = { nav.go(Routes.PROGRAM) }, modifier = Modifier.heightIn(min = 48.dp)) {
+            Icon(FitIcons.Info, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Perché questi esercizi?")
+        }
+    }
+}
+
+/** Pictures of the first exercises of the session, so Today shows at a glance what will be trained. */
+@Composable
+private fun SessionStrip(p: TodayPlan) {
+    val c = rememberContainer()
+    val lib by c.repo.library.collectAsState()
+    val first = p.exercises.take(4)
+    if (first.isEmpty()) return
+    Row(Modifier.fillMaxWidth().padding(vertical = Spacing.xs).semantics(mergeDescendants = true) {
+        contentDescription = "Esercizi: " + first.joinToString { lib[it.exerciseId]?.nameIt ?: it.exerciseId }
+    }, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+        first.forEach { pe ->
+            Box(Modifier.weight(1f).aspectRatio(1f)) {
+                com.fitpilot.ai.ui.media.ExerciseTile(pe.exerciseId, lib[pe.exerciseId]?.pattern, Modifier.fillMaxSize()) {
+                    Box(Modifier.fillMaxSize().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
+                        Icon(FitIcons.Dumbbell, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+        }
+        repeat(4 - first.size) { Spacer(Modifier.weight(1f)) }
     }
 }
 

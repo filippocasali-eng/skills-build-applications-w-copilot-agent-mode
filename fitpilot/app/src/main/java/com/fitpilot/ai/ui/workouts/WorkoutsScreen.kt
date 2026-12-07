@@ -129,25 +129,15 @@ fun WorkoutsScreen(nav: NavHostController) {
                 }
             }
 
-            if (program != null) item {
-                FlowRowCompat {
-                    TextButton(onClick = { nav.go(Routes.PROFILE_EDIT) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Modifica giorni e obiettivi") }
-                    TextButton(onClick = { nav.go(Routes.GYMS) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Modifica attrezzatura") }
-                }
-            }
-
             item {
-                FlowRowCompat {
-                    OutlinedButton(onClick = { nav.go(Routes.CALENDAR) }) {
-                        Icon(FitIcons.Calendar, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("Calendario")
-                    }
-                    OutlinedButton(onClick = { nav.go(Routes.HISTORY) }) {
-                        Icon(com.fitpilot.ai.ui.theme.FitIcons.History, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("Storico")
-                    }
-                    OutlinedButton(onClick = { nav.go(Routes.library()) }) {
-                        Icon(FitIcons.Book, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("Libreria esercizi")
-                    }
-                }
+                ShortcutGrid(listOfNotNull<Triple<androidx.compose.ui.graphics.vector.ImageVector, String, () -> Unit>>(
+                    Triple(FitIcons.Calendar, "Calendario") { nav.go(Routes.CALENDAR) },
+                    Triple(com.fitpilot.ai.ui.theme.FitIcons.History, "Storico") { nav.go(Routes.HISTORY) },
+                    Triple(FitIcons.Book, "Libreria esercizi") { nav.go(Routes.library()) },
+                    if (program != null) Triple(FitIcons.Info, "Programma") { nav.go(Routes.PROGRAM) } else null,
+                    if (program != null) Triple(FitIcons.Edit, "Giorni e obiettivi") { nav.go(Routes.PROFILE_EDIT) } else null,
+                    if (program != null) Triple(FitIcons.Dumbbell, "Attrezzatura") { nav.go(Routes.GYMS) } else null,
+                ))
             }
 
             item {

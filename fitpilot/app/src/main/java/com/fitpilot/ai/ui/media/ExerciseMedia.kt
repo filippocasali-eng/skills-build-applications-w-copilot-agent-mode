@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.util.LruCache
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -14,6 +15,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -103,19 +105,80 @@ private fun rememberFrameBitmap(path: String, targetPx: Int): ImageBitmap? {
 }
 
 /**
- * Small square thumbnail (first frame). Renders nothing when the exercise has no approved image, so callers never
- * show an empty box; pass [fallback] to draw something else (e.g. initials) in that case.
+ * Square image of an exercise that is never empty: the first approved frame when there is one, otherwise the schematic
+ * pictogram of its movement pattern (when [pattern] is given) or [fallback].
  */
 @Composable
-fun ExerciseThumb(exerciseId: String, size: Dp = 48.dp, fallback: (@Composable () -> Unit)? = null) {
+fun ExerciseThumb(
+    exerciseId: String, size: Dp = 48.dp,
+    pattern: com.fitpilot.engine.model.MovementPattern? = null,
+    fallback: (@Composable () -> Unit)? = null,
+) {
+    ExerciseTile(exerciseId, pattern, Modifier.size(size), corner = if (size >= 64.dp) 16.dp else 12.dp, fallback = fallback)
+}
+
+/** Like [ExerciseThumb] but sized by [modifier] (e.g. weight + aspectRatio in a row of tiles). */
+@Composable
+fun ExerciseTile(
+    exerciseId: String, pattern: com.fitpilot.engine.model.MovementPattern?, modifier: Modifier,
+    corner: Dp = 16.dp, fallback: (@Composable () -> Unit)? = null,
+) {
     val frames = rememberExerciseFrames(exerciseId)
-    if (frames.isEmpty()) { fallback?.invoke(); return }
-    val bmp = rememberFrameBitmap(frames.first().path, 192)
+    if (frames.isEmpty() && pattern == null) { fallback?.invoke(); return }
     Box(
-        Modifier.size(size).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest),
+        modifier.clip(RoundedCornerShape(corner)).background(MaterialTheme.colorScheme.surfaceContainerHighest),
         contentAlignment = Alignment.Center,
     ) {
-        bmp?.let { Image(it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+        if (frames.isNotEmpty()) {
+            val bmp = rememberFrameBitmap(frames.first().path, 256)
+            bmp?.let { Image(it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+        } else if (pattern != null) {
+            com.fitpilot.ai.ui.library.ExercisePictogram(pattern, Modifier.padding(6.dp))
+        }
+    }
+}
+
+/**
+ * Large picture of the exercise for the workout screen: positions A and B side by side, each labelled, tap to open
+ * the instructions. Without approved frames it shows the movement pictogram, labelled as a schematic drawing.
+ */
+@Composable
+fun ExerciseHeroImage(
+    exerciseId: String, exerciseName: String, pattern: com.fitpilot.engine.model.MovementPattern,
+    onClick: () -> Unit, modifier: Modifier = Modifier,
+) {
+    val frames = rememberExerciseFrames(exerciseId)
+    val shape = RoundedCornerShape(20.dp)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        if (frames.isEmpty()) {
+            Box(
+                Modifier.fillMaxWidth().height(150.dp).clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                    .clickable(onClickLabel = "Come si esegue", onClick = onClick),
+                contentAlignment = Alignment.Center,
+            ) { com.fitpilot.ai.ui.library.ExercisePictogram(pattern, Modifier.padding(10.dp)) }
+            Text("Schema del movimento (non una foto) · tocca per le istruzioni", style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            return@Column
+        }
+        Row(Modifier.fillMaxWidth().clickable(onClickLabel = "Come si esegue", onClick = onClick), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            frames.take(2).forEach { f ->
+                Box(
+                    Modifier.weight(1f).aspectRatio(1f).clip(shape).background(Color.White)
+                        .semantics { contentDescription = "$exerciseName, ${f.label}" },
+                ) {
+                    val bmp = rememberFrameBitmap(f.path, 512)
+                    bmp?.let { Image(it, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize()) }
+                    Text(
+                        if (f.phase == "start") "A" else "B",
+                        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.align(Alignment.TopStart).padding(8.dp)
+                            .clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.primary).padding(horizontal = 8.dp, vertical = 2.dp),
+                    )
+                }
+            }
+        }
+        Text("A e B: le due posizioni del movimento · $REPDB_ATTRIBUTION", style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
     }
 }
 

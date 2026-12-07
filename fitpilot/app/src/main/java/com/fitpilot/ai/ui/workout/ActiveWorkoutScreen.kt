@@ -266,12 +266,10 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
                             Text("Serie completata", style = MaterialTheme.typography.titleLarge)
                         }
                     }
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                        TextButton({ showPain = true }, Modifier.heightIn(min = 48.dp)) { Text("Avverto dolore", color = MaterialTheme.colorScheme.error) }
-                        TextButton({ showLessTime = true }, Modifier.heightIn(min = 48.dp)) { Text("Ho meno tempo") }
-                        Spacer(Modifier.weight(1f))
-                        OutlinedButton(onClick = { showFinish = true }, modifier = Modifier.heightIn(min = 48.dp),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)) { Text("Termina") }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                        ActionTile(FitIcons.Warning, "Avverto dolore", { showPain = true }, Modifier.weight(1f), tint = MaterialTheme.colorScheme.error, compact = true)
+                        ActionTile(FitIcons.Timer, "Ho meno tempo", { showLessTime = true }, Modifier.weight(1f), compact = true)
+                        ActionTile(FitIcons.CheckCircle, "Termina", { showFinish = true }, Modifier.weight(1f), tint = MaterialTheme.colorScheme.onSurface, compact = true)
                     }
                 }
             }
@@ -560,44 +558,65 @@ private fun LogPanel(ex: Exercise, input: SetInput, gym: Gym?) {
 
 private fun fmtTime(sec: Int): String = if (sec >= 60) "%d:%02d".format(sec / 60, sec % 60) else "$sec s"
 
-/** Name, planned work, set counter, last time (full date) and the three links; the expandable thumbnail opens "Come si esegue". */
+/** Big A/B picture (or movement pictogram), name, set counter, today's target, last time, and three icon actions. */
 @Composable
 private fun ExerciseHeader(
     pe: PlannedExercise, ex: Exercise, setNumber: Int, side: String, prev: PrevPerf?, rec: Recommendation?,
     onHowTo: () -> Unit, onSwap: () -> Unit, onDetails: () -> Unit,
 ) {
     val mode = SetModes.mode(ex)
-    val unit = if (ex.isTimed) "secondi" else if (ex.unilateral) "ripetizioni per lato" else "ripetizioni"
+    val unit = if (ex.isTimed) "secondi" else if (ex.unilateral) "rip. per lato" else "rip."
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.clickable(onClickLabel = "Come si esegue", onClick = onHowTo)) {
-                com.fitpilot.ai.ui.media.ExerciseThumb(ex.id, 72.dp)
+        com.fitpilot.ai.ui.media.ExerciseHeroImage(ex.id, ex.nameIt, ex.pattern, onClick = onHowTo)
+        Text(ex.nameIt, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            Surface(color = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary, shape = RoundedCornerShape(12.dp)) {
+                Text(
+                    "Serie ${setNumber.coerceAtMost(maxOf(pe.sets, setNumber))} di ${pe.sets}" + if (ex.unilateral) (if (side == "R") " · destro" else " · sinistro") else "",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                )
             }
-            if (com.fitpilot.ai.ui.media.rememberExerciseFrames(ex.id).isNotEmpty()) Spacer(Modifier.width(Spacing.m))
-            Column(Modifier.weight(1f)) {
-                Text(ex.nameIt, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
-                Text("${pe.sets} serie · ${pe.repMin}–${pe.repMax} $unit", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            Text("${pe.repMin}–${pe.repMax} $unit", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Text(
-            "Serie ${setNumber.coerceAtMost(maxOf(pe.sets, setNumber))} di ${pe.sets}" + if (ex.unilateral) (if (side == "R") " · lato destro" else " · lato sinistro") else "",
-            style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        )
-        val last = prev?.sets?.filter { !it.isWarmup }.orEmpty()
-        Text(
-            if (prev != null && last.isNotEmpty()) "Ultima volta (${fmtDay(prev.epochDay, "EEEE d MMMM yyyy")}): " + last.joinToString(", ") { setText(it, mode) }
-            else "Prima volta con questo esercizio: scegli un carico con cui completi le ripetizioni con margine.",
-            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
         rec?.takeIf { mode == SetMode.LOAD_REPS || mode == SetMode.ASSISTED_LOAD }?.let { r ->
-            Text("Suggerito oggi: " + (r.weightKg?.let { (if (mode == SetMode.ASSISTED_LOAD) "assistenza " else "") + fmtKg(it) + loadSuffix(ex) + " × " } ?: "") +
-                "${r.targetReps} · ${r.action.labelIt.lowercase()}", style = MaterialTheme.typography.titleSmall)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(FitIcons.Bolt, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(6.dp))
+                Text("Suggerito oggi: " + (r.weightKg?.let { (if (mode == SetMode.ASSISTED_LOAD) "assistenza " else "") + fmtKg(it) + " × " } ?: "") +
+                    "${r.targetReps} · ${r.action.labelIt.lowercase()}", style = MaterialTheme.typography.titleSmall)
+            }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-            TextButton(onHowTo, Modifier.heightIn(min = 48.dp)) { Text("Come si esegue") }
-            TextButton(onSwap, Modifier.heightIn(min = 48.dp)) { Icon(FitIcons.Swap, null, Modifier.size(18.dp)); Spacer(Modifier.width(4.dp)); Text("Cambia esercizio") }
-            TextButton(onDetails, Modifier.heightIn(min = 48.dp)) { Text("Dettagli") }
+        val last = prev?.sets?.filter { !it.isWarmup }.orEmpty()
+        Row(verticalAlignment = Alignment.Top) {
+            Icon(FitIcons.History, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.width(6.dp))
+            Text(
+                if (prev != null && last.isNotEmpty()) "Ultima volta (${fmtDay(prev.epochDay, "d MMM")}): " + last.joinToString(", ") { setText(it, mode) }
+                else "Prima volta: scegli un carico che ti lasci 2–3 ripetizioni di margine.",
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            ActionTile(FitIcons.Book, "Come si esegue", onHowTo, Modifier.weight(1f))
+            ActionTile(FitIcons.Swap, "Cambia esercizio", onSwap, Modifier.weight(1f))
+            ActionTile(FitIcons.Info, "Dettagli", onDetails, Modifier.weight(1f))
+        }
+    }
+}
+
+/** Icon above a short label: used for secondary actions so they read at a glance. */
+@Composable
+private fun ActionTile(
+    icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier,
+    tint: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.primary, compact: Boolean = false,
+) {
+    Surface(onClick = onClick, color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(16.dp),
+        modifier = modifier.heightIn(min = if (compact) 56.dp else 64.dp)) {
+        Column(Modifier.padding(vertical = if (compact) 6.dp else 8.dp, horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Icon(icon, null, Modifier.size(if (compact) 20.dp else 24.dp), tint = tint)
+            Spacer(Modifier.height(if (compact) 2.dp else 4.dp))
+            Text(label, style = MaterialTheme.typography.labelMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2)
         }
     }
 }
@@ -608,7 +627,7 @@ private fun HowToSheet(ex: Exercise, onDismiss: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss) {
         LazyColumn(Modifier.padding(horizontal = Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
             item { Text("Come si esegue: ${ex.nameIt}", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() }) }
-            item { com.fitpilot.ai.ui.media.ExerciseFramesPanel(ex.id, ex.nameIt) }
+            item { com.fitpilot.ai.ui.media.ExerciseHeroImage(ex.id, ex.nameIt, ex.pattern, onClick = {}) }
             if (ex.instructions.isNotEmpty()) item {
                 Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                     ex.instructions.forEachIndexed { i, t -> Text("${i + 1}. $t", style = MaterialTheme.typography.bodyLarge) }
@@ -767,12 +786,18 @@ private fun SwapSheet(ex: Exercise, ctx: GymContext?, inSession: Set<String>, on
             result.candidates.forEach { cand ->
                 item {
                     SectionCard(onClick = { onPick(cand.exercise, reason.labelIt.lowercase()) }) {
-                        Text(cand.exercise.nameIt, style = MaterialTheme.typography.titleMedium)
-                        Text(cand.why, style = MaterialTheme.typography.bodySmall)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            com.fitpilot.ai.ui.media.ExerciseThumb(cand.exercise.id, 64.dp, pattern = cand.exercise.pattern)
+                            Spacer(Modifier.width(Spacing.m))
+                            Column(Modifier.weight(1f)) {
+                                Text(cand.exercise.nameIt, style = MaterialTheme.typography.titleMedium)
+                                Text(cand.why, style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
                     }
                 }
             }
-            item { OutlinedButton(onLibrary, Modifier.fillMaxWidth()) { Text("Cerca nella libreria") } }
+            item { OutlinedButton(onLibrary, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Icon(FitIcons.Search, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Cerca nella libreria") } }
             item { Spacer(Modifier.height(Spacing.xxl)) }
         }
     }

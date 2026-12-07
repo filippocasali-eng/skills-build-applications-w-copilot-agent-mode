@@ -104,20 +104,36 @@ fun ProfileScreen(nav: NavHostController) {
                         StatTile("Peso attuale", (currentWeight ?: p.weightKg)?.let { fmtNum(it, 1) + " kg" } ?: "—", Modifier.weight(1f),
                             hint = if (currentWeight == null) "dal profilo" else "ultima pesata")
                     }
-                    Text("Obiettivi", style = MaterialTheme.typography.titleSmall)
-                    p.goals.sortedBy { it.priority }.forEach { g ->
-                        val prio = when (g.priority) { 1 -> "Principale"; 2 -> "Secondario"; else -> "Terziario" }
-                        Text("$prio: ${g.goal.labelIt}", style = MaterialTheme.typography.bodyMedium)
-                    }
-                    Text("Esperienza: ${p.experience.labelIt}", style = MaterialTheme.typography.bodyMedium)
-                    Text("${p.daysPerWeek} giorni a settimana · ${p.sessionMinutes} minuti a seduta", style = MaterialTheme.typography.bodyMedium)
-                    Text("Palestra attiva: ${b.gym.name}" + if (settings.homeMode) " (modalità casa)" else "", style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        listOfNotNull(
+                            p.goals.minByOrNull { it.priority }?.goal?.labelIt,
+                            "${p.daysPerWeek} giorni × ${p.sessionMinutes} min",
+                            b.gym.name + if (settings.homeMode) " (casa)" else "",
+                        ).joinToString(" · "),
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     if (p.activeLimitations.isNotEmpty()) Text(
                         "Limitazioni: " + p.activeLimitations.joinToString { "${it.area.labelIt} ${it.side.labelIt} (${it.severity.labelIt.lowercase()})" },
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     TextButton(onClick = { nav.go(Routes.PROFILE_EDIT) }, modifier = Modifier.heightIn(min = 48.dp)) {
                         Icon(FitIcons.Edit, contentDescription = null); Spacer(Modifier.width(Spacing.s)); Text("Modifica profilo")
+                    }
+                }
+            }
+
+            item {
+                Column(Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
+                    ENTRIES.forEachIndexed { i, e ->
+                        ListItem(
+                            leadingContent = { Icon(e.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+                            headlineContent = { Text(e.title, style = MaterialTheme.typography.titleSmall) },
+                            supportingContent = { Text(e.subtitle, style = MaterialTheme.typography.bodySmall) },
+                            trailingContent = { Icon(com.fitpilot.ai.ui.theme.FitIcons.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+                            colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+                            modifier = Modifier.clickable { nav.go(e.route) },
+                        )
+                        if (i < ENTRIES.size - 1) HorizontalDivider(Modifier.padding(horizontal = Spacing.l), color = MaterialTheme.colorScheme.outlineVariant)
                     }
                 }
             }
@@ -190,21 +206,6 @@ fun ProfileScreen(nav: NavHostController) {
                 }
             }
 
-            item {
-                Column(Modifier.fillMaxWidth().clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
-                    ENTRIES.forEachIndexed { i, e ->
-                        ListItem(
-                            leadingContent = { Icon(e.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-                            headlineContent = { Text(e.title, style = MaterialTheme.typography.titleSmall) },
-                            supportingContent = { Text(e.subtitle, style = MaterialTheme.typography.bodySmall) },
-                            trailingContent = { Icon(com.fitpilot.ai.ui.theme.FitIcons.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-                            colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
-                            modifier = Modifier.clickable { nav.go(e.route) },
-                        )
-                        if (i < ENTRIES.size - 1) HorizontalDivider(Modifier.padding(horizontal = Spacing.l), color = MaterialTheme.colorScheme.outlineVariant)
-                    }
-                }
-            }
         }
     }
 

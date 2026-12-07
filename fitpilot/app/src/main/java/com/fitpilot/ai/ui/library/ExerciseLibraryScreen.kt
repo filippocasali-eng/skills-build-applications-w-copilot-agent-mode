@@ -193,7 +193,9 @@ private fun ExerciseRow(
     onClick: () -> Unit, onInfo: (() -> Unit)?, onFavorite: () -> Unit,
 ) {
     ElevatedCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(start = 12.dp, top = 8.dp, bottom = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.padding(start = 8.dp, top = 8.dp, bottom = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            com.fitpilot.ai.ui.media.ExerciseThumb(e.id, 64.dp, pattern = e.pattern)
+            Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(e.nameIt, style = MaterialTheme.typography.titleSmall)
                 Text(e.primaryMuscles.joinToString { it.labelIt } + " · " + e.difficulty.labelIt, style = MaterialTheme.typography.bodySmall)

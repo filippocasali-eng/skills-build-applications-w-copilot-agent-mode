@@ -374,3 +374,37 @@ fun Ring(progress: Float, modifier: Modifier = Modifier, stroke: androidx.compos
 @Composable
 fun ErrorState(message: String, onRetry: (() -> Unit)? = null) =
     EmptyState("Qualcosa non ha funzionato", message, if (onRetry != null) "Riprova" else null, onRetry, FitIcons.Warning)
+
+/** Square-ish shortcut: large icon above a short label. Used for grids of destinations so they read at a glance. */
+@Composable
+fun ShortcutTile(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    androidx.compose.material3.Surface(
+        onClick = onClick, color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp), modifier = modifier.heightIn(min = 88.dp),
+    ) {
+        Column(
+            Modifier.padding(horizontal = 6.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+        ) {
+            Box(
+                Modifier.size(44.dp).clip(androidx.compose.foundation.shape.CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) { Icon(icon, null, Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer) }
+            Spacer(Modifier.height(6.dp))
+            Text(label, style = MaterialTheme.typography.labelLarge, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2)
+        }
+    }
+}
+
+/** Grid of [ShortcutTile]s, [columns] per row. */
+@Composable
+fun ShortcutGrid(items: List<Triple<androidx.compose.ui.graphics.vector.ImageVector, String, () -> Unit>>, columns: Int = 3) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        items.chunked(columns).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { (icon, label, action) -> ShortcutTile(icon, label, action, Modifier.weight(1f)) }
+                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
+    }
+}
