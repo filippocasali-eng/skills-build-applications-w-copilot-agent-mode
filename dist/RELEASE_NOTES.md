@@ -1,3 +1,29 @@
+# FitPilot AI 1.2.0 (versionCode 10200)
+
+Si installa sopra la 1.1.0 (stessa chiave di firma, nessuna migrazione del database: i dati restano).
+
+## Più semplice
+- **3 schede**: Oggi, Piano, Progressi. Profilo e impostazioni dall'avatar in alto.
+- **Onboarding in 4 schermate**.
+- **Oggi** mostra la seduta, il tempo disponibile (Completa/20/30/45/60, ricordato), i primi esercizi con immagine e «Perché questi esercizi?».
+
+## Allenamento
+- Schermata focalizzata: «Esercizio X di N», «Serie k di n», «Ultima volta», «Suggerito oggi», «Come si esegue».
+- **Immagini degli esercizi** (Posizione A e B, RepDB, disponibili offline) per 224 esercizi; testo per gli altri.
+- Registrazione adatta all'esercizio: carico per manubrio/kettlebell o totale con bilanciere, assistenza (esclusa dal volume), elastico, tempo, trasporti con carico e distanza facoltativi, cardio con distanza, corda con salti.
+- Sforzo (RIR) facoltativo e spiegato: «Quante ripetizioni avresti potuto fare ancora?».
+- **Ho meno tempo** (10–30 minuti) riduce il resto della seduta mantenendo l'esercizio in corso; **Avverto dolore** è separato.
+- Fine seduta: «Termina e salva» oppure «Interrompi e riprendi più tardi».
+
+## Affidabilità
+- Serie registrate, annullate ed eliminate senza duplicati o numerazioni sbagliate; ripristino nella posizione originale.
+- Errori di salvataggio mostrati con un messaggio invece di chiudere l'app.
+- La seduta e il recupero sopravvivono alla chiusura forzata dell'app; funziona offline e senza permesso notifiche.
+- Una seduta attiva appartiene al proprio profilo.
+
+## Design
+- Icone Lucide (ISC) come unica famiglia; Ember & Graphite rifinito; immagine di benvenuto.
+
 # FitPilot AI 1.1.0 (versionCode 10100)
 
 Aggiornamento di design e usabilità. Si installa sopra la 1.0.0 (stessa chiave di firma, stesso database: nessuna migrazione,
