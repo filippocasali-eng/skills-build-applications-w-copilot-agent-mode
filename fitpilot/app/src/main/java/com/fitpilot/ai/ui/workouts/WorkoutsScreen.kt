@@ -54,7 +54,7 @@ fun WorkoutsScreen(nav: NavHostController) {
 
     fun startSession(name: String, exercises: List<com.fitpilot.engine.model.PlannedExercise>) {
         scope.launch {
-            if (c.workouts.active() != null) {
+            if (c.workouts.active(pid) != null) {
                 snackbar.showSnackbar("Hai già un allenamento in corso: lo riapro.")
             } else {
                 val gymId = c.repo.loadBundle(pid)?.gym?.id ?: 0L
@@ -119,13 +119,20 @@ fun WorkoutsScreen(nav: NavHostController) {
             }
 
             item {
-                Button(
+                OutlinedButton(
                     onClick = { startSession("Allenamento libero", emptyList()) },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
                 ) {
                     Icon(com.fitpilot.ai.ui.theme.FitIcons.Play, contentDescription = null)
                     Spacer(Modifier.width(Spacing.s))
                     Text("Avvia allenamento libero")
+                }
+            }
+
+            if (program != null) item {
+                FlowRowCompat {
+                    TextButton(onClick = { nav.go(Routes.PROFILE_EDIT) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Modifica giorni e obiettivi") }
+                    TextButton(onClick = { nav.go(Routes.GYMS) }, modifier = Modifier.heightIn(min = 48.dp)) { Text("Modifica attrezzatura") }
                 }
             }
 
@@ -145,9 +152,9 @@ fun WorkoutsScreen(nav: NavHostController) {
 
             item {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Le mie routine", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    Text("Le mie schede", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                     FilledTonalButton(onClick = { showNewRoutine = true }) {
-                        Icon(FitIcons.Plus, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("Nuova routine")
+                        Icon(FitIcons.Plus, contentDescription = null); Spacer(Modifier.width(6.dp)); Text("Crea una scheda")
                     }
                 }
             }

@@ -666,7 +666,7 @@ private fun ExerciseCard(
     onEdit: (SetLogEntity) -> Unit = {},
 ) {
     var editing by remember { mutableStateOf<SetLogEntity?>(null) }
-    editing?.let { e -> EditSetDialog(e, ex.isTimed, SetModes.loadOptional(mode), onDismiss = { editing = null }) { editing = null; onEdit(it) } }
+    editing?.let { e -> EditSetDialog(e, ex.isTimed, SetModes.loadOptional(SetModes.mode(ex)), onDismiss = { editing = null }) { editing = null; onEdit(it) } }
     val inc = gym?.increments ?: LoadIncrements()
     val work = sets.filter { !it.isWarmup }.sortedBy { it.completedAt }
     val warm = sets.filter { it.isWarmup }

@@ -115,12 +115,14 @@ jobs:
     name: End-to-end + screenshots on emulator
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 130
     defaults:
       run:
         working-directory: fitpilot
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -133,6 +135,13 @@ jobs:
           python3 FitPilot_Upgrade_Kit/scripts/import_exercise_media.py fetch --plan fitpilot/media/exercise_media_plan.approved.json --app-module fitpilot/app --selection approved
           python3 FitPilot_Upgrade_Kit/scripts/import_exercise_media.py publish --plan fitpilot/media/exercise_media_plan.approved.json --app-module fitpilot/app
           du -sh fitpilot/app/src/main/assets/exercise_media
+      - name: Build the previous release (1.1.0, commit b038068) for the upgrade test
+        working-directory: .
+        run: |
+          git worktree add ../prev b038068
+          (cd ../prev/fitpilot && ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest)
+          mkdir -p fitpilot/prev && cp ../prev/fitpilot/app/build/outputs/apk/debug/app-debug.apk fitpilot/prev/app-prev.apk
+          cp ../prev/fitpilot/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk fitpilot/prev/app-prev-test.apk
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -165,6 +174,37 @@ jobs:
             adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
             adb shell input keyevent 82 || true
             adb logcat -c || true
+            # Upgrade: previous version installed and used (its own E2E leaves completed + active sessions), then this
+            # version installed over it without clearing data.
+            adb install -r prev/app-prev.apk && adb install -r prev/app-prev-test.apk && timeout 900 adb shell am instrument -w -e class com.fitpilot.ai.EndToEndTest com.fitpilot.ai.debug.test/androidx.test.runner.AndroidJUnitRunner > upgrade.txt 2>&1 || true
+            adb install -r app/build/outputs/apk/debug/app-debug.apk >> upgrade.txt 2>&1 && adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk >> upgrade.txt 2>&1 || true
+            timeout 300 adb shell am instrument -w -e class com.fitpilot.ai.UpgradeVerify com.fitpilot.ai.debug.test/androidx.test.runner.AndroidJUnitRunner >> upgrade.txt 2>&1 || true
+            adb logcat -d -s FitPilotE2E:* AndroidRuntime:E > upgrade-logcat.txt || true
+            adb pull /sdcard/Android/data/com.fitpilot.ai.debug/files/screens screens/upgrade || true
+            adb shell pm clear com.fitpilot.ai.debug || true
+            # Offline + notification permission denied + backup file round trip.
+            adb logcat -c || true
+            adb shell pm revoke com.fitpilot.ai.debug android.permission.POST_NOTIFICATIONS || true
+            adb shell cmd connectivity airplane-mode enable || true
+            sleep 5
+            timeout 600 adb shell am instrument -w -e class com.fitpilot.ai.RobustnessTest com.fitpilot.ai.debug.test/androidx.test.runner.AndroidJUnitRunner > robust.txt 2>&1 || true
+            adb shell pm clear com.fitpilot.ai.debug || true
+            # Process death: session left active with a 10-minute rest, process killed, then verified on restart.
+            timeout 300 adb shell am instrument -w -e class com.fitpilot.ai.ProcessDeathSetup com.fitpilot.ai.debug.test/androidx.test.runner.AndroidJUnitRunner >> robust.txt 2>&1 || true
+            adb shell am force-stop com.fitpilot.ai.debug || true
+            sleep 3
+            timeout 300 adb shell am instrument -w -e class com.fitpilot.ai.ProcessDeathVerify com.fitpilot.ai.debug.test/androidx.test.runner.AndroidJUnitRunner >> robust.txt 2>&1 || true
+            adb shell cmd connectivity airplane-mode disable || true
+            adb logcat -d -s FitPilotE2E:* AndroidRuntime:E > robust-logcat.txt || true
+            adb pull /sdcard/Android/data/com.fitpilot.ai.debug/files/screens screens/robust || true
+            adb shell pm clear com.fitpilot.ai.debug || true
+            # Font scale 100/150/200 %, light and dark.
+            adb logcat -c || true
+            for sc in 1.0 1.5 2.0; do for th in light dark; do adb shell settings put system font_scale $sc; adb shell pm clear com.fitpilot.ai.debug; timeout 300 adb shell am instrument -w -e class com.fitpilot.ai.FontScaleShots -e scale $sc -e theme $th com.fitpilot.ai.debug.test/androidx.test.runner.AndroidJUnitRunner >> fontscale.txt 2>&1; adb pull /sdcard/Android/data/com.fitpilot.ai.debug/files/screens screens/fontscale_${sc}_${th}; done; done || true
+            adb shell settings put system font_scale 1.0
+            adb logcat -d -s FitPilotE2E:* AndroidRuntime:E > fontscale-logcat.txt || true
+            adb shell pm clear com.fitpilot.ai.debug || true
+            adb logcat -c || true
             timeout 1080 ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.fitpilot.ai.EndToEndTest || touch e2e_failed
             adb logcat -d -s FitPilotE2E:* FitPilot:* AndroidRuntime:E TestRunner:* System.err:W > e2e-logcat.txt || true
             adb shell am force-stop com.fitpilot.ai.debug || true
@@ -195,9 +235,13 @@ jobs:
           tail -20 tour.txt 2>/dev/null || true
           tail -20 usability.txt 2>/dev/null || true
           grep -h "USABILITY" usability-logcat.txt 2>/dev/null | sed 's/.*USABILITY //' | head -80 || true
+          tail -8 upgrade.txt 2>/dev/null || true
+          grep -h "ROBUST\|PROCESS_DEATH" upgrade-logcat.txt robust-logcat.txt 2>/dev/null | sed 's/.*FitPilotE2E: //' || true
+          tail -30 robust.txt 2>/dev/null || true
+          grep -h "FONTSCALE" fontscale-logcat.txt 2>/dev/null | sed 's/.*FitPilotE2E: //' || true
           cat startup.txt 2>/dev/null || true
           grep -h -E 'AndroidRuntime|Caused by|FitPilotE2E' e2e-logcat.txt 2>/dev/null | head -60 || true
-          mkdir -p out && cp smoke.txt tour.txt e2e-logcat.txt tour-logcat.txt usability.txt usability-logcat.txt startup.txt out/ 2>/dev/null || true
+          mkdir -p out && cp smoke.txt tour.txt e2e-logcat.txt tour-logcat.txt usability.txt usability-logcat.txt startup.txt upgrade.txt upgrade-logcat.txt robust.txt robust-logcat.txt fontscale.txt fontscale-logcat.txt out/ 2>/dev/null || true
           (cd screens && zip -qr ../out/screenshots.zip . ) 2>/dev/null || true
           (zip -qr out/e2e-reports.zip app/build/reports/androidTests app/build/outputs/androidTest-results) 2>/dev/null || true
       - uses: actions/upload-artifact@v4

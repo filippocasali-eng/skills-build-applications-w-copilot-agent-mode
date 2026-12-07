@@ -56,12 +56,13 @@ fun Rule.clickTextNoScroll(text: String, substring: Boolean = false) {
 
 /** Completes onboarding with synthetic data only. */
 fun Rule.completeOnboarding() {
+    // 4 screens: who you are (+ welcome), goals, when and where, limits + summary.
     waitText("FitPilot AI")
-    clickTextNoScroll("Continua")
+    onNodeWithText("Nome").performScrollTo()
     onNodeWithText("Nome").performTextReplacement("Utente Test")
+    runCatching { InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("input keyevent 111").close() }
     clickTextNoScroll("Continua")
     clickText("Ricomposizione corporea")
-    clickTextNoScroll("Continua")
     clickTextNoScroll("Continua")
     clickText("Intermedio", substring = true)
     clickTextNoScroll("Continua")

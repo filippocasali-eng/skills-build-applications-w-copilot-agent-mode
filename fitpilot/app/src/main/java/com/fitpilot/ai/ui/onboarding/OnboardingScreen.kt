@@ -46,7 +46,8 @@ fun OnboardingScreen(onDone: () -> Unit) {
     var experienceConfirmed by remember { mutableStateOf(preset == null) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    val steps = 6
+    // At most 4 screens: who you are, goals, when and where, limits + summary.
+    val steps = 4
 
     Scaffold(
         topBar = {
@@ -86,28 +87,30 @@ fun OnboardingScreen(onDone: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
             when (step) {
-                0 -> Welcome(preset != null)
-                1 -> Basics(d) { d = it }
-                2 -> Goals(d) { d = it }
-                3 -> Availability(d) { d = it }
-                4 -> ExperienceAndGym(d, gymKind, experienceConfirmed, preset != null, { d = it }, { gymKind = it }, { experienceConfirmed = it })
-                5 -> Limits(d) { d = it }
+                0 -> { Welcome(preset != null); Basics(d) { d = it } }
+                1 -> Goals(d) { d = it }
+                2 -> {
+                    Availability(d) { d = it }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    ExperienceAndGym(d, gymKind, experienceConfirmed, preset != null, { d = it }, { gymKind = it }, { experienceConfirmed = it })
+                }
+                3 -> Limits(d) { d = it }
             }
         }
     }
 }
 
 private fun validate(step: Int, d: ProfileDraft, expConfirmed: Boolean): String? = when (step) {
-    1 -> when {
+    0 -> when {
         d.name.isBlank() -> "Inserisci un nome (resta solo su questo dispositivo)."
         d.age !in 14..99 -> "Età non valida (14–99)."
         d.heightCm !in 120.0..230.0 -> "Altezza non valida (120–230 cm)."
         d.weightKg !in 35.0..250.0 -> "Peso non valido (35–250 kg)."
         else -> null
     }
-    2 -> if (d.goals.isEmpty()) "Scegli almeno un obiettivo." else null
-    3 -> if (d.preferredDays.size < d.daysPerWeek) "Seleziona almeno ${d.daysPerWeek} giorni preferiti." else null
-    4 -> if (!expConfirmed) "Conferma il tuo livello di esperienza." else null
+    1 -> if (d.goals.isEmpty()) "Scegli almeno un obiettivo." else null
+    2 -> if (d.preferredDays.size < d.daysPerWeek) "Seleziona almeno ${d.daysPerWeek} giorni preferiti."
+        else if (!expConfirmed) "Conferma il tuo livello di esperienza." else null
     else -> null
 }
 
@@ -116,11 +119,12 @@ private fun Title(text: String) = Text(text, style = MaterialTheme.typography.he
 
 @Composable
 private fun Welcome(hasPreset: Boolean) {
-    Spacer(Modifier.height(Spacing.l))
-    androidx.compose.foundation.layout.Box(
-        Modifier.size(72.dp).clip(androidx.compose.foundation.shape.RoundedCornerShape(22.dp)).background(MaterialTheme.colorScheme.primary),
-        contentAlignment = Alignment.Center,
-    ) { Icon(com.fitpilot.ai.ui.theme.FitIcons.Bolt, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(40.dp)) }
+    // Decorative intro image (only here, never in set logging): hidden from TalkBack.
+    androidx.compose.foundation.Image(
+        androidx.compose.ui.res.painterResource(com.fitpilot.ai.R.drawable.fp_welcome_equipment), contentDescription = null,
+        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+        modifier = Modifier.fillMaxWidth().aspectRatio(3f / 2f).clip(androidx.compose.foundation.shape.RoundedCornerShape(24.dp)),
+    )
     Text("FitPilot AI", style = MaterialTheme.typography.displayMedium, modifier = Modifier.semantics { heading() })
     Text("Il tuo coach di allenamento personale, offline e privato.", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     SectionCard {
@@ -138,11 +142,12 @@ private fun Welcome(hasPreset: Boolean) {
         }
     }
     if (hasPreset) InfoBanner("Ho precompilato il profilo con i dati preimpostati. Controllali e correggili nei prossimi passaggi.")
-    Text("Servono circa 2 minuti.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text("4 passaggi, circa 2 minuti.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
 private fun Basics(d: ProfileDraft, set: (ProfileDraft) -> Unit) {
+    Spacer(Modifier.height(Spacing.s))
     Title("Chi sei")
     OutlinedTextField(d.name, { set(d.copy(name = it.take(40))) }, label = { Text("Nome") }, singleLine = true, modifier = Modifier.fillMaxWidth())
     SegmentedChoice(Sex.entries.map { it.labelIt }, Sex.entries.indexOf(d.sex), { set(d.copy(sex = Sex.entries[it])) })

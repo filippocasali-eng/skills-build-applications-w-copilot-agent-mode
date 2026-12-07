@@ -304,7 +304,7 @@ private fun ExercisePreview(nav: NavHostController, p: TodayPlan) {
                     Spacer(Modifier.width(Spacing.m))
                     Column(Modifier.weight(1f)) {
                         Text(ex?.nameIt ?: pe.exerciseId, style = MaterialTheme.typography.bodyLarge, maxLines = 2)
-                        val load = rec?.weightKg?.takeIf { ex?.logging == com.fitpilot.engine.model.LoggingMode.WEIGHT_REPS && ex.loadType != com.fitpilot.engine.model.LoadType.BODYWEIGHT }
+                        val load = rec?.weightKg?.takeIf { ex?.logging == com.fitpilot.engine.model.LoggingMode.WEIGHT_REPS && ex?.loadType != com.fitpilot.engine.model.LoadType.BODYWEIGHT }
                             ?.let { " · " + fmtKg(it) + loadSuffix(ex?.loadType) }.orEmpty()
                         Text(repsLabel(pe, ex?.isTimed == true) + load, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
