@@ -174,10 +174,18 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
             val inSuperset = pe.supersetGroup != null && groupNext >= 0
             val prevIndex = index
             // One tap = one set written (set number computed inside the transaction) + rest started. The rest never logs anything by itself.
-            val logged = try {
-                c.workouts.logNextSet(s.id, pe.exerciseId, v.weightKg, v.reps, v.durationSec, rir, drop, pain = false, side = side,
-                    restSeconds = if (drop || inSuperset) null else pe.restSeconds, distanceM = v.distanceM, note = v.note)
+            // A storage error must not crash the session: the set is reported as not saved and can be logged again.
+            val result = try {
+                runCatching {
+                    c.workouts.logNextSet(s.id, pe.exerciseId, v.weightKg, v.reps, v.durationSec, rir, drop, pain = false, side = side,
+                        restSeconds = if (drop || inSuperset) null else pe.restSeconds, distanceM = v.distanceM, note = v.note)
+                }
             } finally { logging = false }
+            if (result.isFailure) {
+                android.util.Log.w("FitPilot", "logNextSet failed", result.exceptionOrNull())
+                snackbar.showSnackbar("Serie non salvata: riprova."); return@launch
+            }
+            val logged = result.getOrNull()
             if (logged == null) { snackbar.showSnackbar("Valori non validi: controlla i campi."); return@launch }
             val (loggedId, idx) = logged
             launch {
@@ -390,13 +398,14 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
         scope.launch {
             // Persistence runs in the application scope: a rotation or back press during "finish" cannot cancel it half way.
             val summary = c.appScope.async {
-                val r = c.workouts.finish(s.id, rpe, notes.ifBlank { s.notes }, safety)
-                WorkoutService.stop(appCtx)
-                StartWorkoutWidget.refresh(appCtx)
+                val r = runCatching { c.workouts.finish(s.id, rpe, notes.ifBlank { s.notes }, safety) }
+                    .onFailure { android.util.Log.w("FitPilot", "finish failed", it) }.getOrNull()
+                if (r != null) { WorkoutService.stop(appCtx); StartWorkoutWidget.refresh(appCtx) }
                 if (r != null && hc) c.db.workouts().get(s.id)?.let { e -> runCatching { c.health.writeWorkout(e.id, e.templateName, e.startedAt, e.endedAt ?: e.startedAt) } }
                 r
             }.await()
             if (summary != null) nav.go(Routes.workoutSummary(summary.sessionId)) { popUpTo(Routes.TODAY) }
+            else if (c.workouts.active(pid)?.id == s.id) snackbar.showSnackbar("Non è stato possibile chiudere l'allenamento: le serie sono salvate, riprova.")
         }
     }
 }
