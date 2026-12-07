@@ -1,0 +1,323 @@
+exercise_id,nome,plan_eligible,core,provider_id,mapping_status,visual_review,release_approved
+barbell_bench_press,Panca piana con bilanciere,True,True,bench-press,normalized_title_candidate,identity_sample_inspected_not_technique_certified,False
+incline_barbell_bench_press,Panca inclinata con bilanciere,True,False,incline-bench-press,normalized_title_candidate,pending,False
+decline_barbell_bench_press,Panca declinata con bilanciere,True,False,decline-bench-press-barbell,normalized_title_candidate,pending,False
+close_grip_bench_press,Panca piana presa stretta,True,False,close-grip-bench-press,normalized_title_candidate,pending,False
+dumbbell_bench_press,Panca piana con manubri,True,True,db-bench-press,normalized_title_candidate,identity_sample_inspected_not_technique_certified,False
+incline_dumbbell_press,Panca inclinata con manubri,True,True,incline-db-press,normalized_title_candidate,identity_sample_inspected_not_technique_certified,False
+decline_dumbbell_press,Panca declinata con manubri,True,False,,unresolved,pending,False
+smith_machine_bench_press,Panca piana al multipower,True,False,smith-machine-bench-press,normalized_title_candidate,pending,False
+smith_machine_incline_press,Panca inclinata al multipower,True,False,smith-machine-incline-bench-press,explicit_textual_candidate,pending,False
+machine_chest_press,Chest press alla macchina,True,False,chest-press-machine,normalized_title_candidate,pending,False
+incline_machine_chest_press,Chest press inclinata alla macchina,True,False,,unresolved,pending,False
+plate_loaded_chest_press,Chest press convergente a dischi,True,False,,unresolved,pending,False
+dumbbell_floor_press,Floor press con manubri,True,False,dumbbell-floor-press,normalized_title_candidate,pending,False
+barbell_floor_press,Floor press con bilanciere,True,False,floor-press,explicit_textual_candidate,pending,False
+dumbbell_squeeze_press,Squeeze press con manubri,True,False,,unresolved,pending,False
+standing_cable_chest_press,Chest press ai cavi in piedi,True,False,cable-chest-press,explicit_textual_candidate,pending,False
+band_chest_press,Spinta orizzontale con elastico,True,False,,unresolved,pending,False
+kettlebell_floor_press,Floor press con kettlebell,True,False,one-arm-kettlebell-floor-press,explicit_textual_candidate,pending,False
+svend_press,Svend press con disco,True,False,svend-press,normalized_title_candidate,pending,False
+single_arm_dumbbell_bench_press,Panca piana con manubrio a un braccio,True,False,single-arm-dumbbell-bench-press,normalized_title_candidate,pending,False
+dumbbell_fly,Croci su panca piana con manubri,True,False,db-fly,normalized_title_candidate,pending,False
+incline_dumbbell_fly,Croci su panca inclinata con manubri,True,False,incline-dumbbell-fly,normalized_title_candidate,pending,False
+cable_crossover,Croci ai cavi dall'alto,True,False,,unresolved,pending,False
+low_to_high_cable_fly,Croci ai cavi dal basso,True,False,,unresolved,pending,False
+pec_deck,Pectoral machine,True,False,machine-chest-fly,explicit_textual_candidate,pending,False
+flat_bench_cable_fly,Croci ai cavi su panca piana,True,False,,unresolved,pending,False
+band_chest_fly,Croci con elastico,True,False,,unresolved,pending,False
+push_up,Piegamenti sulle braccia,True,False,push-up,normalized_title_candidate,pending,False
+knee_push_up,Piegamenti sulle ginocchia,True,False,knee-push-ups,normalized_title_candidate,pending,False
+incline_push_up,Piegamenti inclinati,True,False,incline-push-ups,normalized_title_candidate,pending,False
+decline_push_up,Piegamenti declinati,True,False,decline-push-up,normalized_title_candidate,pending,False
+wide_push_up,Piegamenti a presa larga,True,False,wide-grip-push-ups,explicit_textual_candidate,pending,False
+diamond_push_up,Piegamenti a diamante,True,False,diamond-push-ups,normalized_title_candidate,pending,False
+pike_push_up,Pike push-up,True,False,pike-push-ups,normalized_title_candidate,pending,False
+wall_push_up,Piegamenti al muro,True,False,wall-push-ups,normalized_title_candidate,pending,False
+archer_push_up,Archer push-up,True,False,archer-push-ups,normalized_title_candidate,pending,False
+clap_push_up,Piegamenti esplosivi con battuta,False,False,clap-push-ups,normalized_title_candidate,pending,False
+suspension_push_up,Piegamenti al TRX,True,False,,unresolved,pending,False
+handstand_push_up,Piegamenti in verticale al muro,True,False,,unresolved,pending,False
+chest_dip,Dip alle parallele per il petto,True,False,dips,explicit_textual_candidate,pending,False
+triceps_dip,Dip alle parallele per i tricipiti,True,False,,unresolved,pending,False
+bench_dip,Dip su panca,True,False,bench-dips,normalized_title_candidate,pending,False
+assisted_dip_machine,Dip assistiti alla macchina,True,False,assisted-dips,explicit_textual_candidate,pending,False
+seated_dip_machine,Dip machine da seduti,True,False,seated-dip-machine,normalized_title_candidate,pending,False
+barbell_overhead_press,Lento avanti in piedi con bilanciere,True,True,ohp,normalized_title_candidate,identity_sample_inspected_not_technique_certified,False
+behind_the_neck_press,Lento dietro con bilanciere,True,False,behind-the-neck-press,normalized_title_candidate,pending,False
+seated_dumbbell_shoulder_press,Lento con manubri da seduto,True,True,seated-db-press,normalized_title_candidate,identity_sample_inspected_not_technique_certified,False
+arnold_press,Arnold press,True,False,arnold-press,normalized_title_candidate,pending,False
+machine_shoulder_press,Shoulder press alla macchina,True,False,machine-shoulder-press,normalized_title_candidate,pending,False
+smith_machine_shoulder_press,Lento al multipower,True,False,smith-machine-shoulder-press,normalized_title_candidate,pending,False
+kettlebell_overhead_press,Lento con kettlebell a un braccio,True,False,one-arm-kettlebell-shoulder-press,explicit_textual_candidate,pending,False
+kettlebell_bottoms_up_press,Bottoms-up press con kettlebell,True,False,one-arm-kettlebell-bottoms-up-press,explicit_textual_candidate,pending,False
+push_press,Push press con bilanciere,True,False,push-press,explicit_textual_candidate,pending,False
+landmine_press,Landmine press,True,False,landmine-press,normalized_title_candidate,pending,False
+band_overhead_press,Lento con elastico,True,False,banded-overhead-press,explicit_textual_candidate,pending,False
+z_press,Z press,True,False,,unresolved,pending,False
+dumbbell_lateral_raise,Alzate laterali con manubri,True,False,lateral-raise,normalized_title_candidate,pending,False
+cable_lateral_raise,Alzate laterali al cavo,True,False,cable-lateral-raise,normalized_title_candidate,pending,False
+machine_lateral_raise,Alzate laterali alla macchina,True,False,,unresolved,pending,False
+band_lateral_raise,Alzate laterali con elastico,True,False,,unresolved,pending,False
+dumbbell_front_raise,Alzate frontali con manubri,False,False,dumbbell-front-raise,normalized_title_candidate,pending,False
+plate_front_raise,Alzate frontali con disco,False,False,,unresolved,pending,False
+cable_front_raise,Alzate frontali al cavo,False,False,,unresolved,pending,False
+barbell_front_raise,Alzate frontali con bilanciere,False,False,barbell-front-raise,normalized_title_candidate,pending,False
+barbell_upright_row,Tirate al mento con bilanciere,True,False,upright-row,normalized_title_candidate,pending,False
+cable_upright_row,Tirate al mento al cavo,True,False,cable-upright-row,normalized_title_candidate,pending,False
+face_pull,Face pull al cavo,True,False,face-pull,normalized_title_candidate,pending,False
+band_pull_apart,Pull-apart con elastico,True,False,band-pull-apart,normalized_title_candidate,pending,False
+reverse_pec_deck,Croci inverse alla macchina,True,False,machine-reverse-fly,explicit_textual_candidate,pending,False
+bent_over_reverse_fly,Alzate posteriori a busto flesso con manubri,True,False,dumbbell-reverse-fly,explicit_textual_candidate,pending,False
+cable_reverse_fly,Croci inverse ai cavi,True,False,cable-reverse-fly,normalized_title_candidate,pending,False
+incline_prone_reverse_fly,Alzate posteriori su panca inclinata,True,False,,unresolved,pending,False
+prone_y_raise,Y-raise su panca inclinata,True,False,,unresolved,pending,False
+rope_triceps_pushdown,Pushdown ai cavi con corda,True,False,,unresolved,pending,False
+bar_triceps_pushdown,Pushdown ai cavi con barra,True,False,,unresolved,pending,False
+reverse_grip_pushdown,Pushdown presa inversa,True,False,,unresolved,pending,False
+overhead_cable_triceps_extension,Estensioni sopra la testa al cavo,True,False,cable-overhead-tricep-extension,normalized_title_candidate,pending,False
+ez_bar_skull_crusher,French press con bilanciere EZ,True,False,ez-bar-lying-tricep-extension,explicit_textual_candidate,pending,False
+dumbbell_skull_crusher,French press con manubri,True,False,db-skull-crusher,normalized_title_candidate,pending,False
+seated_dumbbell_overhead_extension,Estensioni sopra la testa con manubrio,True,False,seated-dumbbell-tricep-extension,explicit_textual_candidate,pending,False
+single_arm_overhead_extension,Estensione sopra la testa a un braccio,True,False,single-arm-dumbbell-overhead-tricep-extension,explicit_textual_candidate,pending,False
+dumbbell_kickback,Kickback con manubrio,True,False,,unresolved,pending,False
+cable_kickback,Kickback ai cavi per tricipiti,True,False,cable-tricep-kickback,normalized_title_candidate,pending,False
+machine_triceps_extension,Triceps machine,True,False,machine-triceps-extension,normalized_title_candidate,pending,False
+jm_press,JM press,True,False,,unresolved,pending,False
+band_triceps_pushdown,Pushdown con elastico,True,False,,unresolved,pending,False
+bodyweight_triceps_extension,Estensioni tricipiti a corpo libero,True,False,,unresolved,pending,False
+barbell_curl,Curl con bilanciere,True,False,barbell-curl,normalized_title_candidate,pending,False
+ez_bar_curl,Curl con bilanciere EZ,True,False,ez-bar-curl,normalized_title_candidate,pending,False
+dumbbell_curl,Curl con manubri,True,False,bicep-curl,explicit_textual_candidate,pending,False
+hammer_curl,Hammer curl con manubri,True,False,hammer-curl,normalized_title_candidate,pending,False
+incline_dumbbell_curl,Curl su panca inclinata,True,False,incline-db-curl,normalized_title_candidate,pending,False
+concentration_curl,Curl di concentrazione,True,False,concentration-curl,normalized_title_candidate,pending,False
+ez_bar_preacher_curl,Curl alla panca Scott con bilanciere EZ,True,False,preacher-curl,explicit_textual_candidate,pending,False
+dumbbell_preacher_curl,Curl alla panca Scott con manubrio,True,False,one-arm-dumbbell-preacher-curl,explicit_textual_candidate,pending,False
+machine_bicep_curl,Curl alla macchina,True,False,machine-bicep-curl,normalized_title_candidate,pending,False
+cable_curl,Curl al cavo basso,True,False,cable-curl,normalized_title_candidate,pending,False
+cable_rope_hammer_curl,Hammer curl al cavo con corda,True,False,cable-hammer-curl,explicit_textual_candidate,pending,False
+high_cable_curl,Curl ai cavi alti,True,False,,unresolved,pending,False
+bayesian_cable_curl,Bayesian curl al cavo,True,False,,unresolved,pending,False
+spider_curl,Spider curl,True,False,spider-curl,normalized_title_candidate,pending,False
+reverse_barbell_curl,Curl inverso con bilanciere,True,False,reverse-curl,explicit_textual_candidate,pending,False
+zottman_curl,Zottman curl,True,False,zottman-curl,normalized_title_candidate,pending,False
+barbell_drag_curl,Drag curl con bilanciere,True,False,drag-curl,explicit_textual_candidate,pending,False
+band_bicep_curl,Curl con elastico,True,False,,unresolved,pending,False
+kettlebell_curl,Curl con kettlebell,True,False,,unresolved,pending,False
+barbell_wrist_curl,Flessioni del polso con bilanciere,False,False,barbell-wrist-curl,normalized_title_candidate,pending,False
+dumbbell_reverse_wrist_curl,Estensioni del polso con manubri,False,False,db-reverse-wrist-curl,normalized_title_candidate,pending,False
+wrist_roller,Wrist roller,False,False,wrist-roller,normalized_title_candidate,pending,False
+plate_pinch,Presa a pinza con dischi,False,False,,unresolved,pending,False
+pull_up,Trazioni alla sbarra,True,True,pull-up,normalized_title_candidate,identity_sample_inspected_not_technique_certified,False
+chin_up,Trazioni presa supina,True,True,chin-ups,normalized_title_candidate,identity_sample_inspected_not_technique_certified,False
+neutral_grip_pull_up,Trazioni presa neutra,True,False,neutral-grip-pull-ups,normalized_title_candidate,pending,False
+wide_grip_pull_up,Trazioni presa larga,True,False,wide-grip-pull-ups,normalized_title_candidate,pending,False
+assisted_pull_up_machine,Trazioni alla macchina assistita,True,False,assisted-pull-ups,explicit_textual_candidate,pending,False
+band_assisted_pull_up,Trazioni assistite con elastico,True,False,band-assisted-pull-ups,normalized_title_candidate,pending,False
+negative_pull_up,Trazioni negative,True,False,negative-pull-ups,normalized_title_candidate,pending,False
+scapular_pull_up,Trazioni scapolari,True,False,scapular-pull-ups,normalized_title_candidate,pending,False
+lat_pulldown_wide_grip,Lat machine presa larga,True,True,lat-pulldown,explicit_textual_candidate,identity_sample_inspected_not_technique_certified,False
+lat_pulldown_close_neutral,Lat machine presa stretta neutra,True,False,v-bar-lat-pulldown,explicit_textual_candidate,pending,False
+lat_pulldown_reverse_grip,Lat machine presa inversa,True,False,reverse-grip-lat-pulldown,normalized_title_candidate,pending,False
+lat_pulldown_behind_neck,Lat machine dietro la nuca,True,False,behind-the-neck-lat-pulldown,normalized_title_candidate,pending,False
+single_arm_lat_pulldown,Lat machine a un braccio,True,False,one-arm-lat-pulldown,explicit_textual_candidate,pending,False
+machine_lat_pulldown,Lat machine convergente,True,False,,unresolved,pending,False
+band_lat_pulldown,Lat pulldown con elastico,True,False,,unresolved,pending,False
+straight_arm_cable_pulldown,Pulldown a braccia tese al cavo,True,False,straight-arm-pulldown,explicit_textual_candidate,pending,False
+band_straight_arm_pulldown,Pulldown a braccia tese con elastico,True,False,,unresolved,pending,False
+dumbbell_pullover,Pullover con manubrio,True,False,db-pullover,normalized_title_candidate,pending,False
+barbell_pullover,Pullover con bilanciere,True,False,barbell-pullover,normalized_title_candidate,pending,False
+machine_pullover,Pullover alla macchina,True,False,,unresolved,pending,False
+barbell_bent_over_row,Rematore con bilanciere,True,True,barbell-row,normalized_title_candidate,identity_sample_inspected_not_technique_certified,False
+barbell_underhand_row,Rematore con bilanciere presa supina,True,False,reverse-grip-bent-over-row,explicit_textual_candidate,pending,False
+pendlay_row,Pendlay row,True,False,pendlay-row,normalized_title_candidate,pending,False
+dumbbell_single_arm_row,Rematore con manubrio a un braccio,True,False,single-arm-db-row,normalized_title_candidate,pending,False
+dumbbell_bent_over_row,Rematore con due manubri,True,False,bent-over-db-row,explicit_textual_candidate,pending,False
+chest_supported_dumbbell_row,Rematore con manubri su panca inclinata,True,False,chest-supported-db-row,normalized_title_candidate,pending,False
+seal_row,Seal row,True,False,,unresolved,pending,False
+seated_cable_row,Pulley basso,True,False,seated-cable-row,normalized_title_candidate,pending,False
+seated_cable_row_wide_grip,Pulley presa larga,True,False,wide-grip-seated-cable-row,normalized_title_candidate,pending,False
+single_arm_cable_row,Rematore al cavo a un braccio,True,False,,unresolved,pending,False
+machine_chest_supported_row,Rematore alla macchina,True,False,chest-supported-machine-row,normalized_title_candidate,pending,False
+t_bar_row,Rematore T-bar,True,False,t-bar-row,normalized_title_candidate,pending,False
+chest_supported_t_bar_row,T-bar con appoggio al petto,True,False,,unresolved,pending,False
+inverted_row,Rematore inverso,True,False,inverted-row,normalized_title_candidate,pending,False
+suspension_trainer_row,Rematore al TRX,True,False,trx-row,explicit_textual_candidate,pending,False
+band_seated_row,Rematore con elastico,True,False,,unresolved,pending,False
+kettlebell_row,Rematore con kettlebell,True,False,one-arm-kettlebell-row,explicit_textual_candidate,pending,False
+meadows_row,Meadows row,True,False,,unresolved,pending,False
+smith_machine_row,Rematore al Smith machine,True,False,smith-machine-bent-over-row,explicit_textual_candidate,pending,False
+renegade_row,Rematore renegade,True,False,renegade-row,normalized_title_candidate,pending,False
+machine_high_row,Rematore alto alla macchina,True,False,,unresolved,pending,False
+barbell_shrug,Scrollate con bilanciere,True,False,shrug,normalized_title_candidate,pending,False
+dumbbell_shrug,Scrollate con manubri,True,False,db-shrug,normalized_title_candidate,pending,False
+trap_bar_shrug,Scrollate con trap bar,True,False,,unresolved,pending,False
+smith_machine_shrug,Scrollate al Smith machine,True,False,smith-machine-shrug,normalized_title_candidate,pending,False
+cable_shrug,Scrollate al cavo,True,False,,unresolved,pending,False
+back_extension_45,Hyperextension a 45 gradi,True,False,back-extension,explicit_textual_candidate,pending,False
+back_extension_90,Iperestensioni su panca romana,True,False,,unresolved,pending,False
+reverse_hyperextension_machine,Reverse hyper alla macchina,True,False,,unresolved,pending,False
+reverse_hyperextension_bench,Iperestensioni inverse su panca,True,False,,unresolved,pending,False
+superman,Superman,True,False,superman,normalized_title_candidate,pending,False
+machine_back_extension,Back extension alla macchina,True,False,machine-back-extension,explicit_textual_candidate,pending,False
+plank,Plank,True,False,plank,explicit_textual_candidate,pending,False
+high_plank,Plank a braccia tese,True,False,high-plank,normalized_title_candidate,pending,False
+side_plank,Plank laterale,True,False,side-plank,normalized_title_candidate,pending,False
+side_plank_knee,Plank laterale sulle ginocchia,True,False,,unresolved,pending,False
+plank_shoulder_tap,Plank con tocco spalla,True,False,,unresolved,pending,False
+plank_up_down,Plank su e giù,True,False,,unresolved,pending,False
+suspension_body_saw,Body saw al TRX,True,False,,unresolved,pending,False
+dead_bug,Dead bug,True,False,dead-bug,normalized_title_candidate,pending,False
+bird_dog,Bird dog,True,False,bird-dog,normalized_title_candidate,pending,False
+cable_pallof_press,Pallof press al cavo,True,False,cable-pallof-press,normalized_title_candidate,pending,False
+band_pallof_press,Pallof press con elastico,True,False,banded-pallof-press,explicit_textual_candidate,pending,False
+ab_wheel_rollout_kneeling,Ab wheel dalle ginocchia,True,False,ab-wheel-rollout,explicit_textual_candidate,pending,False
+ab_wheel_rollout_standing,Ab wheel in piedi,True,False,,unresolved,pending,False
+barbell_rollout,Rollout con bilanciere,True,False,barbell-ab-rollout,explicit_textual_candidate,pending,False
+suspension_fallout,Fallout al TRX,True,False,,unresolved,pending,False
+crunch,Crunch,True,False,crunches,normalized_title_candidate,pending,False
+bicycle_crunch,Crunch bicicletta,True,False,bicycle-crunch,normalized_title_candidate,pending,False
+reverse_crunch,Crunch inverso,True,False,reverse-crunches,normalized_title_candidate,pending,False
+decline_crunch,Crunch su panca declinata,True,False,decline-crunch,normalized_title_candidate,pending,False
+machine_crunch,Crunch alla macchina,True,False,machine-seated-crunch,explicit_textual_candidate,pending,False
+cable_crunch,Crunch al cavo,True,False,cable-crunch,explicit_textual_candidate,pending,False
+sit_up,Sit-up,True,False,sit-ups,normalized_title_candidate,pending,False
+v_up,V-up,True,False,v-ups,normalized_title_candidate,pending,False
+lying_leg_raise,Sollevamento gambe a terra,True,False,lying-leg-raise,normalized_title_candidate,pending,False
+hanging_knee_raise,Hanging knee raise,True,False,hanging-knee-raise,normalized_title_candidate,pending,False
+hanging_leg_raise,Sollevamento gambe alla sbarra,True,False,hanging-leg-raise,normalized_title_candidate,pending,False
+captains_chair_knee_raise,Knee raise alla sedia romana,True,False,captains-chair-knee-raise,normalized_title_candidate,pending,False
+toes_to_bar,Toes to bar,True,False,toes-to-bar,normalized_title_candidate,pending,False
+russian_twist,Russian twist,True,False,russian-twist,normalized_title_candidate,pending,False
+cable_woodchop_high_to_low,Woodchop al cavo dall'alto in basso,True,False,,unresolved,pending,False
+cable_woodchop_low_to_high,Woodchop al cavo dal basso in alto,True,False,,unresolved,pending,False
+landmine_rotation,Rotazioni al landmine,True,False,,unresolved,pending,False
+hollow_hold,Hollow hold,True,False,hollow-body-hold,normalized_title_candidate,pending,False
+hollow_rock,Hollow rock,True,False,,unresolved,pending,False
+mountain_climber,Mountain climber,True,False,mountain-climbers,normalized_title_candidate,pending,False
+dumbbell_farmers_walk,Farmer's walk con manubri,True,False,dumbbell-farmers-walk,normalized_title_candidate,pending,False
+kettlebell_farmers_walk,Farmer's walk con kettlebell,True,False,kettlebell-farmers-walk,normalized_title_candidate,pending,False
+trap_bar_farmers_walk,Farmer's walk con trap bar,True,False,,unresolved,pending,False
+suitcase_carry,Suitcase carry,True,False,suitcase-carry,normalized_title_candidate,pending,False
+overhead_carry,Overhead carry,True,False,kettlebell-overhead-carry,normalized_title_candidate,pending,False
+front_rack_carry,Front rack carry,True,False,,unresolved,pending,False
+dragon_flag,Dragon flag,True,False,dragon-flag,normalized_title_candidate,pending,False
+l_sit,L-sit,True,False,l-sit,normalized_title_candidate,pending,False
+flutter_kicks,Flutter kicks,True,False,flutter-kicks,normalized_title_candidate,pending,False
+dumbbell_side_bend,Flessioni laterali con manubrio,True,False,dumbbell-side-bend,normalized_title_candidate,pending,False
+bear_hold,Bear hold,True,False,bear-plank-hold,normalized_title_candidate,pending,False
+suspension_knee_tuck,Knee tuck al TRX,True,False,,unresolved,pending,False
+barbell_back_squat,Squat con bilanciere,True,True,squat,normalized_title_candidate,identity_sample_inspected_not_technique_certified,False
+barbell_front_squat,Front squat con bilanciere,True,False,front-squat,explicit_textual_candidate,pending,False
+goblet_squat_dumbbell,Goblet squat con manubrio,True,False,db-goblet-squat,normalized_title_candidate,pending,False
+goblet_squat_kettlebell,Goblet squat con kettlebell,True,False,goblet-squat,explicit_textual_candidate,pending,False
+smith_machine_squat,Squat al multipower,True,False,smith-machine-squat,normalized_title_candidate,pending,False
+hack_squat_machine,Hack squat,True,False,hack-squat,explicit_textual_candidate,pending,False
+belt_squat,Belt squat,True,False,,unresolved,pending,False
+bodyweight_squat,Squat a corpo libero,True,False,bodyweight-squat,normalized_title_candidate,pending,False
+box_squat_barbell,Box squat con bilanciere,True,False,barbell-box-squat,normalized_title_candidate,pending,False
+dumbbell_squat,Squat con manubri,True,False,db-squat,normalized_title_candidate,pending,False
+pendulum_squat,Pendulum squat,True,False,,unresolved,pending,False
+sissy_squat,Sissy squat,True,False,sissy-squat,normalized_title_candidate,pending,False
+split_squat_bodyweight,Split squat a corpo libero,True,False,split-squat,explicit_textual_candidate,pending,False
+dumbbell_split_squat,Split squat con manubri,True,False,dumbbell-split-squat,normalized_title_candidate,pending,False
+bulgarian_split_squat_dumbbell,Bulgarian split squat con manubri,True,False,bulgarian-split-squat,explicit_textual_candidate,pending,False
+box_pistol_squat,Pistol squat al box,True,False,,unresolved,pending,False
+assisted_pistol_squat,Pistol squat assistito,True,False,,unresolved,pending,False
+pistol_squat,Pistol squat,True,False,pistol-squat,normalized_title_candidate,pending,False
+wall_sit,Wall sit,True,False,wall-sit,normalized_title_candidate,pending,False
+leg_press_45,Leg press 45°,True,False,leg-press,explicit_textual_candidate,pending,False
+seated_leg_press,Leg press orizzontale,True,False,horizontal-leg-press,explicit_textual_candidate,pending,False
+single_leg_press,Leg press a una gamba,True,False,single-leg-press,explicit_textual_candidate,pending,False
+forward_lunge_bodyweight,Affondi in avanti a corpo libero,True,False,lunge,explicit_textual_candidate,pending,False
+reverse_lunge_bodyweight,Affondi indietro a corpo libero,True,False,bodyweight-reverse-lunge,normalized_title_candidate,pending,False
+dumbbell_reverse_lunge,Affondi indietro con manubri,True,False,reverse-lunge,explicit_textual_candidate,pending,False
+walking_lunge_dumbbell,Affondi camminati con manubri,True,False,,unresolved,pending,False
+barbell_reverse_lunge,Affondi indietro con bilanciere,True,False,barbell-reverse-lunge,normalized_title_candidate,pending,False
+smith_reverse_lunge,Affondi indietro al multipower,True,False,smith-machine-reverse-lunge,normalized_title_candidate,pending,False
+kettlebell_goblet_reverse_lunge,Affondi indietro con kettlebell goblet,True,False,,unresolved,pending,False
+lateral_lunge_dumbbell,Affondi laterali con manubrio,True,False,,unresolved,pending,False
+curtsy_lunge,Affondo incrociato,True,False,,unresolved,pending,False
+dumbbell_step_up,Step-up con manubri,True,False,,unresolved,pending,False
+barbell_step_up,Step-up con bilanciere,True,False,,unresolved,pending,False
+bodyweight_step_up,Step-up a corpo libero,True,False,step-ups,explicit_textual_candidate,pending,False
+lateral_step_up,Step-up laterale,True,False,,unresolved,pending,False
+leg_extension_machine,Leg extension,True,False,leg-extension,normalized_title_candidate,pending,False
+single_leg_extension,Leg extension monolaterale,True,False,single-leg-extension,normalized_title_candidate,pending,False
+lying_leg_curl,Leg curl sdraiato,True,False,leg-curl,normalized_title_candidate,pending,False
+seated_leg_curl,Leg curl seduto,True,False,seated-leg-curl,normalized_title_candidate,pending,False
+standing_leg_curl,Leg curl in piedi,True,False,,unresolved,pending,False
+nordic_hamstring_curl,Nordic curl,True,False,nordic-hamstring-curl,normalized_title_candidate,pending,False
+band_lying_leg_curl,Leg curl con elastico,True,False,,unresolved,pending,False
+conventional_deadlift,Stacco da terra,True,True,deadlift,explicit_textual_candidate,identity_sample_inspected_not_technique_certified,False
+sumo_deadlift,Stacco sumo,True,False,sumo-deadlift,normalized_title_candidate,pending,False
+romanian_deadlift_barbell,Stacco rumeno con bilanciere,True,True,romanian-deadlift,explicit_textual_candidate,identity_sample_inspected_not_technique_certified,False
+romanian_deadlift_dumbbell,Stacco rumeno con manubri,True,False,dumbbell-romanian-deadlift,normalized_title_candidate,pending,False
+stiff_leg_deadlift,Stacco a gambe tese,True,False,stiff-leg-deadlift,normalized_title_candidate,pending,False
+trap_bar_deadlift,Stacco con trap bar,True,False,hex-bar-deadlift,explicit_textual_candidate,pending,False
+single_leg_rdl_dumbbell,Stacco rumeno a una gamba con manubrio,True,False,one-arm-single-leg-dumbbell-romanian-deadlift,explicit_textual_candidate,pending,False
+kettlebell_single_leg_deadlift,Stacco a una gamba con kettlebell,True,False,kettlebell-single-leg-deadlift,normalized_title_candidate,pending,False
+kettlebell_deadlift,Stacco con kettlebell,True,False,kettlebell-deadlift,normalized_title_candidate,pending,False
+kettlebell_sumo_deadlift,Stacco sumo con kettlebell,True,False,kettlebell-sumo-deadlift,normalized_title_candidate,pending,False
+smith_romanian_deadlift,Stacco rumeno al multipower,True,False,smith-machine-rdl,normalized_title_candidate,pending,False
+cable_pull_through,Pull through al cavo,True,False,cable-pull-through,normalized_title_candidate,pending,False
+good_morning_barbell,Good morning con bilanciere,True,False,good-morning,explicit_textual_candidate,pending,False
+band_good_morning,Good morning con elastico,True,False,banded-good-morning,normalized_title_candidate,pending,False
+barbell_hip_thrust,Hip thrust con bilanciere,True,True,hip-thrust,normalized_title_candidate,identity_sample_inspected_not_technique_certified,False
+hip_thrust_machine,Hip thrust alla macchina,True,False,,unresolved,pending,False
+smith_hip_thrust,Hip thrust al multipower,True,False,smith-machine-hip-thrust,normalized_title_candidate,pending,False
+dumbbell_hip_thrust,Hip thrust con manubrio,True,False,dumbbell-hip-thrust,normalized_title_candidate,pending,False
+single_leg_hip_thrust,Hip thrust a una gamba,True,False,single-leg-hip-thrust,normalized_title_candidate,pending,False
+glute_bridge,Ponte glutei,True,False,glute-bridge,normalized_title_candidate,pending,False
+barbell_glute_bridge,Ponte glutei con bilanciere,True,False,barbell-glute-bridge,normalized_title_candidate,pending,False
+single_leg_glute_bridge,Ponte glutei a una gamba,True,False,single-leg-glute-bridge,normalized_title_candidate,pending,False
+frog_pump,Frog pump,True,False,,unresolved,pending,False
+cable_glute_kickback,Kickback ai cavi per glutei,True,False,cable-kickback,normalized_title_candidate,pending,False
+glute_kickback_machine,Kickback alla macchina,True,False,,unresolved,pending,False
+hip_abduction_machine,Abductor machine,False,False,hip-abduction,normalized_title_candidate,pending,False
+hip_adduction_machine,Adductor machine,False,False,hip-adduction,explicit_textual_candidate,pending,False
+cable_hip_abduction,Abduzione al cavo in piedi,False,False,,unresolved,pending,False
+banded_lateral_walk,Camminata laterale con elastico,False,False,banded-lateral-walk,normalized_title_candidate,pending,False
+side_lying_hip_abduction,Abduzione laterale da sdraiati,False,False,side-lying-hip-abduction,normalized_title_candidate,pending,False
+banded_clamshell,Clamshell con elastico,False,False,banded-clamshell,normalized_title_candidate,pending,False
+copenhagen_plank,Copenhagen plank,False,False,copenhagen-plank,normalized_title_candidate,pending,False
+standing_calf_raise_machine,Calf raise in piedi alla macchina,True,False,machine-calf-raise,explicit_textual_candidate,pending,False
+seated_calf_raise,Calf raise da seduto,True,False,seated-calf-raise,normalized_title_candidate,pending,False
+leg_press_calf_raise,Calf raise alla leg press,True,False,,unresolved,pending,False
+single_leg_calf_raise_dumbbell,Calf raise a una gamba con manubrio,True,False,,unresolved,pending,False
+smith_calf_raise,Calf raise al multipower,True,False,smith-machine-calf-raise,normalized_title_candidate,pending,False
+bodyweight_calf_raise,Calf raise a corpo libero,True,False,bodyweight-calf-raise,normalized_title_candidate,pending,False
+tibialis_raise,Tibialis raise,True,False,,unresolved,pending,False
+kettlebell_swing,Kettlebell swing,True,False,kettlebell-swing,normalized_title_candidate,pending,False
+treadmill_incline_walk,Camminata in salita sul tapis roulant,True,False,incline-treadmill-walk,normalized_title_candidate,pending,False
+treadmill_run,Corsa sul tapis roulant,True,False,treadmill-running,explicit_textual_candidate,pending,False
+outdoor_run,Corsa all'aperto,True,False,,unresolved,pending,False
+brisk_walk,Camminata veloce,True,False,,unresolved,pending,False
+stationary_bike,Cyclette,True,False,stationary-bike,normalized_title_candidate,pending,False
+bike_intervals,Intervalli in cyclette,True,False,stationary-bike,explicit_textual_candidate,pending,False
+rowing_machine,Vogatore,True,False,rowing-machine,normalized_title_candidate,pending,False
+rower_intervals,Intervalli al vogatore,True,False,rowing-machine,explicit_textual_candidate,pending,False
+elliptical_trainer,Ellittica,True,False,elliptical-trainer,normalized_title_candidate,pending,False
+stair_climber,Stair climber,True,False,stair-climber,normalized_title_candidate,pending,False
+jump_rope,Salto della corda,True,False,jump-rope,normalized_title_candidate,pending,False
+box_jump,Box jump,False,False,box-jump,normalized_title_candidate,pending,False
+jump_squat,Squat jump,False,False,jump-squat,normalized_title_candidate,pending,False
+broad_jump,Salto in lungo da fermo,False,False,,unresolved,pending,False
+skater_hops,Skater hops,False,False,,unresolved,pending,False
+jump_lunge,Affondi saltati,False,False,,unresolved,pending,False
+tuck_jump,Tuck jump,False,False,,unresolved,pending,False
+pogo_hops,Pogo jump,False,False,,unresolved,pending,False
+kneeling_hip_flexor_stretch,Allungamento flessori dell'anca in ginocchio,True,False,kneeling-hip-flexor-stretch,normalized_title_candidate,pending,False
+hip_90_90,90/90 per le anche,True,False,90-90-switch,explicit_textual_candidate,pending,False
+quadruped_thoracic_rotation,Rotazione toracica in quadrupedia,True,False,,unresolved,pending,False
+cat_cow,Gatto-mucca,True,False,cat-cow,normalized_title_candidate,pending,False
+worlds_greatest_stretch,World's greatest stretch,True,False,worlds-greatest-stretch,normalized_title_candidate,pending,False
+ankle_dorsiflexion_knee_to_wall,Mobilità caviglia al muro,True,False,,unresolved,pending,False
+band_shoulder_dislocate,Shoulder dislocates con elastico,True,False,,unresolved,pending,False
+wall_slide,Wall slide,True,False,,unresolved,pending,False
+couch_stretch,Couch stretch,True,False,bench-couch-stretch,explicit_textual_candidate,pending,False
+hamstring_floss,Hamstring floss,True,False,,unresolved,pending,False
+deep_squat_hold,Tenuta in squat profondo,True,False,deep-squat-hold,normalized_title_candidate,pending,False
+adductor_rock_back,Rock back per adduttori,True,False,,unresolved,pending,False
+leg_swings,Slanci delle gambe,True,False,,unresolved,pending,False

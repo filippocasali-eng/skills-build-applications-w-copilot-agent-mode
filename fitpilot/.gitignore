@@ -14,3 +14,6 @@ signing/
 personal/
 keystore.properties
 app/src/main/assets/profile_preset.json
+
+# RepDB exercise images: imported at build time from the pinned source (licence forbids redistributing them as a dataset)
+app/src/main/assets/exercise_media/

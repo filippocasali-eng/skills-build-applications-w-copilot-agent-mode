@@ -1,0 +1,859 @@
+[
+  {
+    "exerciseId": "decline_dumbbell_press",
+    "name": "Panca declinata con manubri",
+    "nameEn": "Decline Dumbbell Press",
+    "equipment": [
+      "DUMBBELL",
+      "BENCH"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "incline_machine_chest_press",
+    "name": "Chest press inclinata alla macchina",
+    "nameEn": "Incline Machine Chest Press",
+    "equipment": [
+      "MACHINE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "plate_loaded_chest_press",
+    "name": "Chest press convergente a dischi",
+    "nameEn": "Plate-Loaded Converging Chest Press",
+    "equipment": [
+      "MACHINE",
+      "PLATE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "dumbbell_squeeze_press",
+    "name": "Squeeze press con manubri",
+    "nameEn": "Dumbbell Squeeze Press",
+    "equipment": [
+      "DUMBBELL",
+      "BENCH"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "band_chest_press",
+    "name": "Spinta orizzontale con elastico",
+    "nameEn": "Resistance Band Chest Press",
+    "equipment": [
+      "RESISTANCE_BAND"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "cable_crossover",
+    "name": "Croci ai cavi dall'alto",
+    "nameEn": "High-to-Low Cable Crossover",
+    "equipment": [
+      "CABLE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "low_to_high_cable_fly",
+    "name": "Croci ai cavi dal basso",
+    "nameEn": "Low-to-High Cable Fly",
+    "equipment": [
+      "CABLE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "flat_bench_cable_fly",
+    "name": "Croci ai cavi su panca piana",
+    "nameEn": "Flat Bench Cable Fly",
+    "equipment": [
+      "CABLE",
+      "BENCH"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "band_chest_fly",
+    "name": "Croci con elastico",
+    "nameEn": "Resistance Band Chest Fly",
+    "equipment": [
+      "RESISTANCE_BAND"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "suspension_push_up",
+    "name": "Piegamenti al TRX",
+    "nameEn": "Suspension Trainer Push-Up",
+    "equipment": [
+      "SUSPENSION_TRAINER"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "handstand_push_up",
+    "name": "Piegamenti in verticale al muro",
+    "nameEn": "Wall Handstand Push-Up",
+    "equipment": [
+      "MAT"
+    ],
+    "reason": "Il catalogo FitPilot specifica Wall Handstand Push-Up; il candidato descrive una verticale libera su parallele."
+  },
+  {
+    "exerciseId": "triceps_dip",
+    "name": "Dip alle parallele per i tricipiti",
+    "nameEn": "Triceps Dip",
+    "equipment": [
+      "DIP_STATION"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "z_press",
+    "name": "Z press",
+    "nameEn": "Z Press",
+    "equipment": [
+      "BARBELL",
+      "SQUAT_RACK"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "machine_lateral_raise",
+    "name": "Alzate laterali alla macchina",
+    "nameEn": "Machine Lateral Raise",
+    "equipment": [
+      "MACHINE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "band_lateral_raise",
+    "name": "Alzate laterali con elastico",
+    "nameEn": "Resistance Band Lateral Raise",
+    "equipment": [
+      "RESISTANCE_BAND"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "plate_front_raise",
+    "name": "Alzate frontali con disco",
+    "nameEn": "Plate Front Raise",
+    "equipment": [
+      "PLATE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "cable_front_raise",
+    "name": "Alzate frontali al cavo",
+    "nameEn": "Cable Front Raise",
+    "equipment": [
+      "CABLE"
+    ],
+    "reason": "Il candidato è monolaterale con maniglia; il record FitPilot è bilaterale e include la barra."
+  },
+  {
+    "exerciseId": "incline_prone_reverse_fly",
+    "name": "Alzate posteriori su panca inclinata",
+    "nameEn": "Chest-Supported Reverse Fly",
+    "equipment": [
+      "DUMBBELL",
+      "BENCH"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "prone_y_raise",
+    "name": "Y-raise su panca inclinata",
+    "nameEn": "Incline Prone Y-Raise",
+    "equipment": [
+      "DUMBBELL",
+      "BENCH"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "rope_triceps_pushdown",
+    "name": "Pushdown ai cavi con corda",
+    "nameEn": "Rope Triceps Pushdown",
+    "equipment": [
+      "CABLE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "bar_triceps_pushdown",
+    "name": "Pushdown ai cavi con barra",
+    "nameEn": "Straight-Bar Triceps Pushdown",
+    "equipment": [
+      "CABLE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "reverse_grip_pushdown",
+    "name": "Pushdown presa inversa",
+    "nameEn": "Reverse-Grip Triceps Pushdown",
+    "equipment": [
+      "CABLE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "dumbbell_kickback",
+    "name": "Kickback con manubrio",
+    "nameEn": "Dumbbell Triceps Kickback",
+    "equipment": [
+      "DUMBBELL",
+      "BENCH"
+    ],
+    "reason": "Il candidato descrive due manubri, FitPilot un braccio con supporto su panca."
+  },
+  {
+    "exerciseId": "jm_press",
+    "name": "JM press",
+    "nameEn": "JM Press",
+    "equipment": [
+      "BARBELL",
+      "BENCH",
+      "SQUAT_RACK"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "band_triceps_pushdown",
+    "name": "Pushdown con elastico",
+    "nameEn": "Resistance Band Triceps Pushdown",
+    "equipment": [
+      "RESISTANCE_BAND"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "bodyweight_triceps_extension",
+    "name": "Estensioni tricipiti a corpo libero",
+    "nameEn": "Bodyweight Triceps Extension",
+    "equipment": [
+      "SMITH_MACHINE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "high_cable_curl",
+    "name": "Curl ai cavi alti",
+    "nameEn": "High Cable Curl",
+    "equipment": [
+      "CABLE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "bayesian_cable_curl",
+    "name": "Bayesian curl al cavo",
+    "nameEn": "Bayesian Cable Curl",
+    "equipment": [
+      "CABLE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "band_bicep_curl",
+    "name": "Curl con elastico",
+    "nameEn": "Resistance Band Biceps Curl",
+    "equipment": [
+      "RESISTANCE_BAND"
+    ],
+    "reason": "Il titolo generico Banded Standing Curl nasconde un leg curl per femorali: non è un curl per bicipiti."
+  },
+  {
+    "exerciseId": "kettlebell_curl",
+    "name": "Curl con kettlebell",
+    "nameEn": "Kettlebell Biceps Curl",
+    "equipment": [
+      "KETTLEBELL"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "plate_pinch",
+    "name": "Presa a pinza con dischi",
+    "nameEn": "Plate Pinch Hold",
+    "equipment": [
+      "PLATE"
+    ],
+    "reason": "Il candidato descrive un disco singolo; FitPilot due dischi affiancati."
+  },
+  {
+    "exerciseId": "machine_lat_pulldown",
+    "name": "Lat machine convergente",
+    "nameEn": "Machine Lat Pulldown",
+    "equipment": [
+      "MACHINE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "band_lat_pulldown",
+    "name": "Lat pulldown con elastico",
+    "nameEn": "Band Lat Pulldown",
+    "equipment": [
+      "RESISTANCE_BAND"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "band_straight_arm_pulldown",
+    "name": "Pulldown a braccia tese con elastico",
+    "nameEn": "Band Straight-Arm Pulldown",
+    "equipment": [
+      "RESISTANCE_BAND"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "machine_pullover",
+    "name": "Pullover alla macchina",
+    "nameEn": "Machine Pullover",
+    "equipment": [
+      "MACHINE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "seal_row",
+    "name": "Seal row",
+    "nameEn": "Seal Row",
+    "equipment": [
+      "BARBELL",
+      "BENCH"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "single_arm_cable_row",
+    "name": "Rematore al cavo a un braccio",
+    "nameEn": "Single-Arm Cable Row",
+    "equipment": [
+      "CABLE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "chest_supported_t_bar_row",
+    "name": "T-bar con appoggio al petto",
+    "nameEn": "Chest-Supported T-Bar Row",
+    "equipment": [
+      "MACHINE",
+      "PLATE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "band_seated_row",
+    "name": "Rematore con elastico",
+    "nameEn": "Band Seated Row",
+    "equipment": [
+      "RESISTANCE_BAND"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "meadows_row",
+    "name": "Meadows row",
+    "nameEn": "Meadows Row",
+    "equipment": [
+      "BARBELL",
+      "PLATE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "machine_high_row",
+    "name": "Rematore alto alla macchina",
+    "nameEn": "Machine High Row",
+    "equipment": [
+      "MACHINE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "trap_bar_shrug",
+    "name": "Scrollate con trap bar",
+    "nameEn": "Trap Bar Shrug",
+    "equipment": [
+      "TRAP_BAR"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "cable_shrug",
+    "name": "Scrollate al cavo",
+    "nameEn": "Cable Shrug",
+    "equipment": [
+      "CABLE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "back_extension_90",
+    "name": "Iperestensioni su panca romana",
+    "nameEn": "Roman Chair Back Extension",
+    "equipment": [
+      "MACHINE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "reverse_hyperextension_machine",
+    "name": "Reverse hyper alla macchina",
+    "nameEn": "Reverse Hyperextension (Machine)",
+    "equipment": [
+      "MACHINE",
+      "PLATE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "reverse_hyperextension_bench",
+    "name": "Iperestensioni inverse su panca",
+    "nameEn": "Bench Reverse Hyperextension",
+    "equipment": [
+      "BENCH"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "side_plank_knee",
+    "name": "Plank laterale sulle ginocchia",
+    "nameEn": "Kneeling Side Plank",
+    "equipment": [
+      "MAT"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "plank_shoulder_tap",
+    "name": "Plank con tocco spalla",
+    "nameEn": "Plank Shoulder Tap",
+    "equipment": [
+      "MAT"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "plank_up_down",
+    "name": "Plank su e giù",
+    "nameEn": "Plank Up-Down",
+    "equipment": [
+      "MAT"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "suspension_body_saw",
+    "name": "Body saw al TRX",
+    "nameEn": "Suspension Trainer Body Saw",
+    "equipment": [
+      "SUSPENSION_TRAINER"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "ab_wheel_rollout_standing",
+    "name": "Ab wheel in piedi",
+    "nameEn": "Standing Ab Wheel Rollout",
+    "equipment": [
+      "AB_WHEEL"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "suspension_fallout",
+    "name": "Fallout al TRX",
+    "nameEn": "Suspension Trainer Fallout",
+    "equipment": [
+      "SUSPENSION_TRAINER"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "cable_woodchop_high_to_low",
+    "name": "Woodchop al cavo dall'alto in basso",
+    "nameEn": "High-to-Low Cable Woodchop",
+    "equipment": [
+      "CABLE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "cable_woodchop_low_to_high",
+    "name": "Woodchop al cavo dal basso in alto",
+    "nameEn": "Low-to-High Cable Woodchop",
+    "equipment": [
+      "CABLE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "landmine_rotation",
+    "name": "Rotazioni al landmine",
+    "nameEn": "Landmine Rotation",
+    "equipment": [
+      "BARBELL",
+      "PLATE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "hollow_rock",
+    "name": "Hollow rock",
+    "nameEn": "Hollow Body Rock",
+    "equipment": [
+      "MAT"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "trap_bar_farmers_walk",
+    "name": "Farmer's walk con trap bar",
+    "nameEn": "Trap Bar Farmer's Walk",
+    "equipment": [
+      "TRAP_BAR"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "front_rack_carry",
+    "name": "Front rack carry",
+    "nameEn": "Kettlebell Front Rack Carry",
+    "equipment": [
+      "KETTLEBELL"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "suspension_knee_tuck",
+    "name": "Knee tuck al TRX",
+    "nameEn": "Suspension Trainer Knee Tuck",
+    "equipment": [
+      "SUSPENSION_TRAINER"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "belt_squat",
+    "name": "Belt squat",
+    "nameEn": "Belt Squat",
+    "equipment": [
+      "MACHINE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "pendulum_squat",
+    "name": "Pendulum squat",
+    "nameEn": "Pendulum Squat",
+    "equipment": [
+      "MACHINE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "box_pistol_squat",
+    "name": "Pistol squat al box",
+    "nameEn": "Box Pistol Squat",
+    "equipment": [
+      "BOX"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "assisted_pistol_squat",
+    "name": "Pistol squat assistito",
+    "nameEn": "Assisted Pistol Squat",
+    "equipment": [
+      "SUSPENSION_TRAINER"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "walking_lunge_dumbbell",
+    "name": "Affondi camminati con manubri",
+    "nameEn": "Dumbbell Walking Lunge",
+    "equipment": [
+      "DUMBBELL"
+    ],
+    "reason": "Il candidato descrive mani sui fianchi, non carico con manubri."
+  },
+  {
+    "exerciseId": "kettlebell_goblet_reverse_lunge",
+    "name": "Affondi indietro con kettlebell goblet",
+    "nameEn": "Kettlebell Goblet Reverse Lunge",
+    "equipment": [
+      "KETTLEBELL"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "lateral_lunge_dumbbell",
+    "name": "Affondi laterali con manubrio",
+    "nameEn": "Dumbbell Lateral Lunge",
+    "equipment": [
+      "DUMBBELL"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "curtsy_lunge",
+    "name": "Affondo incrociato",
+    "nameEn": "Curtsy Lunge",
+    "equipment": [
+      "NONE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "dumbbell_step_up",
+    "name": "Step-up con manubri",
+    "nameEn": "Dumbbell Step-Up",
+    "equipment": [
+      "DUMBBELL",
+      "BOX"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "barbell_step_up",
+    "name": "Step-up con bilanciere",
+    "nameEn": "Barbell Step-Up",
+    "equipment": [
+      "BARBELL",
+      "BOX",
+      "SQUAT_RACK"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "lateral_step_up",
+    "name": "Step-up laterale",
+    "nameEn": "Lateral Step-Up",
+    "equipment": [
+      "BOX"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "standing_leg_curl",
+    "name": "Leg curl in piedi",
+    "nameEn": "Standing Leg Curl",
+    "equipment": [
+      "MACHINE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "band_lying_leg_curl",
+    "name": "Leg curl con elastico",
+    "nameEn": "Banded Lying Leg Curl",
+    "equipment": [
+      "RESISTANCE_BAND",
+      "MAT"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "hip_thrust_machine",
+    "name": "Hip thrust alla macchina",
+    "nameEn": "Hip Thrust Machine",
+    "equipment": [
+      "MACHINE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "frog_pump",
+    "name": "Frog pump",
+    "nameEn": "Frog Pump",
+    "equipment": [
+      "MAT"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "glute_kickback_machine",
+    "name": "Kickback alla macchina",
+    "nameEn": "Glute Kickback Machine",
+    "equipment": [
+      "MACHINE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "cable_hip_abduction",
+    "name": "Abduzione al cavo in piedi",
+    "nameEn": "Standing Cable Hip Abduction",
+    "equipment": [
+      "CABLE"
+    ],
+    "reason": "Il candidato è a corpo libero, non con il cavo."
+  },
+  {
+    "exerciseId": "leg_press_calf_raise",
+    "name": "Calf raise alla leg press",
+    "nameEn": "Leg Press Calf Raise",
+    "equipment": [
+      "LEG_PRESS"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "single_leg_calf_raise_dumbbell",
+    "name": "Calf raise a una gamba con manubrio",
+    "nameEn": "Dumbbell Single-Leg Calf Raise",
+    "equipment": [
+      "DUMBBELL",
+      "BOX"
+    ],
+    "reason": "Il candidato è a corpo libero sul pavimento; mancano manubrio e rialzo."
+  },
+  {
+    "exerciseId": "tibialis_raise",
+    "name": "Tibialis raise",
+    "nameEn": "Tibialis Raise",
+    "equipment": [
+      "NONE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "outdoor_run",
+    "name": "Corsa all'aperto",
+    "nameEn": "Outdoor Run",
+    "equipment": [
+      "NONE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "brisk_walk",
+    "name": "Camminata veloce",
+    "nameEn": "Brisk Walk",
+    "equipment": [
+      "NONE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "broad_jump",
+    "name": "Salto in lungo da fermo",
+    "nameEn": "Broad Jump",
+    "equipment": [
+      "NONE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "skater_hops",
+    "name": "Skater hops",
+    "nameEn": "Skater Hops",
+    "equipment": [
+      "NONE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "jump_lunge",
+    "name": "Affondi saltati",
+    "nameEn": "Jump Lunge",
+    "equipment": [
+      "NONE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "tuck_jump",
+    "name": "Tuck jump",
+    "nameEn": "Tuck Jump",
+    "equipment": [
+      "NONE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "pogo_hops",
+    "name": "Pogo jump",
+    "nameEn": "Pogo Hops",
+    "equipment": [
+      "NONE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "quadruped_thoracic_rotation",
+    "name": "Rotazione toracica in quadrupedia",
+    "nameEn": "Quadruped Thoracic Rotation",
+    "equipment": [
+      "MAT"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "ankle_dorsiflexion_knee_to_wall",
+    "name": "Mobilità caviglia al muro",
+    "nameEn": "Knee-to-Wall Ankle Mobility",
+    "equipment": [
+      "NONE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "band_shoulder_dislocate",
+    "name": "Shoulder dislocates con elastico",
+    "nameEn": "Band Shoulder Dislocates",
+    "equipment": [
+      "RESISTANCE_BAND"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "wall_slide",
+    "name": "Wall slide",
+    "nameEn": "Wall Slide",
+    "equipment": [
+      "NONE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "hamstring_floss",
+    "name": "Hamstring floss",
+    "nameEn": "Hamstring Floss",
+    "equipment": [
+      "NONE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "adductor_rock_back",
+    "name": "Rock back per adduttori",
+    "nameEn": "Adductor Rock Back",
+    "equipment": [
+      "MAT"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  },
+  {
+    "exerciseId": "leg_swings",
+    "name": "Slanci delle gambe",
+    "nameEn": "Leg Swings",
+    "equipment": [
+      "NONE"
+    ],
+    "reason": "Verificare variante, presa, attrezzo, lato e corrispondenza delle fasi. Nessuna approvazione clinica o professionale implicita."
+  }
+]

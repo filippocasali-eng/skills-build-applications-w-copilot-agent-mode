@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-07",
+  "scope": "Kit di aggiornamento, non applicazione Android",
+  "scriptTests": [
+    {
+      "name": "manifest structure and IDs",
+      "status": "PASS"
+    },
+    {
+      "name": "UI installer dry run",
+      "status": "PASS"
+    },
+    {
+      "name": "UI installer copies 33 assets/notices",
+      "status": "PASS"
+    },
+    {
+      "name": "UI installer repeat is idempotent",
+      "status": "PASS"
+    },
+    {
+      "name": "UI installer refuses overwrite",
+      "status": "PASS"
+    },
+    {
+      "name": "Unapproved exercise media cannot publish",
+      "status": "PASS"
+    },
+    {
+      "name": "Approved test fixture publishes only selected exercise",
+      "status": "PASS"
+    },
+    {
+      "name": "Published fixture repeat is idempotent",
+      "status": "PASS"
+    },
+    {
+      "name": "Exercise publisher refuses conflicting application file",
+      "status": "PASS"
+    },
+    {
+      "name": "Exercise publisher rejects altered staged media",
+      "status": "PASS"
+    },
+    {
+      "name": "Manifest destination traversal rejected",
+      "status": "PASS"
+    }
+  ],
+  "externalMediaDownload": {
+    "files": 435,
+    "exerciseIds": 229,
+    "downloadFailures": [],
+    "hashFailures": [],
+    "decodedFiles": 435,
+    "dimensions": [
+      [
+        512,
+        512
+      ]
+    ],
+    "totalBytes": 7606292,
+    "sourceCommit": "240f80216db18050f19d9cd8402ca126476d2b96"
+  },
+  "visualInspection": {
+    "coreExercises": 13,
+    "frames": 26,
+    "professionalTechniqueReview": false
+  },
+  "preview": {
+    "format": "PDF",
+    "pages": 2,
+    "renderedAndVisuallyInspected": true
+  },
+  "androidBuildTested": false,
+  "apkIncluded": false
+}

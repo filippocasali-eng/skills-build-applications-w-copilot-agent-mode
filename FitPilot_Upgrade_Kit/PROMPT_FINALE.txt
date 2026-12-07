@@ -1,0 +1,157 @@
+FITPILOT — PROMPT OPERATIVO DEFINITIVO CON INVENTARIO E ASSET
+Edizione 7 dicembre 2026. Questo documento sostituisce il precedente prompt di redesign: esegui questo solo incarico completo. Le precisazioni specifiche qui sotto prevalgono sulle indicazioni generali successive.
+
+INCARICO
+Aggiorna il progetto Android esistente fino a una build installabile e verificata. L'obiettivo è: ho un piano, inizio subito, registro senza pensare ai menu, capisco se miglioro. Mantieni profondità funzionale nei dettagli e semplicità nel percorso ordinario. La qualità va dimostrata; non presentare una propria autovalutazione come certificazione o promessa di successo.
+
+PACCHETTO DA LEGGERE PRIMA DI MODIFICARE
+Individua la cartella FitPilot_Upgrade_Kit allegata/estratta nella radice di lavoro. Leggi README.md, docs/AUDIT_INVENTARIO.md, docs/INTEGRAZIONE_ASSET.md, docs/COMPETITOR_E_STRUMENTI.md, docs/VERIFICHE_ESEGUITE.md, PREVIEW.pdf, assets/design_tokens.json, assets/copy_it.json, catalog/coverage_summary.json e catalog/exercise_media_plan.json. L'inventario completo è catalog/fitpilot_asset_inventory.json. Non modificare la copia originale dell'inventario. Se la cartella è già nel progetto, non creare duplicati.
+Il kit contiene 31 icone SVG e le corrispondenti 31 risorse VectorDrawable XML, un'immagine PNG originale per l'introduzione, token del tema, testi proposti, manifest per tutti i 322 ID e strumenti di importazione. Non contiene un'app Android compilata né 322 dimostrazioni approvate.
+
+DATI OSSERVATI, DA CONFRONTARE CON IL CODICE ATTUALE
+- com.fitpilot.ai; versione 1.1.0; versionCode 10100; snapshot commit b038068. Non tornare a quel commit e non sovrascrivere cambiamenti successivi.
+- 322 esercizi, ID univoci; 299 idonei ai piani secondo l'inventario, 23 esclusi. Non scambiare l'idoneità potenziale per frequenza reale di selezione.
+- Nessuna immagine dedicata; 13 pose schematiche condivise. Il caricatore di immagini degli esercizi non esiste ancora, secondo l'inventario.
+- Cinque modalità attuali: 195 WEIGHT_REPS, 92 BODYWEIGHT_REPS, 3 ASSISTED_REPS, 21 DURATION, 11 DISTANCE_DURATION.
+- I 322 testi hanno una generica attribuzione originale e un richiamo a NSCA: non è una validazione indipendente della tecnica o dei programmi.
+- I 13 fondamentali prioritari sono identificati nel manifest. Il kit ha 229 abbinamenti candidati a media esterni, 93 irrisolti. Sono stati ispezionati campioni visivi dei 13 fondamentali, senza certificazione tecnica; nessun record è preapprovato per la pubblicazione.
+
+PLUGIN GIÀ INSTALLATI
+L'utente ha installato i plugin discussi. Verifica quali sono realmente disponibili; non reinstallare tutto e non fermare il lavoro per una risorsa opzionale. Usa Android Skills per le attività native pertinenti, frontend-design per gerarchia e qualità visiva, Context7 per documentazione disponibile nelle versioni del progetto, Kotlin LSP se funzionante e PR Review Toolkit sulle modifiche. Usa Maestro se configurabile per prove UI sul dispositivo/emulatore. Installa o configura prerequisiti ordinari solo quando utili e compatibili con l'ambiente; dichiara gli strumenti che non hai potuto verificare. Non migrare a React, web o Flutter per seguire una skill generica.
+
+IMPORTAZIONE E CONTROLLO DEGLI ASSET
+1. Verifica i checksum con scripts/validate_kit.py e leggi gli script prima di eseguirli. Individua il vero modulo app; il percorso riportato nell'inventario è fitpilot/app, ma potrebbe essere diverso nel checkout.
+2. Esegui scripts/install_ui_assets.py --app-module <modulo> --dry-run; poi importa. Integra le icone con tint semantico Compose, etichette accessibili e target di tocco adeguati. Niente nuova libreria di icone runtime: gli XML sono locali. Mantieni l'icona launcher esistente finché non hai un motivo verificabile per cambiarla.
+3. Usa fitpilot_welcome.png solo nell'introduzione o in un contesto decorativo opportuno, con dimensione limitata, decodifica adeguata e nessun testo impresso. Non inserirla nella schermata di registrazione delle serie. Non usare foto decorative per rappresentare un esercizio.
+4. Per le dimostrazioni, usa l'importatore scripts/import_exercise_media.py. La fonte RepDB è fissata a un commit e controllata tramite hash del catalogo e della licenza. Esegui prima fetch --app-module <modulo> --selection core, poi mapped. Le immagini vanno in build/fitpilot-media-review: è materiale di revisione, non automaticamente attivo nell'app. Apri review.html e controlla i file reali.
+5. Esamina ciascuna associazione: movimento, variante, presa, attrezzo, unilateralità, istruzioni e le due pose. La somiglianza del nome non basta. Leggi docs/rejected_matches.json: contiene esempi già scartati. Segna releaseApproved=true solo dopo controllo esplicito, con nota delle verifiche. La revisione dell'agente non equivale a revisione professionale della tecnica.
+6. Completa i 93 record irrisolti cercando una corrispondenza esatta o contenuti utilizzabili da altre fonti con licenza documentata. Mantieni uno stile coerente quando possibile. Non collegare un file sbagliato, non duplicare una posa generica come dimostrazione, non generare anatomia non validata per fingere copertura. Non acquistare asset. Se per un esercizio non trovi media appropriati, mantieni una scheda con istruzioni testuali complete e un layout curato senza riquadro immagine vuoto; registralo onestamente nel report delle lacune. Il fallback consente l'uso ma non conta come copertura visiva.
+7. Esegui publish solo per gli abbinamenti approvati; integra il manifest runtime per ID stabile, non per indice. Non cancellare esercizi, programmi o storico per aumentare artificialmente la copertura. Gli esercizi personalizzati dell'utente devono continuare a funzionare anche senza media.
+8. La licenza RepDB permette uso in-app con attribuzione e vieta redistribuzione come dataset e derivazioni generative dalle immagini. Nessun caricamento di queste immagini in generatori per rifarle nello stile FitPilot; nessun campione premium in produzione. Mostra il credito previsto nell'app. Conserva la licenza Lucide. Il pacchetto evita intenzionalmente la redistribuzione delle immagini RepDB: le importa dalla fonte nel progetto.
+9. Non invertire automaticamente start/peak e non chiamare due immagini un video. Etichetta «Posizione A / Posizione B» finché l'ordine non è stato verificato. L'immagine iniziale del provider può essere in contrazione o in estensione a seconda del movimento. Mantieni tutte le immagini necessarie disponibili offline; non effettuare download di esercizi durante la seduta.
+
+CORREZIONI FUNZIONALI SPECIFICHE DELL'INVENTARIO
+- jump_rope è DISTANCE_DURATION: verifica la UI reale e rendi primario il tempo, con eventuali salti facoltativi. Nessuna distanza obbligatoria inventata. Migra senza perdere vecchi dati se cambi il modello.
+- ASSISTED_REPS: sulla macchina un numero maggiore indica più aiuto, non più carico allenante. La progressione e i record devono usare questa semantica; non sommare l'assistenza al volume sollevato. Per band_assisted_pull_up usa identificazione/resistenza dell'elastico senza convertire automaticamente colori o nomi in kg.
+- I sei CARRY sono DURATION: verifica se viene conservato anche il carico. Se manca, supporta tempo e carico opzionale, ed eventualmente distanza, con una migrazione compatibile; non perdere una dimensione della prestazione.
+- Per manubri indica «per manubrio» o «totale» secondo la semantica già usata e gestisci qualsiasi cambiamento esplicitamente. Per bilanciere chiarisci se il peso lo include. Non raddoppiare lo storico silenziosamente.
+- Per unilaterali definisci ripetizioni per lato e cosa significa completare una serie; evita il doppio conteggio. Le istruzioni esistenti di alcune varianti sono ambigue: risolvile nel catalogo mantenendo gli ID.
+- DURATION, BODYWEIGHT_REPS e DISTANCE_DURATION devono avere controlli propri. Non imporre i campi kg/ripetizioni a ogni esercizio.
+- Preserva le esclusioni e le regole del motore. I 23 esercizi non generati non sono necessariamente difetti: non riabilitarli automaticamente. Gli esercizi avanzati devono rispettare esperienza e vincoli reali.
+- Tutto il percorso deve restare possibile senza account, rete, Health Connect o permesso notifiche.
+
+MISURA DELLA CONSEGNA
+Il kit è stato controllato come pacchetto: importatore provato su tutti i 435 file dei 229 abbinamenti candidati (download, SHA-256 e decodifica), controllo visivo iniziale su 26 immagini di 13 fondamentali, conversione di 31 icone e verifica degli ID. Il report contiene 11 prove funzionali degli script e i risultati del controllo di integrità. Questo non significa che l'app sia stata costruita o testata qui. Tu devi eseguire le build e i test sul repository effettivo, correggere gli errori e produrre l'APK. Riporta separatamente implementazione, test automatici, prove su telefono, copertura visiva, verifica professionale dei contenuti e requisiti per pubblicazione. Non trasformare verifiche mancanti in un voto 10/10.
+
+REQUISITI COMPLETI DI PRODOTTO E CONSEGNA
+
+Lavora sul repository esistente di FitPilot AI. Devi realizzare e verificare un aggiornamento completo dell'app Android, non fermarti a un audit, a dei mockup o a un piano di lavoro.
+
+OBIETTIVO DI PRODOTTO
+«Apro l'app, so cosa allenare, avvio la seduta, registro le serie e capisco se miglioro».
+Pubblico prioritario: persone principianti o intermedie che si allenano in palestra e vogliono un piano chiaro senza dover diventare esperte dell'app. L'esperienza guidata deve essere predefinita; le funzioni avanzate restano accessibili senza affollare il percorso principale.
+Misura il successo con comprensione, rapidità, qualità dei contenuti e affidabilità. Non autoproclamare un 10/10 e non promettere successo commerciale.
+
+1. CONTESTO E VERIFICA INIZIALE
+Leggi CLAUDE.md/AGENTS.md, struttura del progetto, configurazione build, database, test e il PDF «FitPilot AI 1.1.0 – Carosello per revisione», se disponibile. Dal PDF risultano Kotlin, Jetpack Compose, Android 8+, funzionamento offline, timer automatico e progressione: conferma tutto nel codice. Se il PDF manca, procedi con il repository e con le osservazioni riportate qui.
+Il PDF mostra: home densa con molte etichette muscolari e tutta la scheda; cinque tab; modalità palestra con controlli e metriche simultanei; RIR sempre esposto; pittogrammi troppo schematici; data del precedente troncata; storico per esercizio mancante. Sono osservazioni sul documento, da verificare nella versione corrente.
+I 109 test, il 97,3% di copertura, il contrasto e i tempi di avvio dichiarati non costituiscono verifiche di questa nuova versione. Riesegui i controlli pertinenti e registra risultati riproducibili.
+Lavora in un branch dedicato; preserva modifiche dell'utente, applicationId, dati, cronologia e compatibilità di aggiornamento. Conserva la firma esistente se disponibile; non generare una nuova chiave fingendo che consenta l'aggiornamento. Niente migrazioni distruttive.
+
+2. RISORSE DA CONSULTARE E APPLICARE CON CRITERIO
+Usa le skill pertinenti già installate. Verifica quelle disponibili nei repository ufficiali:
+- https://github.com/android/skills — seleziona quelle su UI adattiva, Compose performance, edge-to-edge e strategia di test secondo i nomi presenti nel repository.
+- https://github.com/anthropics/skills/tree/main/skills/frontend-design — usala per direzione visiva, tipografia e gerarchia, traducendo i principi in Compose nativo; non trasformare l'app in un sito o in React.
+- https://github.com/android/nowinandroid — riferimento tecnico Kotlin/Compose, non architettura da copiare integralmente.
+- https://github.com/google/material-design-icons — possibile famiglia coerente di icone; importa solo gli asset necessari.
+- https://github.com/RepDB/exercise-dataset — valuta immagini e dati statici; leggi licenza e attribuzioni, escludi campioni premium non distribuibili.
+- https://github.com/yuhonas/free-exercise-db — alternativa per il catalogo; verifica provenienza, licenza e adeguatezza dei singoli asset.
+Confronta i flussi documentati da Hevy, Strong, Fitbod e Freeletics: logging, piano guidato, suggerimenti, adattamento della seduta. Ricava principi, senza copiare marchi, layout o media proprietari.
+Non installare pacchetti indiscriminatamente né eseguire script remoti senza averli esaminati. Se una risorsa non è accessibile, dichiaralo e continua con risorse verificabili. Non inventare skill, API o contenuti.
+
+3. NAVIGAZIONE E PIANO
+Adotta tre destinazioni principali: Oggi, Piano, Progressi. Profilo e impostazioni si aprono dall'avatar; catalogo esercizi dal Piano e dalla sostituzione; aiuto contestuale dalle schermate pertinenti. Mantieni accessibili le funzioni secondarie esistenti senza duplicare i percorsi.
+Primo utilizzo: raccogli obiettivo, esperienza, frequenza, tempo e attrezzatura in un percorso breve, idealmente entro quattro schermate. Proponi un piano e consenti di modificarlo. Nessun account o permesso obbligatorio per allenarsi offline. Nessun dato personale obbligatorio senza necessità dimostrata.
+Consenti anche di creare o modificare una scheda manuale, e includi accesso al catalogo con ricerca per nomi e sinonimi. Non rigenerare un piano salvato a ogni apertura. Chi ha già un piano deve arrivare direttamente alla seduta.
+Nel Piano mostra settimana corrente, sedute previste/completate, prossima seduta e motivazione sintetica della struttura. Usa nomi comprensibili: per esempio «Corpo completo A», mantenendo sinonimi tecnici nella ricerca.
+Le sedute saltate si possono riprogrammare senza azzerare i progressi. Una modifica alla singola seduta non deve alterare silenziosamente l'intero programma.
+Il motore deve avere regole esplicite e testabili per selezione esercizi, attrezzatura, volume, progressione e adattamento. Nessuna casualità presentata come personalizzazione intelligente. Non proporre carichi iniziali precisi dedotti soltanto da sesso, peso o età. Quando manca lo storico, spiega che il carico va impostato e supporta una prima registrazione prudente.
+Segnala separatamente la revisione dei programmi da parte di un professionista qualificato se non è stata svolta: non inventare validazioni scientifiche o cliniche.
+
+4. OGGI: SAPERE SUBITO COSA FARE
+Sopra la piega mostra nome seduta, durata stimata, numero di esercizi e pulsante primario «Inizia allenamento». Se esiste una sessione attiva, mostra «Riprendi allenamento» evitando duplicati.
+La durata selezionata deve essere visibile e modificabile vicino all'avvio, prima della lista lunga; non chiedere ogni giorno ciò che conosci già. Proponi pochi valori pertinenti e ricorda la preferenza.
+Mostra un'anteprima compatta di pochi esercizi con miniature utili e un accesso alla scheda completa. Sposta tag muscolari dettagliati, serie totali e informazioni avanzate nei dettagli.
+Gestisci esplicitamente riposo, prima seduta, seduta già conclusa e prossimo allenamento: nessun messaggio ambiguo tra «oggi» e una data futura.
+Non riempire la home di statistiche, suggerimenti generici, feed o badge AI.
+
+5. MODALITÀ ALLENAMENTO
+Una schermata focalizzata sull'esercizio corrente: nome, «Esercizio 2 di 6», «Serie 1 di 3», miniatura espandibile, carico, ripetizioni, precedente e conferma.
+La guida visiva deve aiutare senza togliere spazio ai controlli. Nell'uso normale «Serie completata» rimane raggiungibile senza scorrere; con testo molto ingrandito usa un layout adattivo accessibile, mai testo tagliato per rispettare artificialmente il requisito.
+Precompila da storico attendibile; rendi modificabili carico e ripetizioni con tocchi grandi e inserimento diretto. Supporta virgola decimale italiana e incrementi adatti all'attrezzo. Esplicita se il peso è totale o per manubrio. Supporta esercizi a corpo libero e a tempo senza falsi chilogrammi obbligatori.
+Una conferma registra una sola serie, salva subito e avvia il recupero. Impedisci doppie registrazioni da tocchi rapidi. Offri Annulla e modifica successiva; annullare deve riallineare anche timer, contatori e progressione.
+Non chiedere RIR/RPE dopo ogni serie per impostazione predefinita. Nascondili nei dettagli o rendili opzionali. Se usati, spiega «Quante ripetizioni avresti potuto fare ancora?». Il motore deve gestire valori assenti senza inventarli.
+Rendi accessibili sostituzione, storico dell'esercizio, aggiunta/rimozione serie e riordino, con etichette comprensibili. Mostra una sintesi dello storico e le unità corrette; non confrontare automaticamente varianti o attrezzi diversi come equivalenti.
+Alla fine del recupero segnala che si può continuare: non completare o registrare automaticamente la serie successiva.
+Alla fine dell'allenamento salva anche una sessione parziale; distingui completare, interrompere e scartare. Non perdere registrazioni quando si torna indietro.
+
+6. ADATTAMENTI UTILI
+«Ho meno tempo»: adatta solo ciò che resta da svolgere, preserva le serie registrate e mostra sinteticamente la modifica. Non comprimere indiscriminatamente i recuperi per far quadrare la durata.
+«Attrezzo occupato»: consenti di fare un altro esercizio prima o scegliere poche alternative compatibili con attrezzatura e movimento. Non riciclare il carico precedente tra esercizi diversi senza una regola valida. Prevedi annulla e specifica se la scelta vale solo oggi o anche nel piano.
+Una sostituzione per attrezzo occupato deve richiedere al massimo tre interazioni ordinarie; non imporre un questionario.
+Per la segnalazione del dolore già visibile nel PDF, verifica il comportamento e usa «Avverto dolore», separata dalla normale registrazione. Deve consentire di interrompere e annotare, senza qualificare automaticamente alternative come sicure e senza spingere ad aumentare il carico. Non introdurre diagnosi o riabilitazione automatica.
+
+7. TIMER, DATI E OFFLINE
+Timer automatico, controlli per modificarlo o saltarlo, indicazione chiara della prossima serie. Verifica notifiche e comportamento a schermo bloccato nelle versioni Android supportate. Se il permesso è negato, il percorso nell'app deve funzionare e spiegare il limite senza bloccare la seduta.
+Non affidarti a un semplice contatore in memoria: gestisci lifecycle, background, ripristino del processo e variazioni dell'orologio. Distingui processo terminato, riavvio del dispositivo e force-stop; documenta i limiti reali del sistema operativo.
+Salva atomicamente serie, stato della sessione e scadenza del timer. La riapertura deve riprendere la stessa seduta senza duplicazioni.
+Il percorso completo deve funzionare in modalità aereo dal primo avvio: piano, istruzioni essenziali, registrazione, timer, cronologia e riepilogo. Non aggiungere dipendenze cloud al percorso principale.
+Preserva o implementa esportazione e ripristino dati con verifica di integrità e formato versionato. Esegui una prova reale di andata e ritorno.
+
+8. RIEPILOGO E PROGRESSI
+Riepilogo: allenamento salvato, durata, serie completate, eventuale miglioramento verificabile e prossima seduta. Dettagli tecnici espandibili. Non rendere il volume totale l'unico giudizio sulla qualità dell'allenamento.
+Progressi: costanza settimanale, storico delle sedute e andamento per esercizio. Grafici solo con dati sufficienti, unità, periodi e descrizioni accessibili. Prima seduta e assenza di dati devono avere stati onesti, mai grafici inventati.
+Confronta soltanto prestazioni comparabili; chiarisci cosa rappresenta un record. Una mappa muscolare rappresenta il lavoro registrato, non una misurazione del recupero o dell'ipertrofia.
+
+9. DIREZIONE VISIVA E CONTENUTI
+Realizza un'interfaccia sportiva, contemporanea e riconoscibile. Evolvi Ember & Graphite se funziona: il problema principale è la gerarchia, non il bisogno di cambiare arbitrariamente tutti i colori.
+Prima dell'implementazione confronta due alternative delle tre schermate chiave — Oggi, Allenamento, Piano — e scegli motivando leggibilità, riconoscibilità e numero di decisioni. Poi procedi autonomamente.
+Definisci token di colore, tipografia, spaziatura, forme e movimento. Usa un carattere molto leggibile per istruzioni e dati; limita il condensato ai titoli brevi. Usa cifre chiare e stabili. Riduci maiuscole, chip e contenitori annidati.
+Una famiglia coerente di icone, etichette sulle azioni ambigue, contrasto verificato in entrambi i temi e animazioni brevi solo quando comunicano un cambiamento. Rispetta riduzione delle animazioni e preferenze di feedback.
+Sostituisci i pittogrammi schematici con immagini coerenti che mostrino posizione iniziale e finale, o brevi dimostrazioni correttamente autorizzate. Ogni esercizio generabile dal piano deve avere istruzioni appropriate; punta alla copertura visiva completa, ma applica il fallback testuale e segnala le lacune come stabilito nelle regole specifiche del kit. Non mostrare immagini di un altro movimento come riempitivo.
+Preferisci un catalogo curato e coperto bene a centinaia di esercizi incompleti. Verifica corrispondenza tra nome, variante, attrezzo, immagine e istruzioni. Prevedi 2–3 indicazioni semplici in italiano e dettagli apribili.
+Non usare immagini anatomiche generate e non validate come istruzioni tecniche. Non fingere una demo con animazioni di sagome prive di informazione. Gli asset decorativi non devono sostituire i contenuti didattici.
+Registra fonte, licenza, attribuzione e copertura degli asset. Non acquistare contenuti o usare campioni premium senza autorizzazione. Comprimi i media e verifica memoria, dimensioni dell'APK e disponibilità offline.
+
+10. ORDINE DI LAVORO E AMBITO
+Completa prima: piano e navigazione, registrazione e persistenza, timer, immagini degli esercizi del piano, accessibilità e regressioni. Solo dopo rifinisci microinterazioni e riepilogo.
+Il calcolatore dischi è secondario; collocalo nel contesto del bilanciere se lo implementi. Non introdurre feed social, nutrizione, wearable, pagamenti, nuove chat o classifiche in questo intervento.
+Le integrazioni già presenti, come Health Connect, widget e fotocamera, non devono regredire: rendile opzionali e verifica quelle toccate. Niente schermate finte o pulsanti senza comportamento.
+
+11. VERIFICHE E CRITERI DI ACCETTAZIONE
+Esegui build, lint, test pertinenti e percorsi UI completi. Aggiungi test significativi per nuovi rischi, evitando test che verificano solo dettagli dell'implementazione.
+Dimostra:
+- da Oggi a seduta avviata: un tap dopo la configurazione iniziale;
+- registrazione con valori proposti: un tap; recupero: automatico;
+- storico della prestazione pertinente visibile o raggiungibile con una singola azione;
+- annulla, modifica, sostituzione e adattamento senza corruzione dei dati;
+- riapertura dopo terminazione del processo e aggiornamento dalla versione precedente senza perdita di dati;
+- percorso completo in modalità aereo e con notifiche negate;
+- zero blocchi critici e zero difetti noti che facciano perdere o duplicare serie.
+Verifica schermi compatti e grandi, tema chiaro/scuro, tastiera aperta, font al 100/150/200%, TalkBack, contrasto e target di tocco. Non validare l'accessibilità con il solo conteggio dei pixel.
+Prova almeno il livello Android minimo supportato e uno recente disponibile; testa un Samsung reale se collegato. Altrimenti scrivi esplicitamente «Samsung reale non verificato» e prepara una checklist breve. Non confondere un emulatore di dimensioni simili con un test su Samsung.
+Misura prestazioni e regressioni con dispositivo, variante build e metodo dichiarati; non inventare risultati o percentuali.
+Prepara una prova con cinque persone del target: creare il piano, iniziare, correggere una serie, sostituire un esercizio, riprendere una sessione e trovare un progresso. Obiettivo per il test pilota: almeno quattro su cinque completano ciascun compito senza aiuto; riporta anche errori, esitazioni e tempi, senza attribuire significatività statistica a un campione così piccolo. Questa è una prova umana da svolgere, non un risultato deducibile dai test automatici.
+
+12. CONSEGNA CONCRETA
+Prosegui fino a implementazione e verifica; non rispondere solo con consigli. Risolvi autonomamente le scelte reversibili. Chiedi soltanto ciò che è indispensabile e realmente mancante, continuando il lavoro indipendente.
+Consegna:
+1) codice aggiornato e commit identificabili;
+2) APK realmente compilato e installabile, con nome/versionCode, checksum e istruzioni di aggiornamento; build release firmata con la chiave esistente se disponibile, altrimenti identifica chiaramente il tipo di build e il blocco di firma senza sostituire la chiave;
+3) screenshot reali delle schermate chiave e breve registrazione del percorso completo, se l'ambiente lo consente;
+4) report sintetico con controlli eseguiti, risultati, ambiente, problemi corretti e verifiche ancora da fare;
+5) registro delle fonti/licenze degli asset e checklist per il test sul telefono;
+6) elenco distinto dei requisiti soddisfatti e dei blocchi per la pubblicazione.
+Se la toolchain impedisce la build, tenta le correzioni possibili e dichiara il blocco: non chiamare APK un archivio di sorgenti. Non dichiarare l'app pronta al pubblico soltanto perché si compila. Verifica i requisiti Play vigenti se prepari una distribuzione e non pubblicare senza autorizzazione.
+
+Inizia ora dall'ispezione del progetto, restituisci un breve piano ordinato e continua direttamente con le modifiche.

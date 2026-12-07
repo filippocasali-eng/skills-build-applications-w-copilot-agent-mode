@@ -1,0 +1,281 @@
+[
+  {
+    "name": "arrow-left",
+    "svg": "assets/icons/svg/arrow-left.svg",
+    "androidResource": "ic_fp_arrow_left",
+    "androidXml": "assets/icons/android/ic_fp_arrow_left.xml",
+    "sha256Svg": "c5f4b88076108eb1a0d95336e1aa7e7bb1419a3a92af96f6247d88cd3456f933",
+    "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/arrow-left.svg",
+    "license": "licenses/LUCIDE_LICENSE.txt"
+  },
+  {
+    "name": "book-open",
+    "svg": "assets/icons/svg/book-open.svg",
+    "androidResource": "ic_fp_book_open",
+    "androidXml": "assets/icons/android/ic_fp_book_open.xml",
+    "sha256Svg": "b9098657785d03b85d2b51edbd373ba63c8326551fc9677014562ec5bb1de2ae",
+    "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/book-open.svg",
+    "license": "licenses/LUCIDE_LICENSE.txt"
+  },
+  {
+    "name": "calendar-days",
+    "svg": "assets/icons/svg/calendar-days.svg",
+    "androidResource": "ic_fp_calendar_days",
+    "androidXml": "assets/icons/android/ic_fp_calendar_days.xml",
+    "sha256Svg": "9330eb8d7c4989e97b6361314abbf02953243c602874725c9e58ceca00da3bd7",
+    "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/calendar-days.svg",
+    "license": "licenses/LUCIDE_LICENSE.txt"
+  },
+  {
+    "name": "chart-no-axes-combined",
+    "svg": "assets/icons/svg/chart-no-axes-combined.svg",
+    "androidResource": "ic_fp_chart_no_axes_combined",
+    "androidXml": "assets/icons/android/ic_fp_chart_no_axes_combined.xml",
+    "sha256Svg": "2f8a708c357488cfde7428d9b055b9bb4a99c08dc71e9296da03ecc19291c4ab",
+    "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/chart-no-axes-combined.svg",
+    "license": "licenses/LUCIDE_LICENSE.txt"
+  },
+  {
+    "name": "check",
+    "svg": "assets/icons/svg/check.svg",
+    "androidResource": "ic_fp_check",
+    "androidXml": "assets/icons/android/ic_fp_check.xml",
+    "sha256Svg": "7f33acc9a77a61659531044525fc008edebe215bf4dcf1c789c8674ad3277db0",
+    "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/check.svg",
+    "license": "licenses/LUCIDE_LICENSE.txt"
+  },
+  {
+    "name": "chevron-down",
+    "svg": "assets/icons/svg/chevron-down.svg",
+    "androidResource": "ic_fp_chevron_down",
+    "androidXml": "assets/icons/android/ic_fp_chevron_down.xml",
+    "sha256Svg": "66ea878e72ed3488bb3b464c39dfdccee8d1f78e560dccea40e5e12da0e87e87",
+    "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/chevron-down.svg",
+    "license": "licenses/LUCIDE_LICENSE.txt"
+  },
+  {
+    "name": "chevron-right",
+    "svg": "assets/icons/svg/chevron-right.svg",
+    "androidResource": "ic_fp_chevron_right",
+    "androidXml": "assets/icons/android/ic_fp_chevron_right.xml",
+    "sha256Svg": "2758143d7b2434e4aa7307dfd34405c87909ff4052f21b5f3f40d45224b4f19b",
+    "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/chevron-right.svg",
+    "license": "licenses/LUCIDE_LICENSE.txt"
+  },
+  {
+    "name": "circle-question-mark",
+    "svg": "assets/icons/svg/circle-question-mark.svg",
+    "androidResource": "ic_fp_circle_question_mark",
+    "androidXml": "assets/icons/android/ic_fp_circle_question_mark.xml",
+    "sha256Svg": "f7a980368d74bc78cbdae2a53819df8dcc05bfbbd6a7f015765855bcb132fffc",
+    "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/circle-question-mark.svg",
+    "license": "licenses/LUCIDE_LICENSE.txt"
+  },
+  {
+    "name": "download",
+    "svg": "assets/icons/svg/download.svg",
+    "androidResource": "ic_fp_download",
+    "androidXml": "assets/icons/android/ic_fp_download.xml",
+    "sha256Svg": "3daeee13ded5a3afa2198b1bb4e2262d163922f97d96ac6ff9953e8ed4fe039d",
+    "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/download.svg",
+    "license": "licenses/LUCIDE_LICENSE.txt"
+  },
+  {
+    "name": "dumbbell",
+    "svg": "assets/icons/svg/dumbbell.svg",
+    "androidResource": "ic_fp_dumbbell",
+    "androidXml": "assets/icons/android/ic_fp_dumbbell.xml",
+    "sha256Svg": "058a51e1fd42319d7eee4988a68bee4a23bc94fc69cb8aa1450835246126382d",
+    "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/dumbbell.svg",
+    "license": "licenses/LUCIDE_LICENSE.txt"
+  },
+  {
+    "name": "footprints",
+    "svg": "assets/icons/svg/footprints.svg",
+    "androidResource": "ic_fp_footprints",
+    "androidXml": "assets/icons/android/ic_fp_footprints.xml",
+    "sha256Svg": "72926d439929ae5ced5b1cbcaff14ce81c04d7c6b795e530a5ae92aade0ed46d",
+    "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/footprints.svg",
+    "license": "licenses/LUCIDE_LICENSE.txt"
+  },
+  {
+    "name": "info",
+    "svg": "assets/icons/svg/info.svg",
+    "androidResource": "ic_fp_info",
+    "androidXml": "assets/icons/android/ic_fp_info.xml",
+    "sha256Svg": "bc977a64eb96f3e9c1041ffd09a3fceb70e3e65c02b571f76064062ed31f3cb9",
+    "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/info.svg",
+    "license": "licenses/LUCIDE_LICENSE.txt"
+  },
+  {
+    "name": "list-checks",
+    "svg": "assets/icons/svg/list-checks.svg",
+    "androidResource": "ic_fp_list_checks",
+    "androidXml": "assets/icons/android/ic_fp_list_checks.xml",
+    "sha256Svg": "08d26ab05aaf724222c4c0cd5a19d5eae753b2a5fff0eb2d81759dde11bac6b6",
+    "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/list-checks.svg",
+    "license": "licenses/LUCIDE_LICENSE.txt"
+  },
+  {
+    "name": "minus",
+    "svg": "assets/icons/svg/minus.svg",
+    "androidResource": "ic_fp_minus",
+    "androidXml": "assets/icons/android/ic_fp_minus.xml",
+    "sha256Svg": "a0c743ab6dbf545d8a6e19ef3874f48ede686ce68d25e231bd81f540d97b1f19",
+    "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/minus.svg",
+    "license": "licenses/LUCIDE_LICENSE.txt"
+  },
+  {
+    "name": "pause",
+    "svg": "assets/icons/svg/pause.svg",
+    "androidResource": "ic_fp_pause",
+    "androidXml": "assets/icons/android/ic_fp_pause.xml",
+    "sha256Svg": "f122ec4ea7f5693a0b1baafa9c708b53980dc87b4aacb297c6e6f71c1a4c115c",
+    "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/pause.svg",
+    "license": "licenses/LUCIDE_LICENSE.txt"
+  },
+  {
+    "name": "pencil",
+    "svg": "assets/icons/svg/pencil.svg",
+    "androidResource": "ic_fp_pencil",
+    "androidXml": "assets/icons/android/ic_fp_pencil.xml",
+    "sha256Svg": "7e1ca7a6f5c1eb949671df762f2baadd32f5bd841d43153c3a15279af7d78d0c",
+    "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/pencil.svg",
+    "license": "licenses/LUCIDE_LICENSE.txt"
+  },
+  {
+    "name": "play",
+    "svg": "assets/icons/svg/play.svg",
+    "androidResource": "ic_fp_play",
+    "androidXml": "assets/icons/android/ic_fp_play.xml",
+    "sha256Svg": "d7c34786135922a92b6896f6c2384ceeb0346afbf6041dc79982011411409833",
+    "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/play.svg",
+    "license": "licenses/LUCIDE_LICENSE.txt"
+  },
+  {
+    "name": "plus",
+    "svg": "assets/icons/svg/plus.svg",
+    "androidResource": "ic_fp_plus",
+    "androidXml": "assets/icons/android/ic_fp_plus.xml",
+    "sha256Svg": "7f6af73bf1ff6c4bca3f18351c8d1bdec6749c0c2530c4de5da85d520c21df17",
+    "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/plus.svg",
+    "license": "licenses/LUCIDE_LICENSE.txt"
+  },
+  {
+    "name": "repeat-2",
+    "svg": "assets/icons/svg/repeat-2.svg",
+    "androidResource": "ic_fp_repeat_2",
+    "androidXml": "assets/icons/android/ic_fp_repeat_2.xml",
+    "sha256Svg": "788912bbfdeab0401a36e29cde95ef594b59957a13d3e08a392d10f59c49e7da",
+    "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/repeat-2.svg",
+    "license": "licenses/LUCIDE_LICENSE.txt"
+  },
+  {
+    "name": "rotate-ccw",
+    "svg": "assets/icons/svg/rotate-ccw.svg",
+    "androidResource": "ic_fp_rotate_ccw",
+    "androidXml": "assets/icons/android/ic_fp_rotate_ccw.xml",
+    "sha256Svg": "622685386ab4017eabfde01cd74550a20b1924df233b353f73b6b155371f2afd",
+    "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/rotate-ccw.svg",
+    "license": "licenses/LUCIDE_LICENSE.txt"
+  },
+  {
+    "name": "search",
+    "svg": "assets/icons/svg/search.svg",
+    "androidResource": "ic_fp_search",
+    "androidXml": "assets/icons/android/ic_fp_search.xml",
+    "sha256Svg": "283d371c2e433817bb9c0c8310caa6c77fa4177c0f4f1168d9c83b97af7389dc",
+    "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/search.svg",
+    "license": "licenses/LUCIDE_LICENSE.txt"
+  },
+  {
+    "name": "settings-2",
+    "svg": "assets/icons/svg/settings-2.svg",
+    "androidResource": "ic_fp_settings_2",
+    "androidXml": "assets/icons/android/ic_fp_settings_2.xml",
+    "sha256Svg": "06d06c191bd7eb28afaf9d40acb5c49ef69448fdeda91801d9823d7c440a4e10",
+    "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/settings-2.svg",
+    "license": "licenses/LUCIDE_LICENSE.txt"
+  },
+  {
+    "name": "sliders-horizontal",
+    "svg": "assets/icons/svg/sliders-horizontal.svg",
+    "androidResource": "ic_fp_sliders_horizontal",
+    "androidXml": "assets/icons/android/ic_fp_sliders_horizontal.xml",
+    "sha256Svg": "e43a00e5eb684e6cbb61083bed2528d7a3fa5f265693eb2b5f314cd432aa65f4",
+    "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/sliders-horizontal.svg",
+    "license": "licenses/LUCIDE_LICENSE.txt"
+  },
+  {
+    "name": "timer",
+    "svg": "assets/icons/svg/timer.svg",
+    "androidResource": "ic_fp_timer",
+    "androidXml": "assets/icons/android/ic_fp_timer.xml",
+    "sha256Svg": "6771297be65225d462c930865b6f9ee1617aa453885be4c8116a7512a77ac2b6",
+    "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/timer.svg",
+    "license": "licenses/LUCIDE_LICENSE.txt"
+  },
+  {
+    "name": "trash",
+    "svg": "assets/icons/svg/trash.svg",
+    "androidResource": "ic_fp_trash",
+    "androidXml": "assets/icons/android/ic_fp_trash.xml",
+    "sha256Svg": "27299f69ad7c6272be64b1b8e2d48cbd6dcf0ef0d4f92827a1affa945c91700e",
+    "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/trash.svg",
+    "license": "licenses/LUCIDE_LICENSE.txt"
+  },
+  {
+    "name": "trophy",
+    "svg": "assets/icons/svg/trophy.svg",
+    "androidResource": "ic_fp_trophy",
+    "androidXml": "assets/icons/android/ic_fp_trophy.xml",
+    "sha256Svg": "c641553befdb899b2eb01075c0962c73b4b0e0d1835d9d407f5d5d4d70f77d03",
+    "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/trophy.svg",
+    "license": "licenses/LUCIDE_LICENSE.txt"
+  },
+  {
+    "name": "undo-2",
+    "svg": "assets/icons/svg/undo-2.svg",
+    "androidResource": "ic_fp_undo_2",
+    "androidXml": "assets/icons/android/ic_fp_undo_2.xml",
+    "sha256Svg": "a6619b53dbee1091d81dd2fea1ae5e4b76c5345e2984ef9e76f8299da4506b76",
+    "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/undo-2.svg",
+    "license": "licenses/LUCIDE_LICENSE.txt"
+  },
+  {
+    "name": "upload",
+    "svg": "assets/icons/svg/upload.svg",
+    "androidResource": "ic_fp_upload",
+    "androidXml": "assets/icons/android/ic_fp_upload.xml",
+    "sha256Svg": "42816ee1fa0e9d3b82272a97615c1e562b0e9de64780ebf21963bc1db0ceffd1",
+    "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/upload.svg",
+    "license": "licenses/LUCIDE_LICENSE.txt"
+  },
+  {
+    "name": "user-round",
+    "svg": "assets/icons/svg/user-round.svg",
+    "androidResource": "ic_fp_user_round",
+    "androidXml": "assets/icons/android/ic_fp_user_round.xml",
+    "sha256Svg": "84870f26f3faf8da45da84174517519e81b9e8f00319c78954fcbb74f50038a1",
+    "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/user-round.svg",
+    "license": "licenses/LUCIDE_LICENSE.txt"
+  },
+  {
+    "name": "wifi-off",
+    "svg": "assets/icons/svg/wifi-off.svg",
+    "androidResource": "ic_fp_wifi_off",
+    "androidXml": "assets/icons/android/ic_fp_wifi_off.xml",
+    "sha256Svg": "318b290106e55c3505933f434d3663524206c7a44165a89508774fba4fdbaadd",
+    "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/wifi-off.svg",
+    "license": "licenses/LUCIDE_LICENSE.txt"
+  },
+  {
+    "name": "x",
+    "svg": "assets/icons/svg/x.svg",
+    "androidResource": "ic_fp_x",
+    "androidXml": "assets/icons/android/ic_fp_x.xml",
+    "sha256Svg": "4a9cdab38fbb96162e7dace28e33f4ca0e49d8963a6162abc3d4691b7d675117",
+    "sourceUrl": "https://github.com/lucide-icons/lucide/blob/main/icons/x.svg",
+    "license": "licenses/LUCIDE_LICENSE.txt"
+  }
+]

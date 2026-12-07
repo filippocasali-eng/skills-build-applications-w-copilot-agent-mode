@@ -1,0 +1,74 @@
+{
+  "schema": "fitpilot.copy.it.v1",
+  "navigation": {
+    "today": "Oggi",
+    "plan": "Piano",
+    "progress": "Progressi",
+    "profile": "Profilo"
+  },
+  "actions": {
+    "start": "Inizia allenamento",
+    "resume": "Riprendi allenamento",
+    "completeSet": "Serie completata",
+    "undo": "Annulla",
+    "swap": "Cambia esercizio",
+    "occupied": "Attrezzo occupato",
+    "lessTime": "Ho meno tempo",
+    "history": "Le ultime volte",
+    "guide": "Come si esegue",
+    "details": "Dettagli",
+    "pain": "Avverto dolore",
+    "finish": "Termina allenamento",
+    "savePartial": "Salva e termina",
+    "discard": "Scarta allenamento"
+  },
+  "today": {
+    "rest": "Oggi è previsto riposo",
+    "next": "Prossima seduta",
+    "changeTime": "Quanto tempo hai?",
+    "planOverview": "Vedi il piano",
+    "preview": "Gli esercizi di oggi"
+  },
+  "workout": {
+    "weight": "Carico",
+    "perDumbbell": "Per manubrio",
+    "totalBarbell": "Totale, bilanciere incluso",
+    "assistance": "Assistenza",
+    "moreAssistance": "Più assistenza rende l’esercizio più facile",
+    "band": "Elastico",
+    "bandUnknown": "Resistenza non specificata",
+    "reps": "Ripetizioni",
+    "repsPerSide": "Ripetizioni per lato",
+    "duration": "Durata",
+    "distanceOptional": "Distanza, se disponibile",
+    "previous": "Ultima volta",
+    "noHistory": "Prima registrazione",
+    "rest": "Recupero",
+    "nextSet": "Prossima serie",
+    "rirQuestion": "Quante ripetizioni avresti potuto fare ancora?",
+    "missingMedia": "Istruzioni",
+    "frameA": "Posizione A",
+    "frameB": "Posizione B"
+  },
+  "progress": {
+    "first": "I tuoi progressi iniziano dalla prima seduta",
+    "sessionsThisWeek": "Sedute questa settimana",
+    "exerciseHistory": "Andamento per esercizio",
+    "saved": "Allenamento salvato",
+    "noComparable": "Non ci sono ancora sedute confrontabili"
+  },
+  "error": {
+    "saveFailed": "Serie non salvata. Riprova prima di proseguire.",
+    "resumeFailed": "Non riesco a riprendere la seduta. I dati salvati sono conservati.",
+    "notificationDenied": "Il timer funziona nell’app. Per ricevere l’avviso a schermo bloccato, abilita le notifiche."
+  },
+  "displayNameSuggestions": {
+    "bird_dog": "Estensioni alternate a quattro appoggi",
+    "dead_bug": "Estensioni alternate da supino",
+    "bayesian_cable_curl": "Curl al cavo con braccio dietro il busto",
+    "hip_90_90": "Rotazioni delle anche 90/90",
+    "suspension_body_saw": "Plank in sospensione con oscillazione",
+    "copenhagen_plank": "Plank laterale con gamba sulla panca"
+  },
+  "note": "Copy proposals: adapt to actual behavior; retain English exercise aliases and stable IDs."
+}
