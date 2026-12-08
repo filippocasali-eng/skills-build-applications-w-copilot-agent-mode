@@ -1,5 +1,6 @@
 package com.fitpilot.ai.ui.profile
 
+import com.fitpilot.ai.ui.media.AI_ATTRIBUTION
 import com.fitpilot.ai.ui.go
 import com.fitpilot.ai.ui.back
 import com.fitpilot.ai.ui.backTo
@@ -98,7 +99,8 @@ private val LICENSES = listOf(
         "Immagini degli esercizi",
         "Exercise data by RepDB (repdb.co). Le immagini \"Posizione A / Posizione B\" sono incluse nell'app e funzionano offline; sono " +
             "mostrate solo per gli esercizi la cui corrispondenza è stata controllata. Il dataset RepDB non viene ridistribuito. " +
-            "Per gli altri esercizi FitPilot mostra la descrizione testuale.",
+            "Alcuni esercizi hanno illustrazioni generate con IA tramite OpenAI per FitPilot (2026), segnate «$AI_ATTRIBUTION»: " +
+            "sono disegni, non foto, e non sostituiscono la descrizione dei passaggi. Per gli altri esercizi FitPilot mostra la descrizione testuale.",
     ),
 )
 

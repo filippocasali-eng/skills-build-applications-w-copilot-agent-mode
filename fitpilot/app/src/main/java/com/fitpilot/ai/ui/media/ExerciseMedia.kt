@@ -33,8 +33,11 @@ import org.json.JSONObject
 /** Credit line required by the RepDB licence wherever exercise frames are shown. */
 const val REPDB_ATTRIBUTION = "Exercise data by RepDB (repdb.co)"
 
+/** Credit for the illustrations made for FitPilot (manifest provider "fitpilot_ai"); see Profilo › Informazioni. */
+const val AI_ATTRIBUTION = "Illustrazione generata con IA per FitPilot"
+
 /** One frame of an exercise: phase "start" is shown as "Posizione A", "peak" (or any later phase) as "Posizione B". */
-data class MediaFrame(val phase: String, val path: String) {
+data class MediaFrame(val phase: String, val path: String, val credit: String = REPDB_ATTRIBUTION) {
     val label: String get() = if (phase == "start") "Posizione A" else "Posizione B"
 }
 
@@ -87,7 +90,8 @@ object ExerciseMediaRepo {
                     for (i in 0 until arr.length()) {
                         val e = arr.getJSONObject(i)
                         val fr = e.getJSONArray("frames")
-                        val list = (0 until fr.length()).map { j -> fr.getJSONObject(j).let { MediaFrame(it.getString("phase"), it.getString("path")) } }
+                        val credit = if (e.optString("provider") == "fitpilot_ai") AI_ATTRIBUTION else REPDB_ATTRIBUTION
+                        val list = (0 until fr.length()).map { j -> fr.getJSONObject(j).let { MediaFrame(it.getString("phase"), it.getString("path"), credit) } }
                         if (list.isNotEmpty()) put(e.getString("exerciseId"), list)
                     }
                 }
@@ -222,7 +226,7 @@ fun ExerciseHeroImage(
                 }
             }
         }
-        Text((display.borrowedFrom?.let { "Immagine di un movimento simile: ${it.nameIt} · " } ?: "A e B: le due posizioni del movimento · ") + REPDB_ATTRIBUTION,
+        Text((display.borrowedFrom?.let { "Immagine di un movimento simile: ${it.nameIt} · " } ?: "A e B: le due posizioni del movimento · ") + frames.first().credit,
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
     }
@@ -268,8 +272,8 @@ fun ExerciseFramesFlexible(
         Text(
             when {
                 frames.isEmpty() -> "Schema del movimento (non una foto) · tocca per le istruzioni"
-                display.borrowedFrom != null -> "Immagine di un movimento simile: ${display.borrowedFrom.nameIt} · $REPDB_ATTRIBUTION"
-                else -> "Posizione A → B · tocca per le istruzioni · $REPDB_ATTRIBUTION"
+                display.borrowedFrom != null -> "Immagine di un movimento simile: ${display.borrowedFrom.nameIt} · ${frames.first().credit}"
+                else -> "Posizione A → B · tocca per le istruzioni · ${frames.first().credit}"
             },
             style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
         )
@@ -307,6 +311,6 @@ fun ExerciseFramesPanel(exerciseId: String, exerciseName: String, modifier: Modi
                 }
             }
         }
-        Text(REPDB_ATTRIBUTION, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(frames.first().credit, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
