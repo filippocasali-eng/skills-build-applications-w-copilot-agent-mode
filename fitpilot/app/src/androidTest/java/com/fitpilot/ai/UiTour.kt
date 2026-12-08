@@ -161,7 +161,7 @@ class UiTour {
                 rule.waitText("Avverto dolore", 5_000)
                 shot("light_30_menu_azioni")
                 Log.i(TAG, (if (termina && rule.hasTextNow("Ho meno tempo", false)) "MENU PASS" else "MENU FAIL") + " | Termina in alto, dolore e meno tempo nel menu")
-                androidx.test.espresso.Espresso.pressBack()
+                androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().sendKeyDownUpSync(android.view.KeyEvent.KEYCODE_BACK)
                 rule.waitForIdle()
             }.onFailure { Log.e(TAG, "MENU FAIL", it) }
             runBlocking {
