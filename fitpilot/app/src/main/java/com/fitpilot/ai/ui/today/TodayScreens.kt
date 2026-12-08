@@ -131,6 +131,23 @@ fun TodayScreen(nav: NavHostController) {
         }
     }
 
+    /** Rest day: a short mobility session instead of the full workout (the full workout stays one tap away). */
+    fun startMobility() {
+        if (starting) return
+        starting = true
+        scope.launch {
+            try {
+                val list = c.repo.mobilitySession(pid)
+                if (list.isNotEmpty()) {
+                    val gymId = c.repo.loadBundle(pid)?.gym?.id ?: 0L
+                    val id = c.workouts.start(pid, "Mobilità e recupero", list, null, null, gymId, false)
+                    WorkoutService.start(ctx, id); StartWorkoutWidget.refresh(ctx)
+                    nav.go(Routes.ACTIVE_WORKOUT)
+                }
+            } finally { starting = false }
+        }
+    }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = { AppTopBar("Oggi", actions = { ProfileAvatarButton { nav.go(Routes.PROFILE) } }) },
@@ -162,6 +179,7 @@ fun TodayScreen(nav: NavHostController) {
                                 p = p, firstEver = completed?.isEmpty() == true, doneToday = doneToday != null,
                                 canStart = !p.safety.blockAllTraining && p.exercises.isNotEmpty(), starting = starting,
                                 onStart = { start(p) }, onShowExercises = { showExercises = true }, onWhy = { nav.go(Routes.PROGRAM) },
+                                onMobility = { startMobility() },
                             )
                         }
                         if (a == null) item {
@@ -224,7 +242,7 @@ private fun DoneTodayCard(name: String, next: TodayPlan, openSummary: () -> Unit
 
 @Composable
 private fun NextStepCard(p: TodayPlan, firstEver: Boolean, doneToday: Boolean, canStart: Boolean, starting: Boolean, onStart: () -> Unit,
-    onShowExercises: () -> Unit, onWhy: () -> Unit) {
+    onShowExercises: () -> Unit, onWhy: () -> Unit, onMobility: () -> Unit) {
     val haptics = rememberHaptics()
     val estimated = p.template.copy(exercises = p.exercises).estimatedMinutes()
     val restDay = !p.isToday
@@ -234,7 +252,7 @@ private fun NextStepCard(p: TodayPlan, firstEver: Boolean, doneToday: Boolean, c
                 when {
                     firstEver -> "La tua prima seduta"
                     doneToday -> "Prossima seduta"
-                    restDay -> "Oggi è giorno di riposo"
+                    restDay -> "Oggi riposo · prossimo allenamento"
                     else -> "Il tuo prossimo passo"
                 },
                 style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
@@ -246,14 +264,25 @@ private fun NextStepCard(p: TodayPlan, firstEver: Boolean, doneToday: Boolean, c
                 p.weekPlan?.let { "settimana ${it.week}" },
             ).joinToString(" · "), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (restDay) p.scheduled?.let {
-                Text("Prevista ${fmtDay(it.epochDay, "EEEE d MMMM")}. Riposare fa parte del piano; se vuoi, puoi allenarti oggi.",
+                Text("Previsto ${fmtDay(it.epochDay, "EEEE d MMMM")}. Oggi recuperi: se vuoi muoverti, fai 10–15 minuti di mobilità.",
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (p.weekPlan?.phase == WeekPhase.DELOAD) Pill("Settimana di scarico: meno serie e carichi più leggeri", container = MaterialTheme.colorScheme.recoveryContainer, content = MaterialTheme.colorScheme.onRecoveryContainer)
             Spacer(Modifier.height(Spacing.xs))
             // Same label in every state (one tap from Today); on rest days and after today's session the button is secondary.
             val label = "Inizia allenamento"
-            if (restDay || doneToday) OutlinedButton(
+            if (restDay && !doneToday) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                // Rest day: recovery is the suggested action; the full workout stays available next to it.
+                Button(
+                    onClick = { haptics.confirm(); onMobility() }, enabled = !starting, shape = RoundedCornerShape(20.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 56.dp), contentPadding = PaddingValues(horizontal = Spacing.s),
+                ) { Icon(FitIcons.Heart, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Mobilità", style = MaterialTheme.typography.titleMedium, maxLines = 2) }
+                OutlinedButton(
+                    onClick = { haptics.confirm(); onStart() }, enabled = canStart && !starting, shape = RoundedCornerShape(20.dp),
+                    modifier = Modifier.weight(1f).heightIn(min = 56.dp), contentPadding = PaddingValues(horizontal = Spacing.s),
+                ) { Text(label, style = MaterialTheme.typography.titleMedium, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+            }
+            else if (doneToday) OutlinedButton(
                 onClick = { haptics.confirm(); onStart() }, enabled = canStart && !starting, shape = RoundedCornerShape(20.dp),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
             ) { Text(label, style = MaterialTheme.typography.titleMedium) }

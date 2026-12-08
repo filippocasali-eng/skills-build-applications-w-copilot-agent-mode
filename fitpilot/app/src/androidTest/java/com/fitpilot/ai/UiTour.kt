@@ -1,5 +1,6 @@
 package com.fitpilot.ai
 
+import androidx.compose.ui.test.performScrollToNode
 import android.Manifest
 import android.util.Log
 import androidx.compose.ui.test.performClick
@@ -112,6 +113,21 @@ class UiTour {
             }
             go(Routes.TODAY)
         }
+        // Rest day on Today (mobility suggested), and the new Progress sections (this week, milestones).
+        runBlocking { c.settings.update { it.copy(themeMode = ThemeMode.LIGHT) } }
+        runCatching {
+            go(Routes.TODAY); rule.waitText("Inizia allenamento", 20_000)
+            val rest = rule.hasTextNow("Oggi riposo", true)
+            Log.i(TAG, (if (!rest || rule.hasTextNow("Mobilità", false)) "MOBILITY PASS" else "MOBILITY FAIL") +
+                " | giorno di riposo=$rest, settimane di fila mostrate=${rule.hasTextNow("settimane di fila", true)}")
+            shot("light_27_oggi")
+            go(Routes.PROGRESS); rule.waitText("La tua settimana", 20_000)
+            shot("light_28_progressi_settimana")
+            runCatching { rule.onAllNodes(androidx.compose.ui.test.hasScrollAction())[0].performScrollToNode(androidx.compose.ui.test.hasText("Traguardi", substring = true)) }
+            rule.waitForIdle(); Thread.sleep(500)
+            Log.i(TAG, (if (rule.hasTextNow("Traguardi", true)) "PROGRESS PASS" else "PROGRESS FAIL") + " | La tua settimana e Traguardi")
+            shot("light_29_traguardi")
+        }.onFailure { Log.e(TAG, "MOBILITY/PROGRESS FAIL", it) }
         // "Nuovo piano": goal -> time -> plan generated automatically and shown with pictures.
         runCatching {
             go(Routes.PLAN_WIZARD); rule.waitText("Qual è il tuo obiettivo?", 20_000); shot("light_22_piano_obiettivo")
@@ -138,6 +154,16 @@ class UiTour {
             val firstName = runBlocking { c.workouts.active()?.let { s -> c.workouts.plan(s).firstOrNull()?.exerciseId } }
             Log.i(TAG, (if (plates) "PLATES PASS" else "PLATES INFO non mostrati") + " | primo esercizio=$firstName")
             shot("light_20_palestra")
+            // Pain and the other secondary actions are in the ⋮ menu; "Termina" is in the top bar.
+            runCatching {
+                val termina = rule.hasTextNow("Termina", false)
+                rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("Altre azioni"))[0].performClick()
+                rule.waitText("Avverto dolore", 5_000)
+                shot("light_30_menu_azioni")
+                Log.i(TAG, (if (termina && rule.hasTextNow("Ho meno tempo", false)) "MENU PASS" else "MENU FAIL") + " | Termina in alto, dolore e meno tempo nel menu")
+                androidx.test.espresso.Espresso.pressBack()
+                rule.waitForIdle()
+            }.onFailure { Log.e(TAG, "MENU FAIL", it) }
             runBlocking {
                 val s = c.workouts.active() ?: return@runBlocking
                 val pe = c.workouts.plan(s).first()

@@ -1,5 +1,14 @@
 package com.fitpilot.ai.ui.progress
 
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import com.fitpilot.ai.ui.theme.FitIcons
 
 import com.fitpilot.ai.ui.go
@@ -113,6 +122,38 @@ fun ProgressScreen(nav: NavHostController) {
                     Triple(FitIcons.Share, "Report") { nav.go(Routes.REPORT) },
                     Triple(FitIcons.Flame, "Nutrizione") { nav.go(Routes.NUTRITION) },
                 ))
+            }
+            if (sessions.isNotEmpty()) item {
+                // This week compared with last week, in one card.
+                val monday = AnalyticsEngine.weekStart(today)
+                val thisW = sessions.inRange(monday, today)
+                val lastW = sessions.inRange(monday - 7, monday - 1)
+                val recW = records.count { it.epochDay >= monday }
+                SectionCard(title = "La tua settimana") {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                        StatTile("Allenamenti", "${thisW.size}", Modifier.weight(1f), hint = "settimana scorsa: ${lastW.size}")
+                        StatTile("Serie allenanti", "${hardSets(thisW)}", Modifier.weight(1f), hint = "settimana scorsa: ${hardSets(lastW)}")
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                        StatTile("Volume", "${fmtThousands(volumeKg(thisW, lib))} kg", Modifier.weight(1f), hint = "settimana scorsa: ${fmtThousands(volumeKg(lastW, lib))} kg")
+                        StatTile("Record", "$recW", Modifier.weight(1f), hint = "questa settimana")
+                    }
+                    Text(com.fitpilot.ai.data.Insights.weekLine(thisW.size, lastW.size, recW), style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary)
+                }
+            }
+            item {
+                val days = sessions.map { it.dateEpochDay }
+                val list = com.fitpilot.ai.data.Insights.milestones(sessions.size, com.fitpilot.ai.data.Insights.bestWeekStreak(days), records.size, volumeKg(sessions, lib))
+                SectionCard(title = "Traguardi · ${list.count { it.done }} di ${list.size}") {
+                    androidx.compose.foundation.lazy.LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                        items(list.size) { i -> MilestoneBadge(list[i]) }
+                    }
+                    list.firstOrNull { !it.done }?.let { next ->
+                        Text("Prossimo: ${next.title} (${fmtNum(next.current, 0)} di ${fmtNum(next.target, 0)})", style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
             }
             item { SegmentedChoice(PERIOD_WEEKS.map { "$it settimane" }, periodIdx, { periodIdx = it }) }
 
@@ -288,3 +329,26 @@ fun ProgressScreen(nav: NavHostController) {
     }
 }
 
+/** A goal as a round badge: filled when reached, otherwise a ring showing how far along the user is. */
+@Composable
+private fun MilestoneBadge(m: com.fitpilot.ai.data.Insights.Milestone) {
+    val cs = MaterialTheme.colorScheme
+    Column(
+        Modifier.width(88.dp).semantics(mergeDescendants = true) {
+            contentDescription = m.title + if (m.done) ": raggiunto" else ": ${(m.progress * 100).roundToInt()} per cento"
+        },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.size(56.dp), contentAlignment = Alignment.Center) {
+            if (m.done) Box(Modifier.fillMaxSize().clip(androidx.compose.foundation.shape.CircleShape).background(cs.tertiaryContainer), contentAlignment = Alignment.Center) {
+                Icon(FitIcons.Trophy, null, tint = cs.onTertiaryContainer, modifier = Modifier.size(28.dp))
+            } else {
+                CircularProgressIndicator(progress = { m.progress }, modifier = Modifier.fillMaxSize(), color = cs.primary, trackColor = cs.surfaceContainerHighest, strokeWidth = 4.dp)
+                Icon(FitIcons.Trophy, null, tint = cs.onSurfaceVariant.copy(alpha = 0.5f), modifier = Modifier.size(24.dp))
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+        Text(m.title, style = MaterialTheme.typography.labelSmall, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2,
+            color = if (m.done) cs.onSurface else cs.onSurfaceVariant)
+    }
+}

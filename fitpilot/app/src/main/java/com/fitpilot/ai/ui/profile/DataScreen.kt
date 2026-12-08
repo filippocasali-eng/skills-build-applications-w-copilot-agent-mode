@@ -58,6 +58,26 @@ fun DataScreen(nav: NavHostController) {
     var deleteStep by remember { mutableStateOf(0) }
     var deleteText by remember { mutableStateOf("") }
 
+    // Automatic weekly backup: password first, then the folder (Android's folder picker).
+    var autoState by remember { mutableStateOf(com.fitpilot.ai.features.backup.AutoBackup.state(ctx)) }
+    var autoAsk by remember { mutableStateOf(false) }
+    var autoPw by remember { mutableStateOf("") }
+    var autoPw2 by remember { mutableStateOf("") }
+    val folderLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri: Uri? ->
+        val pw = autoPw
+        autoPw = ""; autoPw2 = ""
+        if (uri != null && pw.length >= 8) {
+            val ok = runCatching { com.fitpilot.ai.features.backup.AutoBackup.enable(ctx, uri, pw) }.isSuccess
+            autoState = com.fitpilot.ai.features.backup.AutoBackup.state(ctx)
+            message = if (ok) "Backup automatico attivo: il primo viene creato adesso, poi uno ogni settimana."
+                else "Non è stato possibile usare questa cartella: scegline un'altra."
+        }
+    }
+    LaunchedEffect(Unit) {
+        // Refresh the status a few times after enabling (the first backup runs in the background).
+        repeat(10) { kotlinx.coroutines.delay(1500); autoState = com.fitpilot.ai.features.backup.AutoBackup.state(ctx) }
+    }
+
     fun runTask(label: String, block: suspend () -> String?) {
         if (busy != null) return
         busy = label
@@ -148,6 +168,33 @@ fun DataScreen(nav: NavHostController) {
                     Column(Modifier.fillMaxWidth()) {
                         LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                         Text(b, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+            item {
+                SectionCard(title = "Backup automatico") {
+                    val st = autoState
+                    if (!st.enabled) {
+                        Text("Ogni settimana FitPilot salva da solo un backup cifrato in una cartella che scegli tu (per esempio una cartella " +
+                            "sincronizzata con il tuo cloud). Così, se cambi o perdi il telefono, i tuoi allenamenti non vanno persi.",
+                            style = MaterialTheme.typography.bodySmall)
+                        Button(onClick = { autoAsk = true }, enabled = busy == null, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                            Text("Attiva backup automatico")
+                        }
+                    } else {
+                        Text("Attivo · cartella: ${com.fitpilot.ai.features.backup.AutoBackup.folderLabel(st.folderUri)}", style = MaterialTheme.typography.titleSmall)
+                        Text(if (st.lastOkMs > 0) "Ultimo backup: " + java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy, HH:mm", java.util.Locale.ITALIAN)
+                            .format(java.time.Instant.ofEpochMilli(st.lastOkMs).atZone(java.time.ZoneId.systemDefault())) else "Primo backup in corso…",
+                            style = MaterialTheme.typography.bodySmall)
+                        st.lastError?.let { Text("Ultimo tentativo non riuscito: $it.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+                        Text("Vengono conservati gli ultimi ${com.fitpilot.ai.features.backup.AutoBackup.KEEP} backup automatici, senza foto, cifrati con la tua password. " +
+                            "Per ripristinarli su un altro telefono usa «Ripristina backup» e la stessa password.", style = MaterialTheme.typography.bodySmall)
+                        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                            OutlinedButton(onClick = { com.fitpilot.ai.features.backup.AutoBackup.runNow(ctx); message = "Backup in corso: lo stato si aggiorna tra pochi secondi." },
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Esegui ora") }
+                            OutlinedButton(onClick = { com.fitpilot.ai.features.backup.AutoBackup.disable(ctx); autoState = com.fitpilot.ai.features.backup.AutoBackup.state(ctx) },
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Disattiva") }
+                        }
                     }
                 }
             }
@@ -288,6 +335,27 @@ fun DataScreen(nav: NavHostController) {
     }
 
     // ---- Delete dialogs (double confirmation) ----
+    if (autoAsk) AlertDialog(
+        onDismissRequest = { autoAsk = false; autoPw = ""; autoPw2 = "" },
+        title = { Text("Password del backup automatico") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                Text("I backup automatici sono sempre cifrati. Scegli una password che ricorderai: servirà per ripristinarli su un altro telefono.",
+                    style = MaterialTheme.typography.bodySmall)
+                OutlinedTextField(autoPw, { autoPw = it }, label = { Text("Password (almeno 8 caratteri)") }, singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth(), isError = autoPw.isNotEmpty() && autoPw.length < 8)
+                OutlinedTextField(autoPw2, { autoPw2 = it }, label = { Text("Conferma password") }, singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth(), isError = autoPw2.isNotEmpty() && autoPw2 != autoPw)
+                Text("Poi scegli la cartella in cui salvarli.", style = MaterialTheme.typography.bodySmall)
+            }
+        },
+        confirmButton = {
+            TextButton({ autoAsk = false; folderLauncher.launch(null) }, enabled = autoPw.length >= 8 && autoPw == autoPw2, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text("Scegli cartella")
+            }
+        },
+        dismissButton = { TextButton({ autoAsk = false; autoPw = ""; autoPw2 = "" }, Modifier.heightIn(min = 48.dp)) { Text("Annulla") } },
+    )
     if (deleteStep == 1) ConfirmDialog(
         title = "Eliminare tutti i dati?",
         text = "Verranno cancellati definitivamente tutti i profili, gli allenamenti, le misure, le foto, le impostazioni e le chiavi API salvate su questo dispositivo.",

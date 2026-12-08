@@ -201,6 +201,21 @@ class FitRepository(
     }
 
     /**
+     * A short rest-day mobility session: gentle movements available with the active gym's equipment and allowed by
+     * today's safety assessment (zones to protect), 2 easy sets each. Empty when nothing suitable is available.
+     */
+    suspend fun mobilitySession(pid: Long): List<PlannedExercise> {
+        val b = loadBundle(pid) ?: return emptyList()
+        val safety = safetyToday(pid, b.profile)
+        val lib = library.value
+        return MOBILITY_IDS.mapNotNull { lib[it] }.filter { it.isAvailableWith(b.gym.equipment) && safety.allows(it) }.take(4)
+            .mapIndexed { i, e ->
+                PlannedExercise(e.id, i, SlotRole.MOBILITY, sets = 2, repMin = if (e.isTimed) 30 else 6, repMax = if (e.isTimed) 45 else 10,
+                    targetRir = 4, restSeconds = 15, rationale = "Giorno di riposo: movimento leggero per articolazioni e recupero, senza fatica.")
+            }
+    }
+
+    /**
      * Makes active the first existing gym whose equipment satisfies [matches]; when none does, creates one named [name]
      * with [equipment]. Existing gyms are never modified. Returns the active gym's id.
      */
@@ -382,3 +397,9 @@ class FitRepository(
         const val SEED_VERSION = 1
     }
 }
+
+/** Rest-day mobility, in order of preference (the first four available and safe are used). */
+internal val MOBILITY_IDS = listOf(
+    "cat_cow", "worlds_greatest_stretch", "hip_90_90", "quadruped_thoracic_rotation", "wall_slide",
+    "ankle_dorsiflexion_knee_to_wall", "adductor_rock_back", "kneeling_hip_flexor_stretch", "hamstring_floss", "dead_bug", "bird_dog",
+)

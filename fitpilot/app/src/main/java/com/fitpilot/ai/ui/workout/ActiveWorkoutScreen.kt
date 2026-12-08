@@ -234,6 +234,14 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
     var editing by remember { mutableStateOf<SetLogEntity?>(null) }
     var showList by remember { mutableStateOf(false) }
     var showDetails by remember { mutableStateOf(false) }
+    // Estimated minutes left: the sets still to do, with their rests (same estimator as the plan).
+    val remainingMin = remember(plan, sets) {
+        val left = plan.mapNotNull { pe ->
+            val done = sets.count { it.exerciseId == pe.exerciseId && !it.isWarmup }
+            (pe.sets - done).takeIf { it > 0 }?.let { pe.copy(sets = it, warmupSets = 0) }
+        }
+        if (left.isEmpty()) 0 else DurationEstimator.minutes(left)
+    }
     val allDone = totalSets > 0 && plan.all { pe -> sets.count { it.exerciseId == pe.exerciseId && !it.isWarmup } >= pe.sets }
 
     // One page per exercise: swiping (or the arrows) moves between exercises; the settled page is the current exercise.
@@ -249,13 +257,24 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
         topBar = {
             Column(Modifier.background(MaterialTheme.colorScheme.background)) {
                 AppTopBar(if (plan.isNotEmpty()) "Esercizio ${index + 1} di ${plan.size}" else s.templateName, onBack = { nav.back() }) {
-                    ElapsedText({ fmtDuration(c.workouts.elapsedMs(s, nowState.value)) })
+                    Column(horizontalAlignment = Alignment.End) {
+                        ElapsedText({ fmtDuration(c.workouts.elapsedMs(s, nowState.value)) })
+                        if (remainingMin > 0) Text("~$remainingMin′ alla fine", style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                    }
                     IconButton(onClick = { showList = true }, modifier = Modifier.size(48.dp)) { Icon(com.fitpilot.ai.ui.theme.Lucide.ListChecks, "Elenco esercizi") }
-                    IconButton(onClick = { haptics.tick(); scope.launch { if (s.pausedAt == null) c.workouts.pause(s.id) else c.workouts.resume(s.id) } }, modifier = Modifier.size(48.dp)) {
-                        Icon(if (s.pausedAt == null) FitIcons.Pause else FitIcons.Play, if (s.pausedAt == null) "Metti in pausa" else "Riprendi")
+                    TextButton(onClick = { showFinish = true }, modifier = Modifier.heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 8.dp)) {
+                        Text("Termina", style = MaterialTheme.typography.labelLarge, maxLines = 1)
                     }
                     IconButton(onClick = { showMenu = true }, modifier = Modifier.size(48.dp)) { Icon(FitIcons.More, "Altre azioni") }
                     DropdownMenu(showMenu, { showMenu = false }) {
+                        DropdownMenuItem({ Text("Avverto dolore", color = MaterialTheme.colorScheme.error) }, { showMenu = false; showPain = true },
+                            leadingIcon = { Icon(FitIcons.Warning, null, tint = MaterialTheme.colorScheme.error) })
+                        DropdownMenuItem({ Text("Ho meno tempo") }, { showMenu = false; showLessTime = true }, leadingIcon = { Icon(FitIcons.Timer, null) })
+                        DropdownMenuItem({ Text(if (s.pausedAt == null) "Metti in pausa" else "Riprendi") }, {
+                            showMenu = false; haptics.tick(); scope.launch { if (s.pausedAt == null) c.workouts.pause(s.id) else c.workouts.resume(s.id) }
+                        }, leadingIcon = { Icon(if (s.pausedAt == null) FitIcons.Pause else FitIcons.Play, null) })
+                        HorizontalDivider()
                         if (current != null) {
                             DropdownMenuItem({ Text("Aggiungi una serie") }, { showMenu = false; scope.launch { c.workouts.addSet(s.id, current.exerciseId) } })
                             DropdownMenuItem({ Text("Sposta prima") }, { showMenu = false; scope.launch { c.workouts.move(s.id, index, index - 1); c.workouts.setCurrent(s.id, index - 1) } }, enabled = index > 0)
@@ -303,17 +322,12 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
                             Text("Serie completata", style = MaterialTheme.typography.titleLarge)
                         }
                     }
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                        ActionTile(FitIcons.Warning, "Avverto dolore", { showPain = true }, Modifier.weight(1f), tint = MaterialTheme.colorScheme.error, compact = true)
-                        ActionTile(FitIcons.Timer, "Ho meno tempo", { showLessTime = true }, Modifier.weight(1f), compact = true)
-                        ActionTile(FitIcons.CheckCircle, "Termina", { showFinish = true }, Modifier.weight(1f), tint = MaterialTheme.colorScheme.onSurface, compact = true)
-                    }
                 }
             }
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding())) {
-            if (s.pausedAt != null) CompactNote("Allenamento in pausa: il tempo di pausa non viene conteggiato.")
+            if (s.pausedAt != null) CompactNote("Allenamento in pausa: il tempo di pausa non viene conteggiato. Riprendi dal menu ⋮.")
             undoMsg?.let { m -> CompactNote(m) { undoMsg = null } }
             record?.let { m -> RecordBanner(m) { record = null } }
             if (current == null || ex == null || input == null) {
@@ -377,6 +391,7 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
         onDismiss = { showDetails = false },
         onWarmup = { w, r -> haptics.tick(); scope.launch { val n = currentSets.count { it.isWarmup } + 1; c.workouts.logSet(s.id, current.exerciseId, n, w, r, warmup = true) } },
         onOpenExercise = { showDetails = false; nav.go(Routes.exerciseDetail(current.exerciseId)) },
+        onPain = { showDetails = false; showPain = true },
     )
 
     if (showHowTo && ex != null) HowToSheet(ex) { showHowTo = false }
@@ -983,7 +998,7 @@ private fun ExerciseListSheet(
 private fun DetailsSheet(
     pe: PlannedExercise, ex: Exercise, sets: List<SetLogEntity>, prev: PrevPerf?, rec: Recommendation?, gym: Gym?,
     trend: List<Pair<Long, Double>>,
-    onDismiss: () -> Unit, onWarmup: (Double, Int) -> Unit, onOpenExercise: () -> Unit,
+    onDismiss: () -> Unit, onWarmup: (Double, Int) -> Unit, onOpenExercise: () -> Unit, onPain: () -> Unit,
 ) {
     val mode = SetModes.mode(ex)
     val inc = gym?.increments ?: LoadIncrements()
@@ -1025,6 +1040,12 @@ private fun DetailsSheet(
             if (pe.rationale.isNotBlank()) item { SectionCard(title = "Perché questo esercizio") { Text(pe.rationale) } }
             rec?.let { r -> item { SectionCard(title = "Come è stato scelto il carico") { Text(r.reason) } } }
             item { Text("Recupero tra le serie: ${restText(pe.restSeconds)}", style = MaterialTheme.typography.bodyMedium) }
+            item {
+                OutlinedButton(onPain, Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
+                    Icon(FitIcons.Warning, null); Spacer(Modifier.width(6.dp)); Text("Avverto dolore")
+                }
+            }
             item {
                 OutlinedButton(onOpenExercise, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                     Icon(FitIcons.Book, null); Spacer(Modifier.width(6.dp)); Text("Scheda completa dell'esercizio")

@@ -68,9 +68,22 @@ fun WorkoutSummaryScreen(nav: NavHostController, sessionId: Long) {
     LaunchedEffect(data?.records?.size) { if ((data?.records?.size ?: 0) > 0) haptics.success() }
     Scaffold(topBar = { AppTopBar("Riepilogo", onBack = { nav.back() }) }, bottomBar = {
         Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
-            Button({ nav.go(Routes.TODAY) { popUpTo(Routes.TODAY) { inclusive = true } } },
-                Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = Spacing.l, vertical = Spacing.m).heightIn(min = 64.dp), shape = RoundedCornerShape(20.dp)) {
-                Text("Fine", style = MaterialTheme.typography.titleLarge)
+            Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = Spacing.l, vertical = Spacing.m), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                val ctx = androidx.compose.ui.platform.LocalContext.current
+                data?.let { d ->
+                    // Shared only when the user taps it, to the app they choose; the text has no personal or health data.
+                    OutlinedButton({
+                        val text = com.fitpilot.ai.data.Insights.shareText(d.name, d.durationMin, d.sets, d.volume, d.records.size)
+                        val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, text)
+                        runCatching { ctx.startActivity(android.content.Intent.createChooser(send, "Condividi allenamento")) }
+                    }, Modifier.weight(1f).heightIn(min = 64.dp), shape = RoundedCornerShape(20.dp)) {
+                        Icon(FitIcons.Share, null); Spacer(Modifier.width(6.dp)); Text("Condividi", style = MaterialTheme.typography.titleMedium)
+                    }
+                }
+                Button({ nav.go(Routes.TODAY) { popUpTo(Routes.TODAY) { inclusive = true } } },
+                    Modifier.weight(1f).heightIn(min = 64.dp), shape = RoundedCornerShape(20.dp)) {
+                    Text("Fine", style = MaterialTheme.typography.titleLarge)
+                }
             }
         }
     }) { padding ->

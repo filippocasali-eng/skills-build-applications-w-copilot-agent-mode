@@ -28,6 +28,55 @@ object Insights {
         return n
     }
 
+    /** Longest run of consecutive weeks with at least one workout, over the whole history. */
+    fun bestWeekStreak(workoutDays: Collection<Long>): Int {
+        val weeks = workoutDays.map { AnalyticsEngine.weekStart(it) }.toSortedSet()
+        var best = 0; var run = 0; var prev: Long? = null
+        for (w in weeks) { run = if (prev != null && w - prev == 7L) run + 1 else 1; best = maxOf(best, run); prev = w }
+        return best
+    }
+
+    /** A goal to reach, with where the user is. */
+    data class Milestone(val title: String, val current: Double, val target: Double) {
+        val done: Boolean get() = current >= target
+        val progress: Float get() = (current / target).toFloat().coerceIn(0f, 1f)
+    }
+
+    fun milestones(workouts: Int, bestStreakWeeks: Int, records: Int, volumeKg: Double): List<Milestone> = listOf(
+        Milestone("Primo allenamento", workouts.toDouble(), 1.0),
+        Milestone("10 allenamenti", workouts.toDouble(), 10.0),
+        Milestone("25 allenamenti", workouts.toDouble(), 25.0),
+        Milestone("50 allenamenti", workouts.toDouble(), 50.0),
+        Milestone("100 allenamenti", workouts.toDouble(), 100.0),
+        Milestone("4 settimane di fila", bestStreakWeeks.toDouble(), 4.0),
+        Milestone("12 settimane di fila", bestStreakWeeks.toDouble(), 12.0),
+        Milestone("Primo record", records.toDouble(), 1.0),
+        Milestone("10 record", records.toDouble(), 10.0),
+        Milestone("10.000 kg sollevati", volumeKg, 10_000.0),
+    )
+
+    /** One encouraging, honest line comparing this week with the previous one. */
+    fun weekLine(thisWeek: Int, lastWeek: Int, recordsThisWeek: Int): String {
+        val base = when {
+            thisWeek == 0 && lastWeek == 0 -> "Nessun allenamento nelle ultime due settimane: si riparte anche con 20 minuti."
+            thisWeek == 0 -> "Ancora nessun allenamento questa settimana: la settimana scorsa erano $lastWeek."
+            thisWeek > lastWeek -> "Più allenamenti della settimana scorsa ($thisWeek contro $lastWeek): ottimo ritmo."
+            thisWeek == lastWeek -> "Stesso ritmo della settimana scorsa: la costanza è ciò che conta."
+            else -> "$thisWeek allenamenti finora, la settimana scorsa $lastWeek: c'è ancora tempo."
+        }
+        return base + when (recordsThisWeek) { 0 -> ""; 1 -> " E un nuovo record!"; else -> " E $recordsThisWeek nuovi record!" }
+    }
+
+    /** Text the user can choose to share after a workout: no name, body data or health information. */
+    fun shareText(sessionName: String, minutes: Long, sets: Int, volumeKg: Double, records: Int): String =
+        buildString {
+            append("Allenamento completato: ").append(sessionName)
+            append(" · ").append(minutes).append(" min · ").append(sets).append(if (sets == 1) " serie" else " serie")
+            if (volumeKg > 0) append(" · ").append(String.format(Locale.ITALY, "%,.0f", volumeKg)).append(" kg sollevati")
+            if (records > 0) append(" · ").append(records).append(if (records == 1) " nuovo record" else " nuovi record")
+            append(". (FitPilot AI)")
+        }
+
     /** Load types whose weights are comparable over time and across gyms (machines differ from gym to gym). */
     fun recordEligible(loadType: LoadType): Boolean =
         loadType == LoadType.BARBELL || loadType == LoadType.DUMBBELL || loadType == LoadType.KETTLEBELL

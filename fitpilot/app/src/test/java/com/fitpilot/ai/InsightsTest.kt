@@ -65,6 +65,32 @@ class InsightsTest {
     }
 
     @Test
+    fun bestStreakMilestonesAndWeekLine() {
+        val days = listOf("2026-10-05", "2026-10-12", "2026-10-19", "2026-11-02", "2026-11-09").map(::day)
+        assertEquals(3, Insights.bestWeekStreak(days))
+        val m = Insights.milestones(workouts = 12, bestStreakWeeks = 3, records = 1, volumeKg = 4000.0)
+        assertEquals(10, m.size)
+        assertEquals(listOf("Primo allenamento", "10 allenamenti", "Primo record"), m.filter { it.done }.map { it.title })
+        assertEquals(0.75f, m.first { it.title == "4 settimane di fila" }.progress, 0.001f)
+        assertTrue(Insights.weekLine(3, 2, 0).startsWith("Più allenamenti"))
+        assertTrue(Insights.weekLine(2, 2, 1).endsWith("E un nuovo record!"))
+        assertTrue(Insights.weekLine(0, 0, 0).contains("20 minuti"))
+    }
+
+    @Test
+    fun shareTextHasNoPersonalData() {
+        val t = Insights.shareText("Full Body A", 52, 18, 4320.0, 2)
+        assertEquals("Allenamento completato: Full Body A · 52 min · 18 serie · 4.320 kg sollevati · 2 nuovi record. (FitPilot AI)", t)
+    }
+
+    @Test
+    fun autoBackupKeepsOnlyTheNewestAutomaticFiles() {
+        val names = listOf("FitPilot-auto-20261201-1000.fpbackup", "FitPilot-auto-20261208-1000.fpbackup", "manuale.fpbackup",
+            "FitPilot-auto-20261110-1000.fpbackup", "FitPilot-auto-20261117-1000.fpbackup", "FitPilot-auto-20261124-1000.fpbackup")
+        assertEquals(listOf("FitPilot-auto-20261110-1000.fpbackup"), com.fitpilot.ai.features.backup.AutoBackup.toDelete(names))
+    }
+
+    @Test
     fun platesPerSide() {
         val inc = LoadIncrements()
         assertEquals("Per lato: 20 + 2,5 (bilanciere 20 kg)", Insights.platesText(65.0, inc))
