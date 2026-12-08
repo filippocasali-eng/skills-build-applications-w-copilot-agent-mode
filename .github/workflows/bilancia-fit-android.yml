@@ -41,7 +41,8 @@ jobs:
           ./gradlew :app:assembleDebug :app:assembleRelease :app:assembleDebugAndroidTest 2>&1 | tee build.log
       - name: Compiler errors
         if: failure()
-        run: grep -E "^e: |What went wrong|error:|> Task .* FAILED|Unresolved" build.log | head -120 || true
+        run: |
+          grep -E "^e: |What went wrong|error:|> Task .* FAILED|Unresolved" build.log | head -120 || true
       - name: Collect
         if: always()
         run: |
