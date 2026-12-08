@@ -1,10 +1,21 @@
-# Limiti noti — FitPilot AI 1.2.1
+# Limiti noti — FitPilot AI 1.3.0
+
+## Novità 1.3.0
+- Verificata solo su emulatore Android 14 (Pixel 6): **Samsung reale non verificato**. Su emulatore:
+  - il percorso guidato del piano crea il piano Forza (WIZARD PASS);
+  - la freccia passa all'esercizio successivo e l'elenco esercizi si apre (PAGER PASS);
+  - i test di usabilità, robustezza, aggiornamento e caratteri 100/150/200 % sono passati.
+- Lo swipe tra esercizi con il dito non è coperto dai test automatici: i test usano la freccia e l'elenco, che fanno la stessa cosa.
+- Caratteri al 200 %: nella schermata allenamento «Aggiungi sforzo» e la didascalia dell'immagine vengono troncati; «Serie completata» e «Termina» restano visibili.
+- 43 esercizi mostrano ancora solo il pittogramma del movimento (elenco in `1.3.0/IMMAGINI_DA_FORNIRE.md`).
+- Creando un nuovo piano, il programma attivo viene sostituito; gli allenamenti già registrati restano nello storico.
+
 
 ## Novità 1.2.0 da verificare
 - **Samsung reale non verificato**: tutte le prove (aggiornamento da 1.1.0, offline, notifiche negate, morte del processo, caratteri 100/150/200 %) sono state fatte su emulatore Android 14.
 - **TalkBack** non provato con il lettore di schermo reale.
 - Caratteri al 200 %: nella schermata allenamento il pannello di inserimento copre nome e «Serie k di n» (si scorre per vederli); immagini, «Serie completata» e le tre azioni restano visibili.
-- Immagini esercizi (RepDB) per 224 esercizi su 322; gli altri 98 mostrano il pittogramma schematico del movimento (non una foto).
+- Immagini esercizi (RepDB) per 224 esercizi su 322 (aggiornato nella 1.3.0, vedi sopra).
 - Lint: 29 avvisi `ProduceStateDoesNotAssignValue` sono falsi positivi (il valore viene assegnato).
 - Le due alternative di design sono descritte a parole (`1.2.0/ALTERNATIVE_DESIGN.md`), non implementate.
 

@@ -1,3 +1,27 @@
+# FitPilot AI 1.3.0 (versionCode 10300)
+
+Rifacimento dopo il secondo riscontro: difficile passare da un esercizio all'altro, piano difficile da creare, molte immagini mancanti, troppo scorrimento.
+Si installa sopra la 1.2.x e la 1.1.0 (stessa chiave, nessuna migrazione del database: i dati restano).
+
+- **Allenamento su una sola schermata**: una pagina per esercizio, senza scorrere.
+  - Si passa all'esercizio successivo o precedente con uno **swipe** o con le **frecce** accanto al nome.
+  - L'icona elenco in alto apre **«Esercizi della seduta»** con immagini e serie fatte: tocchi un esercizio e ci vai subito.
+  - Le serie sono bottoni («adesso» per quella in corso): tocchi una serie fatta per **correggerla o cancellarla**, con possibilità di annullare.
+  - Il recupero compare al posto dell'immagine e dice qual è la prossima serie.
+  - Riscaldamento, ultima volta, perché questo esercizio e come è stato scelto il carico sono raccolti in **«Dettagli»**.
+  - Finite tutte le serie compare **«Termina allenamento»**.
+- **Piano automatico per obiettivo** («Nuovo piano», da Piano o da Oggi):
+  1. Scegli l'obiettivo da schede con immagine: Forza, Massa muscolare, Dimagrimento, Resistenza, Tonificazione, Forma fisica, Mobilità, Ripartenza, più Ricomposizione, Preparazione atletica, Benessere e Mantenimento.
+  2. Indica allenamenti a settimana, minuti, livello, durata del piano e cardio. Il cardio si attiva da solo per dimagrimento, resistenza e ricomposizione.
+  3. Il piano viene creato subito e mostrato giorno per giorno con le immagini degli esercizi.
+- **Oggi in una schermata**: la seduta con le immagini, «Inizia allenamento», «Vedi esercizi» (in un pannello), tempo disponibile su una riga, recupero e settimana compatti.
+- **Piano in una schermata**: obiettivo, settimana e fase, i giorni della settimana, «Nuovo piano» e «Dettagli», e una griglia di scorciatoie.
+- **Immagini**: 279 esercizi su 322 ora mostrano un'immagine.
+  - 224 hanno immagini proprie.
+  - 55 usano l'immagine di un movimento equivalente controllato a mano, segnata con «≈ movimento simile».
+  - Il generatore preferisce gli esercizi con immagine.
+  - Gli altri 43 sono elencati in `1.3.0/IMMAGINI_DA_FORNIRE.md`.
+
 # FitPilot AI 1.2.1 (versionCode 10201)
 
 Interfaccia più visiva e più semplice, dopo il primo riscontro (icone e immagini poco visibili, app difficile da usare).
