@@ -1,0 +1,143 @@
+name: Bilancia Fit Android
+
+# Builds the native Android app in bilancia-android/, runs the engine unit tests and a full
+# end-to-end journey on an Android emulator (with screenshots), then publishes the signed APK
+# as the public pre-release "bilancia-fit-latest".
+on:
+  push:
+    paths: ["bilancia-android/**", ".github/workflows/bilancia-fit-android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bilancia-fit-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.daemon=false -Dorg.gradle.jvmargs=-Xmx4g
+
+jobs:
+  build:
+    name: Unit tests + APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: bilancia-android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Engine unit tests
+        run: ./gradlew :engine:test
+      - name: Build APKs
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleDebug :app:assembleRelease :app:assembleDebugAndroidTest 2>&1 | tee build.log
+      - name: Compiler errors
+        if: failure()
+        run: grep -E "^e: |What went wrong|error:|> Task .* FAILED|Unresolved" build.log | head -120 || true
+      - name: Collect
+        if: always()
+        run: |
+          mkdir -p out
+          cp app/build/outputs/apk/release/app-release.apk out/BilanciaFit.apk 2>/dev/null || true
+          cp app/build/outputs/apk/debug/app-debug.apk out/ 2>/dev/null || true
+          cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk out/ 2>/dev/null || true
+          cp build.log out/ 2>/dev/null || true
+          (cd engine/build && zip -qr ../../out/engine-tests.zip test-results reports) 2>/dev/null || true
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bilancia-build
+          path: bilancia-android/out/
+          retention-days: 14
+
+  emulator:
+    name: End-to-end on emulator
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: bilancia-build
+          path: apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run journey
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            sleep 30
+            adb shell input keyevent 82 || true
+            adb install -r apk/app-debug.apk
+            adb install -r apk/app-debug-androidTest.apk
+            adb logcat -c || true
+            adb shell am instrument -w -e class com.bilanciafit.app.EndToEndTest com.bilanciafit.app.test/androidx.test.runner.AndroidJUnitRunner | tee e2e.txt
+            adb logcat -d -s BilanciaE2E:* AndroidRuntime:E TestRunner:* > e2e-logcat.txt || true
+            mkdir -p screens && adb pull /sdcard/Android/data/com.bilanciafit.app/files/screens screens/ || true
+            adb uninstall com.bilanciafit.app || true
+            adb install apk/BilanciaFit.apk && adb shell am start -W -n com.bilanciafit.app/.MainActivity > smoke.txt 2>&1
+            sleep 6
+            adb shell pidof com.bilanciafit.app >> smoke.txt || echo "NOT RUNNING" >> smoke.txt
+            adb exec-out screencap -p > screens/00_release_start.png || true
+            grep -q "OK (1 test)" e2e.txt
+      - name: Evidence
+        if: always()
+        run: |
+          cat e2e.txt || true
+          grep -E "AndroidRuntime|Caused by|FATAL|BilanciaE2E" e2e-logcat.txt | head -60 || true
+          cat smoke.txt || true
+          mkdir -p out && cp e2e.txt e2e-logcat.txt smoke.txt out/ 2>/dev/null || true
+          (cd screens && zip -qr ../out/screenshots.zip .) 2>/dev/null || true
+          find screens -name "*.png" | head -30
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bilancia-e2e
+          path: |
+            out/
+            screens/
+          retention-days: 14
+
+  publish:
+    name: Publish APK
+    needs: [build, emulator]
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: bilancia-build
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: bilancia-e2e
+          path: e2e
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp e2e/out/screenshots.zip dist/ 2>/dev/null || true
+          cd dist && sha256sum BilanciaFit.apk | tee SHA256.txt
+          gh release delete bilancia-fit-latest --yes --cleanup-tag || true
+          gh release create bilancia-fit-latest BilanciaFit.apk SHA256.txt screenshots.zip --prerelease --target "$GITHUB_SHA" \
+            --title "Bilancia Fit – ultima versione" \
+            --notes "App Android per la bilancia Bluetooth Deik (FG830LB / FG220LB). Scarica **BilanciaFit.apk** dal telefono e aprilo per installarla. Build ${GITHUB_SHA::7}, test end-to-end su emulatore superato."
