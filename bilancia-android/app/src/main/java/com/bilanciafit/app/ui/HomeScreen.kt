@@ -221,7 +221,11 @@ private fun Insights(vm: MainViewModel, p: Profile, list: List<Measurement>, uni
         if (goal != null) {
             val left = list.last().weightKg - goal
             add(Triple(Icons.Outlined.EmojiEvents,
-                if (kotlin.math.abs(left) < 0.15) "Obiettivo raggiunto!" else "Mancano ${Units.format(kotlin.math.abs(left), unit)} ${Units.label(unit)} all'obiettivo",
+                when {
+                    kotlin.math.abs(left) < 0.15 -> "Obiettivo raggiunto!"
+                    left > 0 -> "Mancano ${Units.format(left, unit)} ${Units.label(unit)} all'obiettivo"
+                    else -> "Sei ${Units.format(-left, unit)} ${Units.label(unit)} sotto l'obiettivo"
+                },
                 when {
                     kotlin.math.abs(left) < 0.15 -> "Sei a ${Units.format(goal, unit)} ${Units.label(unit)}: ora mantieni."
                     goalDate != null -> "Al ritmo attuale ci arrivi verso il ${goalDate.format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ITALIAN))}."
