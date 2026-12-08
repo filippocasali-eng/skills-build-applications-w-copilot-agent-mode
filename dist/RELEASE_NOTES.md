@@ -1,3 +1,11 @@
+# FitPilot AI 1.3.1 (versionCode 10301)
+
+- **Un'immagine per ogni esercizio**: aggiunte le illustrazioni A/B dei 43 esercizi che mostravano solo il pittogramma (fornite dal proprietario dell'app, generate con IA).
+  - Ora 267 esercizi su 322 hanno immagini proprie e gli altri 55 mostrano un movimento equivalente («≈ movimento simile»).
+  - Sotto ogni immagine c'è il credito corretto: «Exercise data by RepDB» oppure «Illustrazione generata con IA per FitPilot». Lo stesso è indicato in Profilo › Informazioni.
+  - Le illustrazioni sono incluse solo nell'APK firmato, non nel repository pubblico.
+- Si installa sopra la 1.3.0 e le precedenti (stessa chiave, nessuna migrazione).
+
 # FitPilot AI 1.3.0 (versionCode 10300)
 
 Rifacimento dopo il secondo riscontro: difficile passare da un esercizio all'altro, piano difficile da creare, molte immagini mancanti, troppo scorrimento.

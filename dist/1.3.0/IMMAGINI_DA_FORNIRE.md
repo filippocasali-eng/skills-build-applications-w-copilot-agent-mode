@@ -1,5 +1,7 @@
 # FitPilot AI 1.3.0 — Immagini da fornire
 
+> **Stato (1.3.1)**: ricevute tutte le 86 immagini (43 esercizi × A/B), controllate e integrate nell'APK firmato 1.3.1. Sono illustrazioni generate con IA; i crediti sono in Profilo › Informazioni. I file restano fuori dal repository.
+
 Oggi 279 esercizi su 322 mostrano un'immagine: 224 hanno immagini proprie, 55 usano l'immagine di un movimento equivalente, segnata in app con «≈ movimento simile».
 I 43 esercizi qui sotto mostrano ancora solo il pittogramma del gruppo di movimento.
 

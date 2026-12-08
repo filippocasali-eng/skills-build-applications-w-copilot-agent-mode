@@ -1,4 +1,11 @@
-# Limiti noti — FitPilot AI 1.3.0
+# Limiti noti — FitPilot AI 1.3.1
+
+## Novità 1.3.1
+- Le 86 illustrazioni generate con IA sono aggiunte solo all'APK firmato, perché non possono stare nel repository pubblico. Per questo i test su emulatore della CI girano senza queste illustrazioni (gli esercizi interessati mostrano il pittogramma).
+  - Ho controllato localmente che tutte le 86 immagini siano nell'APK firmato, si aprano correttamente e siano elencate nel manifest.
+  - Non ho visto le illustrazioni su un dispositivo o un emulatore.
+- Sono illustrazioni generate con IA, non validate da un professionista dell'esercizio. A e B possono differire in proporzioni e dettagli delle macchine. Il fornitore consiglia una verifica tecnica soprattutto per JM press, landmine, macchine ed esercizi esplosivi.
+
 
 ## Novità 1.3.0
 - Verificata solo su emulatore Android 14 (Pixel 6): **Samsung reale non verificato**. Su emulatore:
@@ -7,7 +14,7 @@
   - i test di usabilità, robustezza, aggiornamento e caratteri 100/150/200 % sono passati.
 - Lo swipe tra esercizi con il dito non è coperto dai test automatici: i test usano la freccia e l'elenco, che fanno la stessa cosa.
 - Caratteri al 200 %: nella schermata allenamento «Aggiungi sforzo» e la didascalia dell'immagine vengono troncati; «Serie completata» e «Termina» restano visibili.
-- 43 esercizi mostrano ancora solo il pittogramma del movimento (elenco in `1.3.0/IMMAGINI_DA_FORNIRE.md`).
+- (Risolto nella 1.3.1) 43 esercizi mostravano solo il pittogramma del movimento.
 - Creando un nuovo piano, il programma attivo viene sostituito; gli allenamenti già registrati restano nello storico.
 
 
