@@ -301,9 +301,10 @@ fun BodyFigure(fatPct: Double?, female: Boolean, modifier: Modifier = Modifier) 
         }
         drawPath(body, base)
         clipPath(body) {
-            val leanTop = h * (1 - 0.35f)
-            drawRect(Brush.verticalGradient(listOf(Coral.copy(alpha = .9f), Coral.copy(alpha = .55f))), Offset(0f, h * (1 - fill) * .9f), Size(w, h))
-            drawRect(NormalGreen.copy(alpha = .75f), Offset(0f, leanTop), Size(w, h))
+            // Body fat as a level rising from the feet: 0 % empty, 50 % full.
+            val top = h * (1 - fill)
+            drawRect(Brush.verticalGradient(listOf(Coral, Coral.copy(alpha = .7f)), startY = top, endY = h), Offset(0f, top), Size(w, h - top))
+            drawLine(Coral, Offset(0f, top), Offset(w, top), 3f)
         }
     }
 }

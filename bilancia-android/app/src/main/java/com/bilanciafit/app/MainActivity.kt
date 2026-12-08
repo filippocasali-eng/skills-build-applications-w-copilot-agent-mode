@@ -65,7 +65,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             val settings by vm.settings.collectAsStateWithLifecycle()
-            BilanciaTheme(settings.theme) { App(vm) }
+            BilanciaTheme(settings.theme) {
+                androidx.compose.material3.Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { App(vm) }
+            }
         }
     }
 

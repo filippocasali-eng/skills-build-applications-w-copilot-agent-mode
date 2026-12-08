@@ -219,7 +219,7 @@ private fun Insights(vm: MainViewModel, p: Profile, list: List<Measurement>, uni
             },
         ))
         if (goal != null) {
-            val left = smooth - goal
+            val left = list.last().weightKg - goal
             add(Triple(Icons.Outlined.EmojiEvents,
                 if (kotlin.math.abs(left) < 0.15) "Obiettivo raggiunto!" else "Mancano ${Units.format(kotlin.math.abs(left), unit)} ${Units.label(unit)} all'obiettivo",
                 when {
