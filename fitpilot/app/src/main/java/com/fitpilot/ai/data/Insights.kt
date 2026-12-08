@@ -58,7 +58,7 @@ object Insights {
     /** One encouraging, honest line comparing this week with the previous one. */
     fun weekLine(thisWeek: Int, lastWeek: Int, recordsThisWeek: Int): String {
         val base = when {
-            thisWeek == 0 && lastWeek == 0 -> "Nessun allenamento nelle ultime due settimane: si riparte anche con 20 minuti."
+            thisWeek == 0 && lastWeek == 0 -> "Nessun allenamento questa settimana né la scorsa: si riparte anche con 20 minuti."
             thisWeek == 0 -> "Ancora nessun allenamento questa settimana: la settimana scorsa erano $lastWeek."
             thisWeek > lastWeek -> "Più allenamenti della settimana scorsa ($thisWeek contro $lastWeek): ottimo ritmo."
             thisWeek == lastWeek -> "Stesso ritmo della settimana scorsa: la costanza è ciò che conta."

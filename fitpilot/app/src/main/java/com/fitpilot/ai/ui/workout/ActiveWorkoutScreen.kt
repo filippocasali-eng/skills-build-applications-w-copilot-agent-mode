@@ -256,7 +256,7 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             Column(Modifier.background(MaterialTheme.colorScheme.background)) {
-                AppTopBar(if (plan.isNotEmpty()) "Esercizio ${index + 1} di ${plan.size}" else s.templateName, onBack = { nav.back() }) {
+                AppTopBar(if (plan.isNotEmpty()) "${index + 1} di ${plan.size}" else s.templateName, onBack = { nav.back() }) {
                     Column(horizontalAlignment = Alignment.End) {
                         ElapsedText({ fmtDuration(c.workouts.elapsedMs(s, nowState.value)) })
                         if (remainingMin > 0) Text("~$remainingMin′ alla fine", style = MaterialTheme.typography.labelSmall,
@@ -600,11 +600,11 @@ private fun LogPanel(ex: Exercise, input: SetInput, gym: Gym?) {
         NumberField(SetModes.loadLabel(ex) + " esatto (kg)", t, { t = it; it.toDoubleIt()?.takeIf { v -> v in 0.0..1000.0 }?.let { v -> input.weight = v } }, Modifier.fillMaxWidth(), suffix = "kg")
     }
     if (SetModes.usesReps(mode)) {
-        if (!input.effortOpen) Row(verticalAlignment = Alignment.CenterVertically) {
+        // The button takes all the width the "Drop set" chip leaves, so the label never breaks inside a word.
+        if (!input.effortOpen) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
             TextButton({ input.effortOpen = true }, Modifier.heightIn(min = 48.dp).weight(1f, fill = false)) {
                 Text(input.rir?.let { "Sforzo: $it in riserva" } ?: "Aggiungi sforzo", maxLines = 2)
             }
-            Spacer(Modifier.weight(1f))
             if (mode == SetMode.LOAD_REPS) FilterChip(input.drop, { input.drop = !input.drop }, { Text("Drop set") }, Modifier.heightIn(min = 48.dp))
         } else Column {
             Text("Quante ripetizioni avresti potuto fare ancora?", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
