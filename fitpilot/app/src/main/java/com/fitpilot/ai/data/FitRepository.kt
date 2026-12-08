@@ -200,6 +200,17 @@ class FitRepository(
         return id
     }
 
+    /**
+     * Makes active the first existing gym whose equipment satisfies [matches]; when none does, creates one named [name]
+     * with [equipment]. Existing gyms are never modified. Returns the active gym's id.
+     */
+    suspend fun activateGymWhere(pid: Long, matches: (Set<Equipment>) -> Boolean, name: String, equipment: Set<Equipment>): Long {
+        val existing = db.profiles().gyms(pid).firstOrNull { matches(enumSetOf<Equipment>(it.equipment)) }
+            ?: return saveGym(pid, Gym(name = name, equipment = equipment), makeActive = true)
+        db.profiles().get(pid)?.let { if (it.activeGymId != existing.id) db.profiles().update(it.copy(activeGymId = existing.id)) }
+        return existing.id
+    }
+
     // ---------------------------------------------------------------- programs
     suspend fun generateProgram(pid: Long, weeks: Int, split: SplitType? = null, startDay: Long = today()): Long {
         val bundle = loadBundle(pid) ?: error("profile not found")

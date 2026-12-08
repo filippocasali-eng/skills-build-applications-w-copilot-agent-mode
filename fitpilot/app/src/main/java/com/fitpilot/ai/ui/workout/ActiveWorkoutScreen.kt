@@ -159,6 +159,8 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
     }
 
     val snackbar = remember { SnackbarHostState() }
+    var record by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(record) { if (record != null) { delay(10_000); record = null } }
     // Ignores a second tap while the previous set is being written (a fast double tap must not log or overwrite twice).
     var logging by remember { mutableStateOf(false) }
 
@@ -192,6 +194,17 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
             val logged = result.getOrNull()
             if (logged == null) { snackbar.showSnackbar("Valori non validi: controlla i campi."); return@launch }
             val (loggedId, idx) = logged
+            // Live record: only for free weights (comparable over time) and only when there is history to beat.
+            if (!drop && SetModes.mode(e) == SetMode.LOAD_REPS && com.fitpilot.ai.data.Insights.recordEligible(e.loadType)) {
+                val newE = v.weightKg?.takeIf { it > 0 }?.let { w -> v.reps?.let { r -> LoadMath.estimate1RM(w, r) } }
+                val before = ctxData?.best?.get(pe.exerciseId)
+                val bar = listOfNotNull(before, sets.filter { it.exerciseId == pe.exerciseId }.mapNotNull { com.fitpilot.ai.data.Insights.e1rm(it) }.maxOrNull()).maxOrNull()
+                if (before != null && com.fitpilot.ai.data.Insights.isRecord(newE, bar)) {
+                    haptics.success()
+                    record = "Nuovo record su ${e.nameIt}: massimale stimato ${fmtKg(newE!!)} (prima ${fmtKg(bar!!)})"
+                    android.util.Log.i("FitPilot", "live record shown")
+                }
+            }
             launch {
                 val what = setText(v.weightKg, v.reps, v.durationSec, v.distanceM, v.note, SetModes.mode(e))
                 snackbar.currentSnackbarData?.dismiss()
@@ -302,6 +315,7 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
         Column(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding())) {
             if (s.pausedAt != null) CompactNote("Allenamento in pausa: il tempo di pausa non viene conteggiato.")
             undoMsg?.let { m -> CompactNote(m) { undoMsg = null } }
+            record?.let { m -> RecordBanner(m) { record = null } }
             if (current == null || ex == null || input == null) {
                 EmptyState("Nessun esercizio", "Aggiungi un esercizio per iniziare.", "Aggiungi esercizio", { pendingSwap = null; nav.go(Routes.library("add")) }, FitIcons.Dumbbell)
             } else {
@@ -315,6 +329,9 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
                         prev = ctxData?.previous?.get(pe.exerciseId), rec = ctxData?.recs?.get(pe.exerciseId), safety = ctxData?.safety,
                         paired = plan.filter { it.supersetGroup != null && it.supersetGroup == pe.supersetGroup && it.exerciseId != pe.exerciseId }.mapNotNull { lib[it.exerciseId]?.nameIt },
                         side = if (here) input.side else "R",
+                        plates = if (e.loadType == com.fitpilot.engine.model.LoadType.BARBELL && SetModes.mode(e) == SetMode.LOAD_REPS)
+                            (if (here) input.weight else ctxData?.recs?.get(pe.exerciseId)?.weightKg)
+                                ?.let { w -> com.fitpilot.ai.data.Insights.platesText(w, ctxData?.gym?.increments ?: LoadIncrements()) } else null,
                         setNumber = if (here) setNumber else peSets.count { !it.isWarmup } + 1,
                         onSide = { if (here) input.side = it },
                         rest = if (here && restRunning && restEnd != null) ({
@@ -356,6 +373,7 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
     }
     if (showDetails && current != null && ex != null) DetailsSheet(
         pe = current, ex = ex, sets = currentSets, prev = prev, rec = ctxData?.recs?.get(current.exerciseId), gym = ctxData?.gym,
+        trend = ctxData?.let { cd -> remember(cd, current.exerciseId) { com.fitpilot.ai.data.Insights.trend(cd.history, current.exerciseId, cd.zone) } }.orEmpty(),
         onDismiss = { showDetails = false },
         onWarmup = { w, r -> haptics.tick(); scope.launch { val n = currentSets.count { it.isWarmup } + 1; c.workouts.logSet(s.id, current.exerciseId, n, w, r, warmup = true) } },
         onOpenExercise = { showDetails = false; nav.go(Routes.exerciseDetail(current.exerciseId)) },
@@ -477,6 +495,11 @@ private fun rememberSetInput(ex: Exercise, pe: PlannedExercise, sets: List<SetLo
 class GymContext(
     val gym: Gym?, val recs: Map<String, Recommendation>, val safety: SafetyAssessment, val excluded: Set<String>, val withHistory: Set<String>,
     val previous: Map<String, PrevPerf> = emptyMap(),
+    /** Best estimated 1RM per exercise in earlier sessions (for the live record). */
+    val best: Map<String, Double> = emptyMap(),
+    /** Sets of earlier completed sessions (for the per-exercise trend in Dettagli). */
+    val history: List<SetLogEntity> = emptyList(),
+    val zone: java.time.ZoneId = java.time.ZoneId.systemDefault(),
 )
 
 private suspend fun loadContext(c: com.fitpilot.ai.AppContainer, pid: Long, s: WorkoutSessionEntity, plan: List<PlannedExercise>): GymContext {
@@ -489,7 +512,9 @@ private suspend fun loadContext(c: com.fitpilot.ai.AppContainer, pid: Long, s: W
     }.toMap()
     val excluded = c.db.profiles().prefs(pid).filter { it.excluded }.map { it.exerciseId }.toSet()
     val all = c.db.workouts().allCompletedSets(pid)
-    return GymContext(gym, recs, safety, excluded, all.map { it.exerciseId }.toSet(), previousPerformance(all, s.id, c.repo.zone()))
+    val earlier = all.filter { it.sessionId != s.id }
+    return GymContext(gym, recs, safety, excluded, all.map { it.exerciseId }.toSet(), previousPerformance(all, s.id, c.repo.zone()),
+        best = com.fitpilot.ai.data.Insights.bestE1rm(earlier), history = earlier, zone = c.repo.zone())
 }
 
 /** How a load is meant: per dumbbell, or for a barbell the total including the bar (never silently doubled). */
@@ -562,7 +587,7 @@ private fun LogPanel(ex: Exercise, input: SetInput, gym: Gym?) {
     if (SetModes.usesReps(mode)) {
         if (!input.effortOpen) Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton({ input.effortOpen = true }, Modifier.heightIn(min = 48.dp).weight(1f, fill = false)) {
-                Text(input.rir?.let { "Sforzo: $it ripetizioni in riserva" } ?: "Aggiungi sforzo (facoltativo)", maxLines = 1)
+                Text(input.rir?.let { "Sforzo: $it in riserva" } ?: "Aggiungi sforzo", maxLines = 2)
             }
             Spacer(Modifier.weight(1f))
             if (mode == SetMode.LOAD_REPS) FilterChip(input.drop, { input.drop = !input.drop }, { Text("Drop set") }, Modifier.heightIn(min = 48.dp))
@@ -788,6 +813,21 @@ private fun CompactNote(text: String, onClose: (() -> Unit)? = null) {
     }
 }
 
+/** Celebrates a new estimated record right after the set (closes by itself after a few seconds). */
+@Composable
+private fun RecordBanner(text: String, onClose: () -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.tertiaryContainer, contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.l, vertical = 4.dp).semantics { liveRegion = LiveRegionMode.Polite },
+        shape = RoundedCornerShape(16.dp)) {
+        Row(Modifier.padding(start = Spacing.m), verticalAlignment = Alignment.CenterVertically) {
+            Icon(FitIcons.Trophy, null, Modifier.size(28.dp))
+            Spacer(Modifier.width(Spacing.s))
+            Text(text, style = MaterialTheme.typography.titleSmall, maxLines = 3, modifier = Modifier.weight(1f).padding(vertical = 10.dp))
+            IconButton(onClose, Modifier.size(48.dp)) { Icon(FitIcons.Close, "Chiudi", Modifier.size(18.dp)) }
+        }
+    }
+}
+
 /**
  * One exercise of the session, laid out to fit one screen: name with previous/next arrows, the A/B picture (or the rest
  * timer while resting) taking whatever height is left, today's target, last time, set chips and three actions. On very
@@ -797,7 +837,7 @@ private fun CompactNote(text: String, onClose: (() -> Unit)? = null) {
 private fun ExercisePage(
     pe: PlannedExercise, ex: Exercise, sets: List<SetLogEntity>, position: Int, count: Int,
     prev: PrevPerf?, rec: Recommendation?, safety: SafetyAssessment?, paired: List<String>,
-    side: String, setNumber: Int, onSide: (String) -> Unit, rest: (@Composable () -> Unit)?,
+    side: String, setNumber: Int, onSide: (String) -> Unit, rest: (@Composable () -> Unit)?, plates: String?,
     onPrev: () -> Unit, onNext: () -> Unit, onHowTo: () -> Unit, onSwap: () -> Unit, onDetails: () -> Unit,
     onEditSet: (SetLogEntity) -> Unit,
 ) {
@@ -840,6 +880,13 @@ private fun ExercisePage(
                     Spacer(Modifier.width(6.dp))
                     Text("Oggi: " + (r.weightKg?.let { (if (mode == SetMode.ASSISTED_LOAD) "assistenza " else "") + fmtKg(it) + " × " } ?: "") +
                         "${r.targetReps} · ${r.action.labelIt.lowercase()}", style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                }
+            }
+            plates?.let { t ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(FitIcons.Dumbbell, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.width(6.dp))
+                    Text(t, style = MaterialTheme.typography.bodyMedium, maxLines = 2, modifier = Modifier.semantics { contentDescription = "Dischi: $t" })
                 }
             }
             val last = prev?.sets?.filter { !it.isWarmup }.orEmpty()
@@ -935,6 +982,7 @@ private fun ExerciseListSheet(
 @Composable
 private fun DetailsSheet(
     pe: PlannedExercise, ex: Exercise, sets: List<SetLogEntity>, prev: PrevPerf?, rec: Recommendation?, gym: Gym?,
+    trend: List<Pair<Long, Double>>,
     onDismiss: () -> Unit, onWarmup: (Double, Int) -> Unit, onOpenExercise: () -> Unit,
 ) {
     val mode = SetModes.mode(ex)
@@ -960,6 +1008,18 @@ private fun DetailsSheet(
             if (prev != null && last.isNotEmpty()) item {
                 SectionCard(title = "Ultima volta · ${fmtDay(prev.epochDay, "EEEE d MMMM")}") {
                     last.forEachIndexed { i, set -> Text("Serie ${i + 1}: ${setText(set, mode)}", style = MaterialTheme.typography.bodyMedium) }
+                }
+            }
+            if (trend.size >= 2) item {
+                SectionCard(title = "I tuoi progressi") {
+                    val first = trend.first().second; val lastV = trend.last().second
+                    val diff = lastV - first
+                    Text("Massimale stimato: ${fmtKg(lastV)} · " + when {
+                        diff > 0.05 -> "+${fmtKg(diff)} in ${trend.size} sedute"
+                        diff < -0.05 -> "${fmtKg(diff)} in ${trend.size} sedute"
+                        else -> "stabile in ${trend.size} sedute"
+                    }, style = MaterialTheme.typography.bodyMedium)
+                    LineChart(trend.map { ChartPoint(it.first, it.second) }, unit = "kg", height = 120)
                 }
             }
             if (pe.rationale.isNotBlank()) item { SectionCard(title = "Perché questo esercizio") { Text(pe.rationale) } }

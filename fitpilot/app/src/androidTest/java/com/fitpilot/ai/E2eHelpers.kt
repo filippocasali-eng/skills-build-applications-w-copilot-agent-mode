@@ -11,7 +11,7 @@ const val TAG = "FitPilotE2E"
 
 typealias Rule = AndroidComposeTestRule<*, *>
 
-private fun Rule.hasTextNow(text: String, substring: Boolean) =
+internal fun Rule.hasTextNow(text: String, substring: Boolean) =
     onAllNodesWithText(text, substring = substring, ignoreCase = true).fetchSemanticsNodes().isNotEmpty()
 
 /** Waits for [text] to be in the semantics tree.

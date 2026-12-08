@@ -178,7 +178,13 @@ fun TodayScreen(nav: NavHostController) {
                     }
                 }
             }
-            item { WeekCard(schedule, today) { nav.go(Routes.CALENDAR) } }
+            item {
+                val streak = remember(completed, today) {
+                    val zone = c.repo.zone()
+                    com.fitpilot.ai.data.Insights.weekStreak(completed.orEmpty().map { java.time.Instant.ofEpochMilli(it.startedAt).atZone(zone).toLocalDate().toEpochDay() }, today)
+                }
+                WeekCard(schedule, today, streak) { nav.go(Routes.CALENDAR) }
+            }
         }
         plan?.getOrNull()?.let { p -> if (showExercises) ExercisesSheet(nav, p) { showExercises = false } }
     }
@@ -399,12 +405,17 @@ private fun RecoveryCard(p: TodayPlan, hasCheckIn: Boolean, openCheckIn: () -> U
 }
 
 @Composable
-private fun WeekCard(schedule: List<ScheduledSessionEntity>, today: Long, open: () -> Unit) {
+private fun WeekCard(schedule: List<ScheduledSessionEntity>, today: Long, streak: Int, open: () -> Unit) {
     val monday = com.fitpilot.engine.analytics.AnalyticsEngine.weekStart(today)
     val week = schedule.filter { it.epochDay in monday..(monday + 6) }
     val done = week.count { it.status == SessionStatus.COMPLETED.name }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         SectionHeader("Questa settimana · $done di ${week.size} fatte", action = "Calendario", onAction = open)
+        if (streak >= 2) Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(FitIcons.Flame, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.width(6.dp))
+            Text("$streak settimane di fila con almeno un allenamento", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+        }
         if (week.isEmpty()) Text(schedule.filter { it.epochDay > monday + 6 }.minByOrNull { it.epochDay }?.let { "Nessuna seduta questa settimana: si riparte ${fmtDay(it.epochDay)}." } ?: "Nessuna seduta questa settimana.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(Modifier.fillMaxWidth().padding(top = Spacing.xs), horizontalArrangement = Arrangement.SpaceBetween) {

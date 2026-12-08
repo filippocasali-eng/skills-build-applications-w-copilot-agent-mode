@@ -117,6 +117,7 @@ class UiTour {
             go(Routes.PLAN_WIZARD); rule.waitText("Qual è il tuo obiettivo?", 20_000); shot("light_22_piano_obiettivo")
             rule.clickTextNoScroll("Forza")
             rule.clickTextNoScroll("Avanti"); rule.waitText("Quanto tempo hai?", 10_000); shot("light_23_piano_tempo")
+            Log.i(TAG, (if (rule.hasTextNow("Dove ti alleni", true) && rule.hasTextNow("Palestra", false)) "PLACE PASS" else "PLACE FAIL") + " | domanda Dove ti alleni nel passo 2")
             rule.clickTextNoScroll("Crea il mio piano"); rule.waitText("Il tuo piano", 30_000)
             rule.waitForIdle(); Thread.sleep(1000); shot("light_24_piano_creato")
             val goal = runBlocking { c.repo.loadBundle(c.settings.current().activeProfileId)?.profile?.goals?.minByOrNull { it.priority }?.goal }
@@ -131,7 +132,12 @@ class UiTour {
                 val pid = c.settings.current().activeProfileId
                 c.repo.todayPlan(pid)?.let { com.fitpilot.ai.ui.today.startPlannedWorkout(ctx, pid, it) }
             }
-            go(Routes.ACTIVE_WORKOUT); shot("light_20_palestra")
+            go(Routes.ACTIVE_WORKOUT)
+            // Barbell exercise first: the plates per side are shown next to today's load.
+            val plates = runCatching { rule.waitUntil(15_000) { rule.hasTextNow("Per lato:", true) || rule.hasTextNow("Solo bilanciere", true) }; true }.getOrDefault(false)
+            val firstName = runBlocking { c.workouts.active()?.let { s -> c.workouts.plan(s).firstOrNull()?.exerciseId } }
+            Log.i(TAG, (if (plates) "PLATES PASS" else "PLATES INFO non mostrati") + " | primo esercizio=$firstName")
+            shot("light_20_palestra")
             runBlocking {
                 val s = c.workouts.active() ?: return@runBlocking
                 val pe = c.workouts.plan(s).first()

@@ -1,6 +1,8 @@
 package com.fitpilot.ai.ui.workouts
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -49,6 +51,22 @@ private val MAIN_GOALS = listOf(
 )
 private val OTHER_GOALS = listOf(Goal.RECOMPOSITION, Goal.ATHLETIC, Goal.LONGEVITY, Goal.MAINTENANCE)
 
+/** Where the user trains: decides which equipment the plan may use. */
+internal enum class Place(val label: String, val gymName: String, val equipment: Set<Equipment>) {
+    GYM("Palestra", "Palestra", Equipment.COMMERCIAL_GYM),
+    HOME("Casa", "Casa", Equipment.HOME_BASIC),
+    BODYWEIGHT("Corpo libero", "Corpo libero", Equipment.TRAVEL);
+
+    companion object {
+        /** Gym-type equipment (bar, machines or cables) means a gym; dumbbells without them a home setup; else body weight. */
+        fun of(eq: Set<Equipment>): Place = when {
+            Equipment.BARBELL in eq || Equipment.MACHINE in eq || Equipment.CABLE in eq -> GYM
+            Equipment.DUMBBELL in eq || Equipment.KETTLEBELL in eq -> HOME
+            else -> BODYWEIGHT
+        }
+    }
+}
+
 /** Days of the week used when the number of sessions changes (Monday = 1): spread out, with rest days in between. */
 internal fun defaultDays(n: Int): Set<Int> = when (n) {
     1 -> setOf(3); 2 -> setOf(1, 4); 3 -> setOf(1, 3, 5); 4 -> setOf(1, 2, 4, 5); 5 -> setOf(1, 2, 3, 4, 5); 6 -> setOf(1, 2, 3, 4, 5, 6)
@@ -72,6 +90,9 @@ fun PlanWizardScreen(nav: NavHostController) {
     var weeks by rememberSaveable { mutableIntStateOf(8) }
     var level by rememberSaveable { mutableStateOf(Experience.BEGINNER) }
     var cardio by rememberSaveable { mutableStateOf(false) }
+    val currentGym by produceState<Gym?>(null, pid) { value = c.repo.loadBundle(pid)?.gym }
+    var place by rememberSaveable { mutableStateOf<Place?>(null) }
+    LaunchedEffect(currentGym) { val g = currentGym; if (place == null && g != null) place = Place.of(g.equipment) }
     var initialised by rememberSaveable { mutableStateOf(false) }
     var working by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -98,7 +119,11 @@ fun PlanWizardScreen(nav: NavHostController) {
                 preferredDays = if (d.preferredDays.size == days) d.preferredDays else defaultDays(days),
                 sessionMinutes = minutes, programWeeks = weeks, experience = level, includeCardio = cardio,
             )
+            val where = place
             val r = runCatching {
+                // Switch the active gym first, so the plan is generated with the equipment of the chosen place.
+                if (where != null && currentGym?.let { Place.of(it.equipment) } != where)
+                    c.repo.activateGymWhere(pid, { Place.of(it) == where }, where.gymName, where.equipment)
                 c.repo.updateProfile(pid, newDraft, regenerate = true)
                 val p = c.db.programs().active(pid) ?: error("no program")
                 programName = p.name
@@ -138,7 +163,7 @@ fun PlanWizardScreen(nav: NavHostController) {
         Box(Modifier.fillMaxSize().padding(padding).padding(horizontal = Spacing.l)) {
             when (step) {
                 0 -> GoalStep(goal) { goal = it; if (it == Goal.FAT_LOSS || it == Goal.MUSCULAR_ENDURANCE || it == Goal.RECOMPOSITION) cardio = true }
-                1 -> TimeStep(days, { days = it }, minutes, { minutes = it }, weeks, { weeks = it }, level, { level = it }, cardio, { cardio = it })
+                1 -> TimeStep(place, { place = it }, days, { days = it }, minutes, { minutes = it }, weeks, { weeks = it }, level, { level = it }, cardio, { cardio = it })
                 else -> ResultStep(programName, goal, result.orEmpty(), days, minutes)
             }
         }
@@ -192,11 +217,20 @@ private fun GoalCard(o: GoalOption, selected: Boolean, modifier: Modifier, onCli
 
 @Composable
 private fun TimeStep(
+    place: Place?, onPlace: (Place) -> Unit,
     days: Int, onDays: (Int) -> Unit, minutes: Int, onMinutes: (Int) -> Unit, weeks: Int, onWeeks: (Int) -> Unit,
     level: Experience, onLevel: (Experience) -> Unit, cardio: Boolean, onCardio: (Boolean) -> Unit,
 ) {
-    Column(Modifier.fillMaxSize().padding(top = Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.l)) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = Spacing.s, bottom = Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.l)) {
         Text("Quanto tempo hai?", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
+        Question(FitIcons.Dumbbell, "Dove ti alleni") {
+            SegmentedChoice(Place.entries.map { it.label }, place?.ordinal ?: 0, { onPlace(Place.entries[it]) })
+            Text(when (place ?: Place.GYM) {
+                Place.GYM -> "Bilancieri, manubri, macchine e cavi."
+                Place.HOME -> "Manubri, elastici, tappetino, corda e step."
+                Place.BODYWEIGHT -> "Solo corpo libero, elastici e tappetino: ovunque, anche in viaggio."
+            }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         Question(FitIcons.Calendar, "Allenamenti a settimana") {
             SegmentedChoice((2..6).map { "$it" }, days - 2, { onDays(it + 2) })
         }
