@@ -90,7 +90,7 @@ class EndToEndTest {
         rule.onNodeWithTag("metric_FAT").performClick()
         rule.waitUntilAtLeastOneExists(hasText("Vedi tutto l'andamento"), 5_000)
         shot("07_metric_detail")
-        rule.onNodeWithText("Vedi tutto l'andamento").performScrollTo().performClick()
+        rule.onNodeWithText("Vedi tutto l'andamento").performClick()
 
         // 5. Trends
         rule.waitUntilAtLeastOneExists(hasTestTag("chart"), 10_000)
