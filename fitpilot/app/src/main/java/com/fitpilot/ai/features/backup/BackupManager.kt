@@ -220,7 +220,7 @@ class BackupManager(private val context: Context, private val repo: FitRepositor
     /** Irreversible deletion of every personal datum: database, settings, secrets, photos, exports. */
     suspend fun deleteEverything() {
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { db.clearAllTables() }
-        AutoBackup.disable(context)
+        AutoBackup.disable(context, secrets)
         secrets.clearAll()
         photosDir.deleteRecursively()
         File(context.cacheDir, "exports").deleteRecursively()

@@ -1,6 +1,7 @@
 package com.fitpilot.ai.features.backup
 
 import android.content.Context
+import com.fitpilot.ai.features.security.SecretStore
 import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -64,13 +65,17 @@ object AutoBackup {
             .enqueueUniqueWork(WORK_NOW, ExistingWorkPolicy.REPLACE, OneTimeWorkRequestBuilder<AutoBackupWorker>().build())
     }
 
-    fun disable(ctx: Context) {
+    fun disable(ctx: Context, secrets: SecretStore = ctx.container.secrets) {
         val app = ctx.applicationContext
         val uri = state(app).folderUri
-        WorkManager.getInstance(app).cancelUniqueWork(WORK_PERIODIC)
-        WorkManager.getInstance(app).cancelUniqueWork(WORK_NOW)
+        // WorkManager may be unavailable (e.g. not initialised); disabling must still clear the rest.
+        runCatching {
+            val wm = WorkManager.getInstance(app)
+            wm.cancelUniqueWork(WORK_PERIODIC)
+            wm.cancelUniqueWork(WORK_NOW)
+        }
         uri?.let { u -> runCatching { app.contentResolver.releasePersistableUriPermission(Uri.parse(u), Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) } }
-        app.container.secrets.remove(SECRET)
+        secrets.remove(SECRET)
         prefs(app).edit().clear().apply()
     }
 
