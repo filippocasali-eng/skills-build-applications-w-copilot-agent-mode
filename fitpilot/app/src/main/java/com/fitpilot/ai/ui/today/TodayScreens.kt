@@ -296,7 +296,8 @@ private fun NextStepCard(p: TodayPlan, firstEver: Boolean, doneToday: Boolean, c
                 Spacer(Modifier.width(Spacing.s))
                 Text(label, style = MaterialTheme.typography.titleMedium)
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            // Wraps onto a second line with large fonts instead of breaking "Perché" inside the word.
+            FlowRowCompat {
                 TextButton(onShowExercises, Modifier.heightIn(min = 48.dp)) {
                     Icon(com.fitpilot.ai.ui.theme.Lucide.ListChecks, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Vedi esercizi")
                 }
