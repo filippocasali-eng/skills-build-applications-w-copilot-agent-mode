@@ -1,4 +1,11 @@
-# Limiti noti — FitPilot AI 1.3.1
+# Limiti noti — FitPilot AI 1.4.0
+
+## Novità 1.4.0
+- Su emulatore Android 14: «Dove ti alleni» presente (PLACE PASS), dischi per lato mostrati sullo squat con bilanciere (PLATES PASS), percorso guidato, pager, usabilità, robustezza e caratteri 100/150/200 % superati; i nuovi calcoli hanno test automatici dedicati.
+- Il messaggio «Nuovo record», il grafico «I tuoi progressi» e le settimane di fila **non sono comparsi nelle schermate dei test**, perché i dati di prova non hanno abbastanza storico. La loro logica è coperta dai test automatici.
+- Il record e il grafico usano il massimale stimato (formula di Epley, serie fino a 12 ripetizioni): è una stima, non un massimale misurato.
+- Scegliendo Casa o Corpo libero nel nuovo piano, quella palestra diventa la palestra attiva. Per tornare alla palestra: Profilo › Palestre e attrezzatura, oppure di nuovo Nuovo piano › Palestra.
+
 
 ## Novità 1.3.1
 - Le 86 illustrazioni generate con IA sono aggiunte solo all'APK firmato, perché non possono stare nel repository pubblico. Per questo i test su emulatore della CI girano senza queste illustrazioni (gli esercizi interessati mostrano il pittogramma).

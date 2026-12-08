@@ -1,3 +1,14 @@
+# FitPilot AI 1.4.0 (versionCode 10400)
+
+Migliorie scelte rivedendo l'app da utente esigente. Si installa sopra la 1.3.x e le precedenti (stessa chiave, nessuna migrazione).
+
+- **Record in tempo reale**: se una serie con bilanciere, manubri o kettlebell supera il tuo miglior massimale stimato, compare «Nuovo record» con una vibrazione. Non scatta la prima volta che fai un esercizio. Le macchine sono escluse perché cambiano da palestra a palestra.
+- **Dischi per lato** sugli esercizi con bilanciere, aggiornati mentre cambi il peso, per esempio «Per lato: 20 + 2,5 (bilanciere 20 kg)». Si basano sui dischi e sul bilanciere impostati per la palestra.
+- **I tuoi progressi** in «Dettagli»: grafico del massimale stimato nelle ultime sedute dell'esercizio, con la variazione.
+- **Settimane di fila** in Oggi (da 2 in su): quante settimane consecutive hanno almeno un allenamento.
+- **Nuovo piano › Dove ti alleni**: scegli Palestra, Casa o Corpo libero e il piano usa solo l'attrezzatura disponibile lì. L'app attiva una palestra adatta già configurata oppure ne crea una nuova; quelle esistenti non vengono modificate.
+- «Aggiungi sforzo» non viene più troncato con i caratteri grandi.
+
 # FitPilot AI 1.3.1 (versionCode 10301)
 
 - **Un'immagine per ogni esercizio**: aggiunte le illustrazioni A/B dei 43 esercizi che mostravano solo il pittogramma (fornite dal proprietario dell'app, generate con IA).
