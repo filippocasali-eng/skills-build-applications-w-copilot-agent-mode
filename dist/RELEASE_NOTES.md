@@ -1,3 +1,28 @@
+# FitPilot AI 1.5.0 (versionCode 10500)
+
+Correzioni nate da un **feedback utenti simulato** (5 profili inventati, non persone reali: vedi `1.5.0/FEEDBACK_SIMULATO.md`).
+Si installa sopra la 1.4.0 e le precedenti (stessa chiave, nessuna migrazione del database).
+
+- **Giorno di riposo coerente**: Oggi dice «Oggi riposo · prossimo allenamento». Il pulsante principale è «Mobilità», una seduta di circa 10–15 minuti adatta alla tua attrezzatura e alle zone da proteggere. «Inizia allenamento» resta disponibile accanto.
+- **Schermata allenamento più pulita**:
+  - «Termina» è in alto a destra.
+  - «Avverto dolore», «Ho meno tempo» e «Metti in pausa» sono nel menu ⋮, con «Avverto dolore» in rosso e per primo. «Avverto dolore» si trova anche in «Dettagli».
+  - I tre riquadri in basso sono stati tolti, così resta più spazio per l'esercizio.
+- **Tempo che manca**: sotto il cronometro compare «~N′ alla fine».
+- **La tua settimana** in Progressi: allenamenti, serie, minuti e volume confrontati con la settimana scorsa, con una frase di sintesi.
+- **Traguardi**: 10 traguardi in Progressi:
+  - il primo allenamento e 10, 25, 50 e 100 allenamenti;
+  - 4 e 12 settimane di fila;
+  - il primo record e 10 record;
+  - 10.000 kg sollevati.
+  Ogni traguardo mostra quanto manca.
+- **Condividi** nel riepilogo di fine allenamento: crea un testo con durata, serie, kg e record, senza nome, peso corporeo o dati di salute.
+- **Backup automatico** (Profilo › Dati):
+  - una volta a settimana salva un backup cifrato con una password tua, in una cartella che scegli tu (anche una cartella sincronizzata nel cloud);
+  - tiene gli ultimi 4 backup automatici e non tocca gli altri file;
+  - le foto sono escluse;
+  - «Elimina tutti i dati» lo disattiva.
+
 # FitPilot AI 1.4.0 (versionCode 10400)
 
 Migliorie scelte rivedendo l'app da utente esigente. Si installa sopra la 1.3.x e le precedenti (stessa chiave, nessuna migrazione).
