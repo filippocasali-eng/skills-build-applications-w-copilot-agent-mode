@@ -9,6 +9,7 @@ Si installa sopra la 1.4.0 e le precedenti (stessa chiave, nessuna migrazione de
   - «Avverto dolore», «Ho meno tempo» e «Metti in pausa» sono nel menu ⋮, con «Avverto dolore» in rosso e per primo. «Avverto dolore» si trova anche in «Dettagli».
   - I tre riquadri in basso sono stati tolti, così resta più spazio per l'esercizio.
 - **Tempo che manca**: sotto il cronometro compare «~N′ alla fine».
+- In alto si legge «1 di 4» invece di «Esercizio 1 di 4», che veniva tagliato. Con i caratteri grandi «Aggiungi sforzo» non va più a capo a metà parola.
 - **La tua settimana** in Progressi: allenamenti, serie, minuti e volume confrontati con la settimana scorsa, con una frase di sintesi.
 - **Traguardi**: 10 traguardi in Progressi:
   - il primo allenamento e 10, 25, 50 e 100 allenamenti;

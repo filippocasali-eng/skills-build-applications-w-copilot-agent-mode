@@ -1,4 +1,22 @@
-# Limiti noti — FitPilot AI 1.4.0
+# Limiti noti — FitPilot AI 1.5.0
+
+## Novità 1.5.0
+- **Il feedback da cui nascono le modifiche è simulato** (5 profili inventati), non raccolto da persone reali. Prima di considerare l'app definitiva serve una prova con utenti veri.
+- Verifiche fatte su emulatore Android 14 (Pixel 6), **non su un Samsung reale**:
+  - nel giorno di riposo Oggi mostra «Mobilità» (MOBILITY PASS);
+  - in Progressi compaiono «La tua settimana» e i Traguardi (PROGRESS PASS);
+  - nell'allenamento «Termina» è in alto e «Avverto dolore» e «Ho meno tempo» sono nel menu ⋮ (MENU PASS);
+  - percorso guidato, pager, usabilità, robustezza, aggiornamento e caratteri 100/150/200 % sono stati ripetuti e superati.
+- **Backup automatico**:
+  - la scelta della cartella (selettore di sistema) e la scrittura settimanale **non sono state provate**, né su emulatore né con una cartella cloud reale. Sono coperte da test automatici solo la regola che tiene gli ultimi 4 file e la disattivazione in «Elimina tutti i dati»;
+  - controlla la prima volta con «Esegui ora» che il file compaia nella cartella;
+  - se dimentichi la password del backup automatico, quei file non si possono aprire.
+- **Condividi**: il testo è verificato da un test automatico (nessun nome né dato di salute). L'elenco delle app di condivisione non è stato aperto nei test.
+- **Seduta di mobilità**: 4 esercizi × 2 serie, circa 10–15 minuti, scelti tra quelli compatibili con attrezzatura e zone da proteggere. Non è un programma di riabilitazione.
+- Sotto il cronometro, il tempo che manca («~N′ alla fine») è una stima, la stessa usata per la durata della seduta.
+- I numeri dei traguardi e della settimana contano solo gli allenamenti completati in FitPilot.
+- **TalkBack** non è stato provato con il lettore di schermo reale.
+
 
 ## Novità 1.4.0
 - Su emulatore Android 14: «Dove ti alleni» presente (PLACE PASS), dischi per lato mostrati sullo squat con bilanciere (PLATES PASS), percorso guidato, pager, usabilità, robustezza e caratteri 100/150/200 % superati; i nuovi calcoli hanno test automatici dedicati.
