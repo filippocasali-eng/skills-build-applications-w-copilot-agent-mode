@@ -37,6 +37,8 @@ data class GenerationRequest(
     /** Exercise ids with logged history (preferred, so progress stays trackable). */
     val exercisesWithHistory: Set<String> = emptySet(),
     val safety: SafetyAssessment? = null,
+    /** Exercise ids with a picture in the app: preferred when options are otherwise close, so most sessions are illustrated. */
+    val illustrated: Set<String> = emptySet(),
 )
 
 /** Rep/RIR/rest scheme derived from the goals. */
@@ -218,6 +220,7 @@ object TrainingEngine {
         if (req.previousSelections[slotKey] == e.id) s += 100.0 // continuity across regenerations
         if (e.id in p.favoriteExercises) s += 50.0
         if (e.id in req.exercisesWithHistory) s += 20.0
+        if (e.id in req.illustrated) s += 12.0
         s += (slot.patterns.size - slot.patterns.indexOf(e.pattern)) * 5.0
         when (slot.role) {
             SlotRole.MAIN -> {

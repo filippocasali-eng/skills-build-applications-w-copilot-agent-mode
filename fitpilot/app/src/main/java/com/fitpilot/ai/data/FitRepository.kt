@@ -208,7 +208,8 @@ class FitRepository(
             .flatMap { Codec.plannedList(it.exercisesJson) }.filter { it.slotKey.isNotBlank() }.associate { it.slotKey to it.exerciseId }
         val history = db.workouts().allCompletedSets(pid).map { it.exerciseId }.toSet()
         val program = TrainingEngine.generate(
-            GenerationRequest(bundle.profile, bundle.gym.equipment, weeks, split, previous, history, SafetyEngine.assess(bundle.profile.limitations)),
+            GenerationRequest(bundle.profile, bundle.gym.equipment, weeks, split, previous, history, SafetyEngine.assess(bundle.profile.limitations),
+                illustrated = com.fitpilot.ai.ui.media.ExerciseMediaRepo.ids(context)),
             library.value,
         )
         val entity = ProgramEntity(profileId = pid, name = program.name, split = program.split.name, weeks = program.weeks,

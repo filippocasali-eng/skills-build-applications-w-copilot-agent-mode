@@ -13,6 +13,7 @@ import com.fitpilot.ai.ui.library.ExerciseLibraryScreen
 fun NavGraphBuilder.workoutsGraph(nav: NavHostController) {
     composable(Routes.WORKOUTS) { WorkoutsScreen(nav) }
     composable(Routes.PROGRAM) { ProgramScreen(nav) }
+    composable(Routes.PLAN_WIZARD) { PlanWizardScreen(nav) }
     composable(Routes.CALENDAR) { CalendarScreen(nav) }
     composable(Routes.HISTORY) { HistoryScreen(nav) }
     composable(

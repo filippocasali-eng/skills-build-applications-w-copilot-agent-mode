@@ -17,6 +17,7 @@ object Routes {
 
     // Workouts tab (ui.workouts, ui.library)
     const val PROGRAM = "workouts/program"
+    const val PLAN_WIZARD = "workouts/plan_wizard"
     const val CALENDAR = "workouts/calendar"
     const val HISTORY = "workouts/history"
     const val SESSION_DETAIL = "workouts/session/{sessionId}"

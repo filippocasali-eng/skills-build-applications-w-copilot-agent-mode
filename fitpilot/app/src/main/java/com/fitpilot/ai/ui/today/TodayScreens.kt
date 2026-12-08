@@ -17,6 +17,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
@@ -111,6 +112,7 @@ fun TodayScreen(nav: NavHostController) {
     val program by produceState<com.fitpilot.ai.data.db.ProgramEntity?>(null, pid, reload) { value = c.db.programs().active(pid) }
     val schedule by produceState(emptyList<ScheduledSessionEntity>(), program, completed?.size) { value = program?.let { c.db.programs().scheduled(it.id) }.orEmpty() }
     var starting by remember { mutableStateOf(false) }
+    var showExercises by remember { mutableStateOf(false) }
     val doneToday = completed?.firstOrNull()?.takeIf {
         java.time.Instant.ofEpochMilli(it.startedAt).atZone(c.repo.zone()).toLocalDate().toEpochDay() == today
     }
@@ -150,7 +152,7 @@ fun TodayScreen(nav: NavHostController) {
                     val p = r.getOrNull()
                     if (r.isFailure) item { ErrorState("Non è stato possibile calcolare l'allenamento di oggi.") { reload++ } }
                     else if (p == null) item {
-                        EmptyState("Nessun piano attivo", "Crea il tuo piano dalla sezione Piano: ti diremo ogni giorno cosa allenare.", "Vai al Piano", { nav.go(Routes.WORKOUTS) }, FitIcons.Dumbbell)
+                        EmptyState("Nessun piano attivo", "Scegli il tuo obiettivo e il piano viene creato in automatico: ogni giorno saprai cosa allenare.", "Crea il tuo piano", { nav.go(Routes.PLAN_WIZARD) }, FitIcons.Dumbbell)
                     } else {
                         if (p.safety.blockAllTraining) item { InfoBanner(p.safety.messages.joinToString("\n"), BannerTone.DANGER) }
                         else if (p.safety.messages.isNotEmpty()) item { InfoBanner(p.safety.messages.joinToString("\n"), BannerTone.WARNING) }
@@ -159,7 +161,7 @@ fun TodayScreen(nav: NavHostController) {
                             NextStepCard(
                                 p = p, firstEver = completed?.isEmpty() == true, doneToday = doneToday != null,
                                 canStart = !p.safety.blockAllTraining && p.exercises.isNotEmpty(), starting = starting,
-                                onStart = { start(p) },
+                                onStart = { start(p) }, onShowExercises = { showExercises = true }, onWhy = { nav.go(Routes.PROGRAM) },
                             )
                         }
                         if (a == null) item {
@@ -172,13 +174,13 @@ fun TodayScreen(nav: NavHostController) {
                             }
                         }
                         if (p.messages.isNotEmpty() && a == null) item { InfoBanner(p.messages.joinToString("\n")) }
-                        if (a == null) item { ExercisePreview(nav, p) }
                         item { RecoveryCard(p, checkIn != null) { nav.go(Routes.CHECKIN) } }
                     }
                 }
             }
             item { WeekCard(schedule, today) { nav.go(Routes.CALENDAR) } }
         }
+        plan?.getOrNull()?.let { p -> if (showExercises) ExercisesSheet(nav, p) { showExercises = false } }
     }
 }
 
@@ -215,7 +217,8 @@ private fun DoneTodayCard(name: String, next: TodayPlan, openSummary: () -> Unit
 }
 
 @Composable
-private fun NextStepCard(p: TodayPlan, firstEver: Boolean, doneToday: Boolean, canStart: Boolean, starting: Boolean, onStart: () -> Unit) {
+private fun NextStepCard(p: TodayPlan, firstEver: Boolean, doneToday: Boolean, canStart: Boolean, starting: Boolean, onStart: () -> Unit,
+    onShowExercises: () -> Unit, onWhy: () -> Unit) {
     val haptics = rememberHaptics()
     val estimated = p.template.copy(exercises = p.exercises).estimatedMinutes()
     val restDay = !p.isToday
@@ -231,7 +234,7 @@ private fun NextStepCard(p: TodayPlan, firstEver: Boolean, doneToday: Boolean, c
                 style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
             )
             Text(p.template.name, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
-            SessionStrip(p)
+            Box(Modifier.clickable(onClickLabel = "Vedi tutti gli esercizi", onClick = onShowExercises)) { SessionStrip(p) }
             Text(listOfNotNull(
                 "${p.exercises.size} esercizi", "circa $estimated min",
                 p.weekPlan?.let { "settimana ${it.week}" },
@@ -258,6 +261,14 @@ private fun NextStepCard(p: TodayPlan, firstEver: Boolean, doneToday: Boolean, c
                 Spacer(Modifier.width(Spacing.s))
                 Text(label, style = MaterialTheme.typography.titleMedium)
             }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                TextButton(onShowExercises, Modifier.heightIn(min = 48.dp)) {
+                    Icon(com.fitpilot.ai.ui.theme.Lucide.ListChecks, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Vedi esercizi")
+                }
+                TextButton(onWhy, Modifier.heightIn(min = 48.dp)) {
+                    Icon(FitIcons.Info, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Perché questi esercizi?")
+                }
+            }
         }
     }
 }
@@ -265,28 +276,33 @@ private fun NextStepCard(p: TodayPlan, firstEver: Boolean, doneToday: Boolean, c
 @Composable
 private fun TimeAvailable(selected: Int?, fullMinutes: Int, onSelect: (Int?) -> Unit) {
     val haptics = rememberHaptics()
+    val options = listOf<Int?>(null, 20, 30, 45, 60)
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        Text(
-            "Tempo disponibile: " + (selected?.let { "$it min" } ?: "seduta completa (circa $fullMinutes min)"),
-            style = MaterialTheme.typography.titleSmall,
-        )
-        FlowRowCompat {
-            FilterChip(selected = selected == null, onClick = { haptics.tick(); onSelect(null) }, label = { Text("Completa") },
-                leadingIcon = { Icon(FitIcons.Timer, null, Modifier.size(18.dp)) }, modifier = Modifier.padding(end = Spacing.s).heightIn(min = 48.dp))
-            listOf(20, 30, 45, 60).forEach { m ->
-                FilterChip(selected = selected == m, onClick = { haptics.tick(); onSelect(if (selected == m) null else m) }, label = { Text("$m min") },
-                    modifier = Modifier.padding(end = Spacing.s).heightIn(min = 48.dp))
-            }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(FitIcons.Timer, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.width(6.dp))
+            Text("Tempo disponibile: " + (selected?.let { "$it min" } ?: "seduta completa (circa $fullMinutes min)"), style = MaterialTheme.typography.titleSmall)
         }
-        Text("Scelta ricordata; gli esercizi principali restano.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        SegmentedChoice(options.map { it?.let { m -> "$m′" } ?: "Tutto" }, options.indexOf(selected).coerceAtLeast(0), { i -> haptics.tick(); onSelect(options[i]) })
+    }
+}
+
+/** All exercises of today's session, with pictures, in a sheet (Today itself stays on one screen). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ExercisesSheet(nav: NavHostController, p: TodayPlan, onDismiss: () -> Unit) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(Modifier.padding(horizontal = Spacing.l).padding(bottom = Spacing.xxl).verticalScroll(rememberScrollState())) {
+            ExercisePreview(nav, p, showAll = true)
+        }
     }
 }
 
 @Composable
-private fun ExercisePreview(nav: NavHostController, p: TodayPlan) {
+private fun ExercisePreview(nav: NavHostController, p: TodayPlan, showAll: Boolean = false) {
     val c = rememberContainer()
     val lib by c.repo.library.collectAsState()
-    var all by rememberSaveable { mutableStateOf(false) }
+    var all by rememberSaveable { mutableStateOf(showAll) }
     val shown = if (all) p.exercises else p.exercises.take(3)
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         SectionHeader("Gli esercizi di oggi")
@@ -364,21 +380,21 @@ private fun RecoveryCard(p: TodayPlan, hasCheckIn: Boolean, openCheckIn: () -> U
         Readiness.PARTIAL -> MaterialTheme.colorScheme.tertiary
         else -> MaterialTheme.colorScheme.secondary
     }
-    Column(Modifier.fillMaxWidth().padding(top = Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-        SectionHeader("Recupero")
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics(mergeDescendants = true) {
-            contentDescription = "Recupero ${r.score?.let { "$it su 100" } ?: "non calcolato"}: ${r.labelIt}"
-        }) {
-            Text(r.score?.toString() ?: "—", style = FitTheme.metrics.large, color = color)
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(horizontal = Spacing.m, vertical = Spacing.s), verticalAlignment = Alignment.CenterVertically) {
+            Text(r.score?.toString() ?: "—", style = FitTheme.metrics.large, color = color,
+                modifier = Modifier.semantics { contentDescription = "Recupero ${r.score?.let { "$it su 100" } ?: "non calcolato"}" })
             Spacer(Modifier.width(Spacing.m))
             Column(Modifier.weight(1f)) {
-                Text(r.labelIt, style = MaterialTheme.typography.titleMedium)
-                r.explanation.firstOrNull()?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2) }
+                Text("Recupero: ${r.labelIt}", style = MaterialTheme.typography.titleSmall, maxLines = 1)
+                Text(if (r.readiness == Readiness.HIGH_FATIGUE) "Oggi volume ridotto e niente aumenti di carico." else r.explanation.firstOrNull().orEmpty(),
+                    style = MaterialTheme.typography.bodySmall, color = if (r.readiness == Readiness.HIGH_FATIGUE) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+                TextButton(onClick = openCheckIn, modifier = Modifier.heightIn(min = 48.dp), contentPadding = PaddingValues(horizontal = 0.dp)) {
+                    Icon(FitIcons.Heart, null, Modifier.size(16.dp)); Spacer(Modifier.width(6.dp))
+                    Text(if (hasCheckIn) "Modifica il check-in di oggi" else "Fai il check-in (30 secondi)")
+                }
             }
         }
-        r.explanation.drop(1).take(2).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        if (r.readiness == Readiness.HIGH_FATIGUE) Text("Oggi volume ridotto e niente aumenti di carico.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
-        OutlinedButton(onClick = openCheckIn, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(if (hasCheckIn) "Modifica il check-in di oggi" else "Fai il check-in (30 secondi)") }
     }
 }
 
@@ -387,10 +403,10 @@ private fun WeekCard(schedule: List<ScheduledSessionEntity>, today: Long, open: 
     val monday = com.fitpilot.engine.analytics.AnalyticsEngine.weekStart(today)
     val week = schedule.filter { it.epochDay in monday..(monday + 6) }
     val done = week.count { it.status == SessionStatus.COMPLETED.name }
-    Column(Modifier.fillMaxWidth().padding(top = Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-        SectionHeader("Questa settimana", action = "Calendario", onAction = open)
-        Text(if (week.isEmpty()) (schedule.filter { it.epochDay > monday + 6 }.minByOrNull { it.epochDay }?.let { "Nessuna seduta questa settimana: si riparte ${fmtDay(it.epochDay)}." } ?: "Nessuna seduta questa settimana.") else "$done di ${week.size} sedute completate", style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        SectionHeader("Questa settimana · $done di ${week.size} fatte", action = "Calendario", onAction = open)
+        if (week.isEmpty()) Text(schedule.filter { it.epochDay > monday + 6 }.minByOrNull { it.epochDay }?.let { "Nessuna seduta questa settimana: si riparte ${fmtDay(it.epochDay)}." } ?: "Nessuna seduta questa settimana.",
+            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(Modifier.fillMaxWidth().padding(top = Spacing.xs), horizontalArrangement = Arrangement.SpaceBetween) {
             (0..6).forEach { d ->
                 val day = monday + d

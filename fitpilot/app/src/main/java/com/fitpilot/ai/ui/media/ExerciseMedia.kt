@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,6 +53,28 @@ object ExerciseMediaRepo {
     fun frames(context: Context, exerciseId: String): List<MediaFrame> = load(context)[exerciseId].orEmpty()
 
     fun hasMedia(context: Context, exerciseId: String): Boolean = load(context).containsKey(exerciseId)
+
+    /** Ids of all exercises with approved frames (the program generator prefers them when choices are equivalent). */
+    fun ids(context: Context): Set<String> = load(context).keys
+
+    @Volatile private var similarMap: Map<String, String>? = null
+
+    /**
+     * For an exercise without its own frames: a clearly equivalent exercise whose frames may be shown instead, from the
+     * reviewed list in assets/exercise_media_similar.json (same movement with another implement, e.g. a cable fly shown
+     * with the dumbbell fly). Always labelled "movimento simile" in the UI. Null for anything not in the list: those show
+     * the movement pictogram, never a loosely related picture.
+     */
+    fun similar(context: Context, ex: com.fitpilot.engine.model.Exercise, lib: com.fitpilot.engine.library.ExerciseLibrary): com.fitpilot.engine.model.Exercise? {
+        if (hasMedia(context, ex.id)) return null
+        val map = similarMap ?: synchronized(this) {
+            similarMap ?: runCatching {
+                val o = JSONObject(context.assets.open("exercise_media_similar.json").bufferedReader().use { it.readText() }).getJSONObject("similar")
+                o.keys().asSequence().associateWith { o.getString(it) }
+            }.getOrDefault(emptyMap()).also { similarMap = it }
+        }
+        return map[ex.id]?.takeIf { hasMedia(context, it) }?.let { lib[it] }
+    }
 
     private fun load(context: Context): Map<String, List<MediaFrame>> {
         index?.let { return it }
@@ -97,6 +120,21 @@ fun rememberExerciseFrames(exerciseId: String): List<MediaFrame> {
     return remember(exerciseId) { ExerciseMediaRepo.frames(ctx.applicationContext, exerciseId) }
 }
 
+/** Frames to show for an exercise: its own, or those of a similar exercise ([borrowedFrom] set), or none. */
+class DisplayFrames(val frames: List<MediaFrame>, val borrowedFrom: com.fitpilot.engine.model.Exercise?)
+
+@Composable
+fun rememberDisplayFrames(exerciseId: String): DisplayFrames {
+    val ctx = LocalContext.current.applicationContext
+    val lib by com.fitpilot.ai.ui.rememberContainer().repo.library.collectAsState()
+    return remember(exerciseId, lib) {
+        val own = ExerciseMediaRepo.frames(ctx, exerciseId)
+        if (own.isNotEmpty()) DisplayFrames(own, null)
+        else lib[exerciseId]?.let { ExerciseMediaRepo.similar(ctx, it, lib) }
+            ?.let { sim -> DisplayFrames(ExerciseMediaRepo.frames(ctx, sim.id), sim) } ?: DisplayFrames(emptyList(), null)
+    }
+}
+
 @Composable
 private fun rememberFrameBitmap(path: String, targetPx: Int): ImageBitmap? {
     val ctx = LocalContext.current.applicationContext
@@ -123,7 +161,8 @@ fun ExerciseTile(
     exerciseId: String, pattern: com.fitpilot.engine.model.MovementPattern?, modifier: Modifier,
     corner: Dp = 16.dp, fallback: (@Composable () -> Unit)? = null,
 ) {
-    val frames = rememberExerciseFrames(exerciseId)
+    val display = rememberDisplayFrames(exerciseId)
+    val frames = display.frames
     if (frames.isEmpty() && pattern == null) { fallback?.invoke(); return }
     Box(
         modifier.clip(RoundedCornerShape(corner)).background(MaterialTheme.colorScheme.surfaceContainerHighest),
@@ -132,6 +171,11 @@ fun ExerciseTile(
         if (frames.isNotEmpty()) {
             val bmp = rememberFrameBitmap(frames.first().path, 256)
             bmp?.let { Image(it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+            // Borrowed picture: a small "≈" badge says it shows a similar movement, not this exact exercise.
+            if (display.borrowedFrom != null) Text("≈", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onTertiary,
+                modifier = Modifier.align(Alignment.BottomEnd).padding(3.dp).clip(RoundedCornerShape(6.dp))
+                    .background(MaterialTheme.colorScheme.tertiary).padding(horizontal = 5.dp)
+                    .semantics { contentDescription = "immagine di un movimento simile" })
         } else if (pattern != null) {
             com.fitpilot.ai.ui.library.ExercisePictogram(pattern, Modifier.padding(6.dp))
         }
@@ -147,7 +191,8 @@ fun ExerciseHeroImage(
     exerciseId: String, exerciseName: String, pattern: com.fitpilot.engine.model.MovementPattern,
     onClick: () -> Unit, modifier: Modifier = Modifier,
 ) {
-    val frames = rememberExerciseFrames(exerciseId)
+    val display = rememberDisplayFrames(exerciseId)
+    val frames = display.frames
     val shape = RoundedCornerShape(20.dp)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (frames.isEmpty()) {
@@ -177,8 +222,57 @@ fun ExerciseHeroImage(
                 }
             }
         }
-        Text("A e B: le due posizioni del movimento · $REPDB_ATTRIBUTION", style = MaterialTheme.typography.labelSmall,
+        Text((display.borrowedFrom?.let { "Immagine di un movimento simile: ${it.nameIt} · " } ?: "A e B: le due posizioni del movimento · ") + REPDB_ATTRIBUTION,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+    }
+}
+
+/**
+ * A/B picture that fills whatever size its [modifier] gives (the workout screen gives it the height left over), with the
+ * two positions side by side and fitted, never cropped. Without approved frames: the movement pictogram, labelled.
+ */
+@Composable
+fun ExerciseFramesFlexible(
+    exerciseId: String, exerciseName: String, pattern: com.fitpilot.engine.model.MovementPattern,
+    onClick: () -> Unit, modifier: Modifier = Modifier,
+) {
+    val display = rememberDisplayFrames(exerciseId)
+    val frames = display.frames
+    val shape = RoundedCornerShape(20.dp)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Row(
+            Modifier.fillMaxWidth().weight(1f).clickable(onClickLabel = "Come si esegue", onClick = onClick),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (frames.isEmpty()) {
+                Box(Modifier.fillMaxSize().clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHighest), contentAlignment = Alignment.Center) {
+                    com.fitpilot.ai.ui.library.ExercisePictogram(pattern, Modifier.fillMaxHeight().padding(8.dp))
+                }
+            } else frames.take(2).forEach { f ->
+                Box(
+                    Modifier.weight(1f).fillMaxHeight().clip(shape).background(Color.White)
+                        .semantics { contentDescription = "$exerciseName, ${f.label}" },
+                ) {
+                    val bmp = rememberFrameBitmap(f.path, 512)
+                    bmp?.let { Image(it, contentDescription = null, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize()) }
+                    Text(
+                        if (f.phase == "start") "A" else "B",
+                        style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier.align(Alignment.TopStart).padding(8.dp)
+                            .clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.primary).padding(horizontal = 8.dp, vertical = 2.dp),
+                    )
+                }
+            }
+        }
+        Text(
+            when {
+                frames.isEmpty() -> "Schema del movimento (non una foto) · tocca per le istruzioni"
+                display.borrowedFrom != null -> "Immagine di un movimento simile: ${display.borrowedFrom.nameIt} · $REPDB_ATTRIBUTION"
+                else -> "Posizione A → B · tocca per le istruzioni · $REPDB_ATTRIBUTION"
+            },
+            style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1,
+        )
     }
 }
 

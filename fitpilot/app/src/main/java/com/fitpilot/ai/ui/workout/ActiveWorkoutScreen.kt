@@ -9,6 +9,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.border
 import androidx.compose.ui.draw.clip
@@ -214,6 +218,18 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
     val mode = ex?.let { SetModes.mode(it) }
     val workSetsHere = currentSets.count { !it.isWarmup && (input == null || it.side == input.side) }
     val setNumber = (workSetsHere + 1)
+    var editing by remember { mutableStateOf<SetLogEntity?>(null) }
+    var showList by remember { mutableStateOf(false) }
+    var showDetails by remember { mutableStateOf(false) }
+    val allDone = totalSets > 0 && plan.all { pe -> sets.count { it.exerciseId == pe.exerciseId && !it.isWarmup } >= pe.sets }
+
+    // One page per exercise: swiping (or the arrows) moves between exercises; the settled page is the current exercise.
+    val pager = androidx.compose.foundation.pager.rememberPagerState(initialPage = index) { plan.size }
+    val currentIndex by rememberUpdatedState(index)
+    LaunchedEffect(index, plan.size) { if (index < plan.size && pager.currentPage != index) pager.animateScrollToPage(index) }
+    LaunchedEffect(pager, s.id) {
+        snapshotFlow { pager.settledPage }.collect { p -> if (p != currentIndex && p < plan.size) c.workouts.setCurrent(s.id, p) }
+    }
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
@@ -221,6 +237,7 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
             Column(Modifier.background(MaterialTheme.colorScheme.background)) {
                 AppTopBar(if (plan.isNotEmpty()) "Esercizio ${index + 1} di ${plan.size}" else s.templateName, onBack = { nav.back() }) {
                     ElapsedText({ fmtDuration(c.workouts.elapsedMs(s, nowState.value)) })
+                    IconButton(onClick = { showList = true }, modifier = Modifier.size(48.dp)) { Icon(com.fitpilot.ai.ui.theme.Lucide.ListChecks, "Elenco esercizi") }
                     IconButton(onClick = { haptics.tick(); scope.launch { if (s.pausedAt == null) c.workouts.pause(s.id) else c.workouts.resume(s.id) } }, modifier = Modifier.size(48.dp)) {
                         Icon(if (s.pausedAt == null) FitIcons.Pause else FitIcons.Play, if (s.pausedAt == null) "Metti in pausa" else "Riprendi")
                     }
@@ -254,6 +271,13 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
                     verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                     if (ex != null && input != null && current != null) {
                         LogPanel(ex, input, ctxData?.gym)
+                        if (allDone) Text("Tutte le serie previste sono fatte: puoi terminare o fare una serie extra.",
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
+                        if (allDone) Button(onClick = { showFinish = true }, shape = RoundedCornerShape(20.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary, contentColor = MaterialTheme.colorScheme.onSecondary),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                            Icon(FitIcons.CheckCircle, null); Spacer(Modifier.width(Spacing.s)); Text("Termina allenamento", style = MaterialTheme.typography.titleMedium)
+                        }
                         Button(
                             onClick = { log() },
                             // Enabled only once the recommendation and history are loaded, so a fast tap never logs the placeholder load.
@@ -275,72 +299,67 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
             }
         },
     ) { padding ->
-        LazyColumn(
-            contentPadding = PaddingValues(start = Spacing.l, end = Spacing.l, top = padding.calculateTopPadding() + Spacing.m, bottom = padding.calculateBottomPadding() + Spacing.l),
-            verticalArrangement = Arrangement.spacedBy(Spacing.m),
-        ) {
-            if (s.pausedAt != null) item { InfoBanner("Allenamento in pausa. Il tempo di pausa non viene conteggiato.") }
-            undoMsg?.let { item { InfoBanner(it) } }
-            s.restEndsAt?.let { end ->
-                if (restRunning) item {
-                    RestPanel(end, s.restTotalSec, nowState, plan.getOrNull(index)?.let { pe ->
-                        val n = sets.count { it.exerciseId == pe.exerciseId && !it.isWarmup } + 1
-                        (lib[pe.exerciseId]?.nameIt ?: "") + " · serie $n"
-                    }, { haptics.tick(); scope.launch { c.workouts.adjustRest(s.id, it) } }, { haptics.tick(); scope.launch { c.workouts.skipRest(s.id) } })
-                }
-            }
+        Column(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding())) {
+            if (s.pausedAt != null) CompactNote("Allenamento in pausa: il tempo di pausa non viene conteggiato.")
+            undoMsg?.let { m -> CompactNote(m) { undoMsg = null } }
             if (current == null || ex == null || input == null) {
-                item { EmptyState("Nessun esercizio", "Aggiungi un esercizio per iniziare.", "Aggiungi esercizio", { pendingSwap = null; nav.go(Routes.library("add")) }, FitIcons.Dumbbell) }
+                EmptyState("Nessun esercizio", "Aggiungi un esercizio per iniziare.", "Aggiungi esercizio", { pendingSwap = null; nav.go(Routes.library("add")) }, FitIcons.Dumbbell)
             } else {
-                item {
-                    ExerciseHeader(
-                        pe = current, ex = ex, setNumber = setNumber, side = input.side, prev = prev,
-                        rec = ctxData?.recs?.get(current.exerciseId),
-                        onHowTo = { showHowTo = true }, onSwap = { showSwap = true }, onDetails = { nav.go(Routes.exerciseDetail(current.exerciseId)) },
+                HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth()) { page ->
+                    val pe = plan.getOrNull(page) ?: return@HorizontalPager
+                    val e = lib[pe.exerciseId] ?: return@HorizontalPager
+                    val here = page == index
+                    val peSets = sets.filter { it.exerciseId == pe.exerciseId }
+                    ExercisePage(
+                        pe = pe, ex = e, sets = peSets, position = page, count = plan.size,
+                        prev = ctxData?.previous?.get(pe.exerciseId), rec = ctxData?.recs?.get(pe.exerciseId), safety = ctxData?.safety,
+                        paired = plan.filter { it.supersetGroup != null && it.supersetGroup == pe.supersetGroup && it.exerciseId != pe.exerciseId }.mapNotNull { lib[it.exerciseId]?.nameIt },
+                        side = if (here) input.side else "R",
+                        setNumber = if (here) setNumber else peSets.count { !it.isWarmup } + 1,
+                        onSide = { if (here) input.side = it },
+                        rest = if (here && restRunning && restEnd != null) ({
+                            RestPanel(restEnd, s.restTotalSec, nowState, plan.getOrNull(index)?.let { n ->
+                                val k = sets.count { it.exerciseId == n.exerciseId && !it.isWarmup } + 1
+                                (lib[n.exerciseId]?.nameIt ?: "") + " · serie $k"
+                            }, { haptics.tick(); scope.launch { c.workouts.adjustRest(s.id, it) } }, { haptics.tick(); scope.launch { c.workouts.skipRest(s.id) } })
+                        }) else null,
+                        onPrev = { scope.launch { pager.animateScrollToPage((page - 1).coerceAtLeast(0)) } },
+                        onNext = { scope.launch { pager.animateScrollToPage((page + 1).coerceAtMost(plan.size - 1)) } },
+                        onHowTo = { showHowTo = true }, onSwap = { showSwap = true }, onDetails = { showDetails = true },
+                        onEditSet = { editing = it },
                     )
-                }
-                item {
-                    ExerciseCard(
-                        pe = current, ex = ex, sets = currentSets, gym = ctxData?.gym, rec = ctxData?.recs?.get(current.exerciseId), prev = prev, input = input,
-                        safety = ctxData?.safety,
-                        paired = plan.filter { it.supersetGroup != null && it.supersetGroup == current.supersetGroup && it.exerciseId != current.exerciseId }.mapNotNull { lib[it.exerciseId]?.nameIt },
-                        onWarmup = { w, r -> haptics.tick(); scope.launch { val n = currentSets.count { it.isWarmup } + 1; c.workouts.logSet(s.id, current.exerciseId, n, w, r, warmup = true) } },
-                        onDelete = { set ->
-                            haptics.reject()
-                            scope.launch {
-                                c.workouts.undoSet(s.id, set.id, null)
-                                snackbar.currentSnackbarData?.dismiss()
-                                val res = snackbar.showSnackbar("Serie ${set.setIndex} eliminata", actionLabel = "Annulla", duration = SnackbarDuration.Long)
-                                // Restored with its original values and time, so it goes back to the same row.
-                                if (res == SnackbarResult.ActionPerformed) c.workouts.restoreSet(set)
-                            }
-                        },
-                        onEdit = { updated -> haptics.confirm(); scope.launch { c.workouts.updateSet(updated) } },
-                        onSwap = { showSwap = true },
-                        onAddSet = { haptics.tick(); scope.launch { c.workouts.addSet(s.id, current.exerciseId) } },
-                        onDetails = { nav.go(Routes.exerciseDetail(current.exerciseId)) },
-                    )
-                }
-                if (current.rationale.isNotBlank()) item { Expandable("Perché questo esercizio") { Text(current.rationale) } }
-                ctxData?.recs?.get(current.exerciseId)?.let { r -> item { Expandable("Come è stato scelto il carico") { Text(r.reason) } } }
-            }
-            item {
-                Text("Esercizi della seduta · $doneSets di $totalSets serie", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = Spacing.s))
-                Spacer(Modifier.height(Spacing.s))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                    itemsIndexed(plan) { i, pe ->
-                        val done = sets.count { it.exerciseId == pe.exerciseId && !it.isWarmup }
-                        val complete = done >= pe.sets
-                        FilterChip(i == index, { haptics.tick(); scope.launch { c.workouts.setCurrent(s.id, i) } },
-                            label = { Text("${i + 1}. ${lib[pe.exerciseId]?.nameIt?.take(18) ?: pe.exerciseId}", maxLines = 1) },
-                            leadingIcon = if (complete) ({ Icon(FitIcons.Check, null, Modifier.size(16.dp)) }) else null,
-                            trailingIcon = if (!complete) ({ Text("$done/${pe.sets}", style = MaterialTheme.typography.labelSmall) }) else null,
-                            modifier = Modifier.heightIn(min = 48.dp))
-                    }
                 }
             }
         }
     }
+
+    editing?.let { set ->
+        val e = lib[set.exerciseId]
+        EditSetDialog(set, e?.isTimed == true, e?.let { SetModes.loadOptional(SetModes.mode(it)) } == true,
+            onDismiss = { editing = null },
+            onDelete = {
+                editing = null
+                haptics.reject()
+                scope.launch {
+                    c.workouts.undoSet(s.id, set.id, null)
+                    snackbar.currentSnackbarData?.dismiss()
+                    val res = snackbar.showSnackbar("Serie ${set.setIndex} eliminata", actionLabel = "Annulla", duration = SnackbarDuration.Long)
+                    // Restored with its original values and time, so it goes back to the same position.
+                    if (res == SnackbarResult.ActionPerformed) c.workouts.restoreSet(set)
+                }
+            },
+        ) { updated -> editing = null; haptics.confirm(); scope.launch { c.workouts.updateSet(updated) } }
+    }
+    if (showList) ExerciseListSheet(plan, lib, sets, index, onDismiss = { showList = false },
+        onAdd = { showList = false; pendingSwap = null; nav.go(Routes.library("add")) }) { i ->
+        showList = false; haptics.tick(); scope.launch { c.workouts.setCurrent(s.id, i) }
+    }
+    if (showDetails && current != null && ex != null) DetailsSheet(
+        pe = current, ex = ex, sets = currentSets, prev = prev, rec = ctxData?.recs?.get(current.exerciseId), gym = ctxData?.gym,
+        onDismiss = { showDetails = false },
+        onWarmup = { w, r -> haptics.tick(); scope.launch { val n = currentSets.count { it.isWarmup } + 1; c.workouts.logSet(s.id, current.exerciseId, n, w, r, warmup = true) } },
+        onOpenExercise = { showDetails = false; nav.go(Routes.exerciseDetail(current.exerciseId)) },
+    )
 
     if (showHowTo && ex != null) HowToSheet(ex) { showHowTo = false }
     if (showLessTime) LessTimeDialog(onDismiss = { showLessTime = false }) { minutes ->
@@ -541,8 +560,12 @@ private fun LogPanel(ex: Exercise, input: SetInput, gym: Gym?) {
         NumberField(SetModes.loadLabel(ex) + " esatto (kg)", t, { t = it; it.toDoubleIt()?.takeIf { v -> v in 0.0..1000.0 }?.let { v -> input.weight = v } }, Modifier.fillMaxWidth(), suffix = "kg")
     }
     if (SetModes.usesReps(mode)) {
-        if (!input.effortOpen) TextButton({ input.effortOpen = true }, Modifier.heightIn(min = 48.dp)) {
-            Text(input.rir?.let { "Sforzo: $it ripetizioni in riserva" } ?: "Aggiungi sforzo (facoltativo)")
+        if (!input.effortOpen) Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton({ input.effortOpen = true }, Modifier.heightIn(min = 48.dp).weight(1f, fill = false)) {
+                Text(input.rir?.let { "Sforzo: $it ripetizioni in riserva" } ?: "Aggiungi sforzo (facoltativo)", maxLines = 1)
+            }
+            Spacer(Modifier.weight(1f))
+            if (mode == SetMode.LOAD_REPS) FilterChip(input.drop, { input.drop = !input.drop }, { Text("Drop set") }, Modifier.heightIn(min = 48.dp))
         } else Column {
             Text("Quante ripetizioni avresti potuto fare ancora?", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs), verticalAlignment = Alignment.CenterVertically) {
@@ -558,52 +581,6 @@ private fun LogPanel(ex: Exercise, input: SetInput, gym: Gym?) {
 
 private fun fmtTime(sec: Int): String = if (sec >= 60) "%d:%02d".format(sec / 60, sec % 60) else "$sec s"
 
-/** Big A/B picture (or movement pictogram), name, set counter, today's target, last time, and three icon actions. */
-@Composable
-private fun ExerciseHeader(
-    pe: PlannedExercise, ex: Exercise, setNumber: Int, side: String, prev: PrevPerf?, rec: Recommendation?,
-    onHowTo: () -> Unit, onSwap: () -> Unit, onDetails: () -> Unit,
-) {
-    val mode = SetModes.mode(ex)
-    val unit = if (ex.isTimed) "secondi" else if (ex.unilateral) "rip. per lato" else "rip."
-    Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-        com.fitpilot.ai.ui.media.ExerciseHeroImage(ex.id, ex.nameIt, ex.pattern, onClick = onHowTo)
-        Text(ex.nameIt, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-            Surface(color = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary, shape = RoundedCornerShape(12.dp)) {
-                Text(
-                    "Serie ${setNumber.coerceAtMost(maxOf(pe.sets, setNumber))} di ${pe.sets}" + if (ex.unilateral) (if (side == "R") " · destro" else " · sinistro") else "",
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                )
-            }
-            Text("${pe.repMin}–${pe.repMax} $unit", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        rec?.takeIf { mode == SetMode.LOAD_REPS || mode == SetMode.ASSISTED_LOAD }?.let { r ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(FitIcons.Bolt, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
-                Spacer(Modifier.width(6.dp))
-                Text("Suggerito oggi: " + (r.weightKg?.let { (if (mode == SetMode.ASSISTED_LOAD) "assistenza " else "") + fmtKg(it) + " × " } ?: "") +
-                    "${r.targetReps} · ${r.action.labelIt.lowercase()}", style = MaterialTheme.typography.titleSmall)
-            }
-        }
-        val last = prev?.sets?.filter { !it.isWarmup }.orEmpty()
-        Row(verticalAlignment = Alignment.Top) {
-            Icon(FitIcons.History, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.width(6.dp))
-            Text(
-                if (prev != null && last.isNotEmpty()) "Ultima volta (${fmtDay(prev.epochDay, "d MMM")}): " + last.joinToString(", ") { setText(it, mode) }
-                else "Prima volta: scegli un carico che ti lasci 2–3 ripetizioni di margine.",
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-            ActionTile(FitIcons.Book, "Come si esegue", onHowTo, Modifier.weight(1f))
-            ActionTile(FitIcons.Swap, "Cambia esercizio", onSwap, Modifier.weight(1f))
-            ActionTile(FitIcons.Info, "Dettagli", onDetails, Modifier.weight(1f))
-        }
-    }
-}
 
 /** Icon above a short label: used for secondary actions so they read at a glance. */
 @Composable
@@ -687,78 +664,6 @@ private fun RestPanel(end: Long, total: Int, nowState: State<Long>, next: String
     }
 }
 
-@Composable
-private fun ExerciseCard(
-    pe: PlannedExercise, ex: Exercise, sets: List<SetLogEntity>, gym: Gym?, rec: Recommendation?, prev: PrevPerf?, input: SetInput, safety: SafetyAssessment?, paired: List<String>,
-    onWarmup: (Double, Int) -> Unit, onDelete: (SetLogEntity) -> Unit, onSwap: () -> Unit, onAddSet: () -> Unit, onDetails: () -> Unit,
-    onEdit: (SetLogEntity) -> Unit = {},
-) {
-    var editing by remember { mutableStateOf<SetLogEntity?>(null) }
-    editing?.let { e -> EditSetDialog(e, ex.isTimed, SetModes.loadOptional(SetModes.mode(ex)), onDismiss = { editing = null }) { editing = null; onEdit(it) } }
-    val inc = gym?.increments ?: LoadIncrements()
-    val work = sets.filter { !it.isWarmup }.sortedBy { it.completedAt }
-    val warm = sets.filter { it.isWarmup }
-    val mode = SetModes.mode(ex)
-    val usesWeight = mode == SetMode.LOAD_REPS
-    val timed = ex.isTimed
-    val prevWork = prev?.sets?.filter { !it.isWarmup }.orEmpty()
-
-    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(24.dp)) {
-        Column(Modifier.fillMaxWidth().padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-            if (paired.isNotEmpty()) Text("In superserie con: ${paired.joinToString()}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
-            if (safety != null && !safety.allows(ex)) InfoBanner("Esercizio sconsigliato oggi per le zone segnalate: valuta di sostituirlo.", BannerTone.WARNING)
-            else if (safety != null && safety.freezesProgression(ex)) InfoBanner("Carico bloccato per prudenza (zona segnalata).")
-            if (pe.warmupSets > 0 && usesWeight && (rec?.weightKg ?: 0.0) > 0) {
-                val plan = LoadMath.warmup(rec!!.weightKg!!, ex.loadType, inc, rec.targetReps)
-                if (plan.isNotEmpty()) Expandable("Riscaldamento (${warm.size}/${plan.size})") {
-                    plan.forEach { w ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("${w.label}: ${fmtKg(w.weight)} × ${w.reps}", Modifier.weight(1f))
-                            TextButton({ onWarmup(w.weight, w.reps) }, Modifier.heightIn(min = 48.dp)) { Text("Fatto") }
-                        }
-                    }
-                }
-            }
-            // Set table: one row per planned set; done rows show what was logged, the next row is highlighted.
-            Row(Modifier.fillMaxWidth().padding(top = Spacing.xs, start = Spacing.m, end = Spacing.m).semantics(mergeDescendants = true) {
-                contentDescription = if (prev != null && prevWork.isNotEmpty()) "Colonna Ultima volta: seduta del ${fmtDay(prev.epochDay, "d MMMM yyyy")}" else "Nessuna prestazione precedente"
-            }) {
-                Overline("Serie", Modifier.width(48.dp)); Overline("Ultima volta", Modifier.weight(1f)); Overline("Oggi", Modifier.weight(1f))
-                Spacer(Modifier.width(48.dp))
-            }
-            val rows = maxOf(pe.sets, work.size + 1)
-            (0 until rows).forEach { i ->
-                val set = work.getOrNull(i)
-                val isNext = i == work.size
-                val p = prevWork.getOrNull(i)
-                val bg = when { set != null -> MaterialTheme.colorScheme.recoveryContainer; isNext -> MaterialTheme.colorScheme.surfaceContainerLowest; else -> MaterialTheme.colorScheme.surfaceContainerLow }
-                val fg = if (set != null) MaterialTheme.colorScheme.onRecoveryContainer else MaterialTheme.colorScheme.onSurface
-                Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(14.dp)).background(bg)
-                    .then(if (isNext) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(14.dp)) else Modifier)
-                    // A logged set is corrected by tapping its row (load, reps or seconds).
-                    .then(if (set != null) Modifier.clickable(onClickLabel = "Modifica serie ${i + 1}") { editing = set } else Modifier)
-                    .padding(start = Spacing.m).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
-                    Text("${i + 1}" + (set?.side?.takeIf { it.isNotEmpty() }?.let { if (it == "L") " sx" else " dx" } ?: ""), style = FitTheme.metrics.small, color = fg, modifier = Modifier.width(48.dp))
-                    Text(p?.let { setText(it, mode) } ?: "—", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                    Text(when {
-                        set != null -> setText(set, mode) + listOfNotNull(set.rir?.let { " · RIR $it" }, if (set.isDropSet) " · drop" else null, if (set.pain) " · dolore" else null).joinToString("")
-                        isNext -> "In corso"
-                        else -> "${pe.repMin}–${pe.repMax}" + if (timed) " s" else " rip."
-                    }, style = if (set != null) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium,
-                        color = if (isNext) MaterialTheme.colorScheme.primary else fg, modifier = Modifier.weight(1f))
-                    if (set != null) IconButton({ onDelete(set) }, Modifier.size(48.dp)) { Icon(FitIcons.Close, "Elimina serie ${i + 1}", tint = fg) }
-                    else Spacer(Modifier.width(48.dp))
-                }
-            }
-            if (work.size >= pe.sets) Text("Serie previste completate: puoi aggiungerne o passare al prossimo esercizio.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.secondary)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (ex.unilateral) SegmentedChoice(listOf("Lato destro", "Lato sinistro"), if (input.side == "R") 0 else 1, { input.side = if (it == 0) "R" else "L" }, Modifier.weight(1f))
-                else Spacer(Modifier.weight(1f))
-                if (mode == SetMode.LOAD_REPS) FilterChip(input.drop, { input.drop = !input.drop }, { Text("Drop set") }, Modifier.heightIn(min = 48.dp))
-            }
-        }
-    }
-}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -817,7 +722,7 @@ private fun PainDialog(onDismiss: () -> Unit, onSave: (BodyArea, Int) -> Unit) {
 }
 
 @Composable
-private fun EditSetDialog(set: SetLogEntity, timed: Boolean, loadOptional: Boolean, onDismiss: () -> Unit, onSave: (SetLogEntity) -> Unit) {
+private fun EditSetDialog(set: SetLogEntity, timed: Boolean, loadOptional: Boolean, onDismiss: () -> Unit, onDelete: () -> Unit, onSave: (SetLogEntity) -> Unit) {
     var w by remember { mutableStateOf(set.weightKg?.let { fmtNum(it, 2).trimEnd('0').trimEnd(',') }.orEmpty()) }
     var r by remember { mutableStateOf((if (timed) set.durationSec else set.reps)?.toString().orEmpty()) }
     val weight = w.toDoubleIt()?.takeIf { it in 0.0..1000.0 }
@@ -838,7 +743,12 @@ private fun EditSetDialog(set: SetLogEntity, timed: Boolean, loadOptional: Boole
             val newW = if (set.weightKg == null && !loadOptional) null else if (w.isBlank()) null else weight
             onSave(if (timed) set.copy(weightKg = newW, durationSec = count) else set.copy(weightKg = newW, reps = count))
         }, enabled = valid) { Text("Salva") }
-    }, dismissButton = { TextButton(onDismiss) { Text("Annulla") } })
+    }, dismissButton = {
+        Row {
+            TextButton(onDelete, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("Elimina") }
+            TextButton(onDismiss) { Text("Annulla") }
+        }
+    })
 }
 
 @Composable
@@ -864,4 +774,203 @@ private fun FinishDialog(workSets: Int, plannedSets: Int, onDismiss: () -> Unit,
 private fun ElapsedText(text: () -> String) {
     val t = text()
     Text(t, style = FitTheme.metrics.small, modifier = Modifier.padding(end = Spacing.xs).semantics { contentDescription = "Durata $t" })
+}
+
+/** One-line note (pause, undo result) with an optional close button; never pushes the layout far down. */
+@Composable
+private fun CompactNote(text: String, onClose: (() -> Unit)? = null) {
+    Surface(color = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.l, vertical = 4.dp), shape = RoundedCornerShape(12.dp)) {
+        Row(Modifier.padding(start = Spacing.m), verticalAlignment = Alignment.CenterVertically) {
+            Text(text, style = MaterialTheme.typography.bodySmall, maxLines = 3, modifier = Modifier.weight(1f).padding(vertical = 8.dp))
+            if (onClose != null) IconButton(onClose, Modifier.size(48.dp)) { Icon(FitIcons.Close, "Chiudi avviso", Modifier.size(18.dp)) }
+        }
+    }
+}
+
+/**
+ * One exercise of the session, laid out to fit one screen: name with previous/next arrows, the A/B picture (or the rest
+ * timer while resting) taking whatever height is left, today's target, last time, set chips and three actions. On very
+ * short screens (large system fonts) the same content scrolls instead, with a smaller picture.
+ */
+@Composable
+private fun ExercisePage(
+    pe: PlannedExercise, ex: Exercise, sets: List<SetLogEntity>, position: Int, count: Int,
+    prev: PrevPerf?, rec: Recommendation?, safety: SafetyAssessment?, paired: List<String>,
+    side: String, setNumber: Int, onSide: (String) -> Unit, rest: (@Composable () -> Unit)?,
+    onPrev: () -> Unit, onNext: () -> Unit, onHowTo: () -> Unit, onSwap: () -> Unit, onDetails: () -> Unit,
+    onEditSet: (SetLogEntity) -> Unit,
+) {
+    val mode = SetModes.mode(ex)
+    val unit = if (ex.isTimed) "s" else if (ex.unilateral) "rip. per lato" else "rip."
+    val work = sets.filter { !it.isWarmup }.sortedBy { it.completedAt }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val roomy = maxHeight >= 420.dp
+        val picture: @Composable (Modifier) -> Unit = { m ->
+            Box(m.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                if (rest != null) rest() else com.fitpilot.ai.ui.media.ExerciseFramesFlexible(ex.id, ex.nameIt, ex.pattern, onHowTo, Modifier.fillMaxSize())
+            }
+        }
+        Column(
+            Modifier.fillMaxSize().then(if (roomy) Modifier else Modifier.verticalScroll(rememberScrollState()))
+                .padding(horizontal = Spacing.l, vertical = Spacing.xs),
+            verticalArrangement = Arrangement.spacedBy(Spacing.s),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onPrev, enabled = position > 0, modifier = Modifier.size(48.dp)) { Icon(FitIcons.ChevronLeft, "Esercizio precedente") }
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(ex.nameIt, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, maxLines = 2,
+                        modifier = Modifier.semantics { heading() })
+                    Text(
+                        "Serie ${setNumber.coerceAtMost(maxOf(pe.sets, setNumber))} di ${pe.sets} · ${pe.repMin}–${pe.repMax} $unit" +
+                            if (ex.unilateral) (if (side == "R") " · destro" else " · sinistro") else "",
+                        style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                }
+                IconButton(onNext, enabled = position < count - 1, modifier = Modifier.size(48.dp)) { Icon(FitIcons.ChevronRight, "Esercizio successivo") }
+            }
+            if (safety != null && !safety.allows(ex)) Text("Sconsigliato oggi per le zone segnalate: valuta di sostituirlo.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+            if (paired.isNotEmpty()) Text("In superserie con: ${paired.joinToString()}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
+            if (roomy) picture(Modifier.weight(1f)) else picture(Modifier.height(if (rest != null) 150.dp else 140.dp))
+            rec?.takeIf { mode == SetMode.LOAD_REPS || mode == SetMode.ASSISTED_LOAD }?.let { r ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(FitIcons.Bolt, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.width(6.dp))
+                    Text("Oggi: " + (r.weightKg?.let { (if (mode == SetMode.ASSISTED_LOAD) "assistenza " else "") + fmtKg(it) + " × " } ?: "") +
+                        "${r.targetReps} · ${r.action.labelIt.lowercase()}", style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                }
+            }
+            val last = prev?.sets?.filter { !it.isWarmup }.orEmpty()
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(FitIcons.History, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    if (prev != null && last.isNotEmpty()) "Ultima volta (${fmtDay(prev.epochDay, "d MMM")}): " + last.joinToString(", ") { setText(it, mode) }
+                    else "Prima volta: scegli un carico che ti lasci 2–3 ripetizioni di margine.",
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2,
+                )
+            }
+            SetChips(pe, work, mode, onEditSet)
+            if (ex.unilateral) SegmentedChoice(listOf("Lato destro", "Lato sinistro"), if (side == "R") 0 else 1, { onSide(if (it == 0) "R" else "L") })
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                ActionTile(FitIcons.Book, "Come si esegue", onHowTo, Modifier.weight(1f), compact = true)
+                ActionTile(FitIcons.Swap, "Cambia esercizio", onSwap, Modifier.weight(1f), compact = true)
+                ActionTile(FitIcons.Info, "Dettagli", onDetails, Modifier.weight(1f), compact = true)
+            }
+        }
+    }
+}
+
+/** Planned sets as chips: done (with what was logged, tap to correct or delete), the next one, and the remaining ones. */
+@Composable
+private fun SetChips(pe: PlannedExercise, work: List<SetLogEntity>, mode: SetMode, onEditSet: (SetLogEntity) -> Unit) {
+    val rows = maxOf(pe.sets, work.size + 1)
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+        items(rows) { i ->
+            val set = work.getOrNull(i)
+            val isNext = i == work.size
+            val label = set?.let { setText(it, mode) } ?: if (isNext) "adesso" else "${pe.repMin}–${pe.repMax}"
+            Surface(
+                onClick = { set?.let(onEditSet) }, enabled = set != null, shape = RoundedCornerShape(14.dp),
+                color = when { set != null -> MaterialTheme.colorScheme.recoveryContainer; isNext -> MaterialTheme.colorScheme.surface; else -> MaterialTheme.colorScheme.surfaceContainerHigh },
+                contentColor = if (set != null) MaterialTheme.colorScheme.onRecoveryContainer else MaterialTheme.colorScheme.onSurface,
+                border = if (isNext) androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
+                modifier = Modifier.heightIn(min = 48.dp).semantics {
+                    contentDescription = "Serie ${i + 1}: " + (set?.let { setText(it, mode) + ", tocca per modificare o eliminare" } ?: if (isNext) "da fare adesso" else "prevista")
+                },
+            ) {
+                Column(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (set != null) { Icon(FitIcons.Check, null, Modifier.size(14.dp)); Spacer(Modifier.width(2.dp)) }
+                        Text("${i + 1}" + (set?.side?.takeIf { it.isNotEmpty() }?.let { if (it == "L") " sx" else " dx" } ?: ""), style = MaterialTheme.typography.labelSmall)
+                    }
+                    Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1,
+                        color = if (isNext) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Unspecified)
+                }
+            }
+        }
+    }
+}
+
+/** All exercises of the session with picture and progress; tap to jump to one. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ExerciseListSheet(
+    plan: List<PlannedExercise>, lib: com.fitpilot.engine.library.ExerciseLibrary, sets: List<SetLogEntity>, current: Int,
+    onDismiss: () -> Unit, onAdd: () -> Unit, onPick: (Int) -> Unit,
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        LazyColumn(Modifier.padding(horizontal = Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            item { Text("Esercizi della seduta", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = Spacing.s).semantics { heading() }) }
+            itemsIndexed(plan) { i, pe ->
+                val e = lib[pe.exerciseId]
+                val done = sets.count { it.exerciseId == pe.exerciseId && !it.isWarmup }
+                Surface(onClick = { onPick(i) }, shape = RoundedCornerShape(16.dp),
+                    color = if (i == current) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow) {
+                    Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        com.fitpilot.ai.ui.media.ExerciseThumb(pe.exerciseId, 56.dp, pattern = e?.pattern)
+                        Spacer(Modifier.width(Spacing.m))
+                        Column(Modifier.weight(1f)) {
+                            Text("${i + 1}. " + (e?.nameIt ?: pe.exerciseId), style = MaterialTheme.typography.titleSmall, maxLines = 2)
+                            Text("$done di ${pe.sets} serie · ${pe.repMin}–${pe.repMax}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        if (done >= pe.sets) Icon(FitIcons.CheckCircle, "Completato", tint = MaterialTheme.colorScheme.secondary)
+                    }
+                }
+            }
+            item {
+                OutlinedButton(onAdd, Modifier.fillMaxWidth().padding(top = Spacing.s).heightIn(min = 48.dp)) {
+                    Icon(FitIcons.Plus, null); Spacer(Modifier.width(6.dp)); Text("Aggiungi esercizio")
+                }
+            }
+            item { Spacer(Modifier.height(Spacing.xxl)) }
+        }
+    }
+}
+
+/** Secondary information kept off the main screen: warm-up, last time set by set, why this exercise and this load. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DetailsSheet(
+    pe: PlannedExercise, ex: Exercise, sets: List<SetLogEntity>, prev: PrevPerf?, rec: Recommendation?, gym: Gym?,
+    onDismiss: () -> Unit, onWarmup: (Double, Int) -> Unit, onOpenExercise: () -> Unit,
+) {
+    val mode = SetModes.mode(ex)
+    val inc = gym?.increments ?: LoadIncrements()
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        LazyColumn(Modifier.padding(horizontal = Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            item { Text(ex.nameIt, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() }) }
+            val warm = sets.count { it.isWarmup }
+            if (pe.warmupSets > 0 && mode == SetMode.LOAD_REPS && (rec?.weightKg ?: 0.0) > 0) {
+                val plan = LoadMath.warmup(rec!!.weightKg!!, ex.loadType, inc, rec.targetReps)
+                if (plan.isNotEmpty()) item {
+                    SectionCard(title = "Riscaldamento ($warm/${plan.size})") {
+                        plan.forEach { w ->
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("${w.label}: ${fmtKg(w.weight)} × ${w.reps}", Modifier.weight(1f))
+                                TextButton({ onWarmup(w.weight, w.reps) }, Modifier.heightIn(min = 48.dp)) { Text("Fatto") }
+                            }
+                        }
+                    }
+                }
+            }
+            val last = prev?.sets?.filter { !it.isWarmup }.orEmpty()
+            if (prev != null && last.isNotEmpty()) item {
+                SectionCard(title = "Ultima volta · ${fmtDay(prev.epochDay, "EEEE d MMMM")}") {
+                    last.forEachIndexed { i, set -> Text("Serie ${i + 1}: ${setText(set, mode)}", style = MaterialTheme.typography.bodyMedium) }
+                }
+            }
+            if (pe.rationale.isNotBlank()) item { SectionCard(title = "Perché questo esercizio") { Text(pe.rationale) } }
+            rec?.let { r -> item { SectionCard(title = "Come è stato scelto il carico") { Text(r.reason) } } }
+            item { Text("Recupero tra le serie: ${restText(pe.restSeconds)}", style = MaterialTheme.typography.bodyMedium) }
+            item {
+                OutlinedButton(onOpenExercise, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Icon(FitIcons.Book, null); Spacer(Modifier.width(6.dp)); Text("Scheda completa dell'esercizio")
+                }
+            }
+            item { Spacer(Modifier.height(Spacing.xxl)) }
+        }
+    }
 }

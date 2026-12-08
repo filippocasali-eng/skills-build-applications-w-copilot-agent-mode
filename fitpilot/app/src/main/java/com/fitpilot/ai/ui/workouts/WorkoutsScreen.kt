@@ -6,6 +6,10 @@ import com.fitpilot.ai.ui.go
 import com.fitpilot.ai.ui.back
 import com.fitpilot.ai.ui.backTo
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
@@ -47,6 +51,9 @@ fun WorkoutsScreen(nav: NavHostController) {
         program?.let { c.db.programs().observeTemplates(it.id) } ?: flowOf(emptyList())
     }.collectAsState(initial = emptyList())
     val activeSession by remember(pid) { c.db.workouts().observeActive(pid) }.collectAsState(initial = null)
+    val goal by produceState<com.fitpilot.engine.model.Goal?>(null, pid, program?.id) {
+        value = c.repo.loadBundle(pid)?.profile?.goals?.minByOrNull { it.priority }?.goal
+    }
 
     var showNewRoutine by remember { mutableStateOf(false) }
     var deleteTarget by remember { mutableStateOf<ProgramEntity?>(null) }
@@ -77,66 +84,35 @@ fun WorkoutsScreen(nav: NavHostController) {
         ) {
             activeSession?.let { s ->
                 item {
-                    SectionCard(title = "Allenamento in corso", onClick = { nav.go(Routes.ACTIVE_WORKOUT) { launchSingleTop = true } }) {
-                        Text("${s.templateName} – tocca per riprendere.")
+                    Surface(onClick = { nav.go(Routes.ACTIVE_WORKOUT) { launchSingleTop = true } }, color = MaterialTheme.colorScheme.primaryContainer,
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)) {
+                        Row(Modifier.fillMaxWidth().padding(Spacing.m), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(FitIcons.Play, null); Spacer(Modifier.width(Spacing.s))
+                            Text("Allenamento in corso: ${s.templateName}", Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+                            Icon(FitIcons.ChevronRight, null)
+                        }
                     }
                 }
             }
 
-            // Active program
             item {
                 when {
                     programState == null -> LoadingBox()
-                    program == null -> SectionCard(title = "Programma") {
-                        EmptyState(
-                            title = "Nessun programma attivo",
-                            message = "Genera un programma personalizzato in base al tuo profilo per avere un calendario e le progressioni.",
-                            actionLabel = "Vai al programma", onAction = { nav.go(Routes.PROGRAM) },
-                        )
-                    }
-                    else -> ProgramCard(c.repo.weekPlans(program), program, today, onClick = { nav.go(Routes.PROGRAM) })
-                }
-            }
-
-            // This week
-            if (program != null) {
-                item {
-                    val monday = mondayOf(today)
-                    val week = scheduled.filter { it.epochDay in monday..(monday + 6) }
-                    SectionCard(title = "Questa settimana", onClick = { nav.go(Routes.CALENDAR) }) {
-                        if (week.isEmpty()) Text(scheduled.filter { it.epochDay > monday + 6 }.minByOrNull { it.epochDay }?.let { "Nessuna seduta questa settimana: il programma riprende ${fmtDay(it.epochDay)}." }
-                            ?: "Nessuna seduta questa settimana.", style = MaterialTheme.typography.bodyMedium)
-                        week.forEach { s ->
-                            val tName = templates.firstOrNull { it.dayIndex == s.templateIndex }?.name ?: "Seduta"
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                Text(fmtDay(s.epochDay) + (if (s.epochDay == today) " (oggi)" else ""), modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                                Text("$tName · ${statusText(s.status)}", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-                            }
-                        }
-                        Text("Tocca per aprire il calendario.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                    program == null -> PlanHero(null, null, null, emptyList(), emptyList(), today,
+                        onNewPlan = { nav.go(Routes.PLAN_WIZARD) }, onDetails = {}, onCalendar = {})
+                    else -> PlanHero(program, goal, currentWeek(program, today), c.repo.weekPlans(program), scheduled, today,
+                        onNewPlan = { nav.go(Routes.PLAN_WIZARD) }, onDetails = { nav.go(Routes.PROGRAM) }, onCalendar = { nav.go(Routes.CALENDAR) })
                 }
             }
 
             item {
-                OutlinedButton(
-                    onClick = { startSession("Allenamento libero", emptyList()) },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-                ) {
-                    Icon(com.fitpilot.ai.ui.theme.FitIcons.Play, contentDescription = null)
-                    Spacer(Modifier.width(Spacing.s))
-                    Text("Avvia allenamento libero")
-                }
-            }
-
-            item {
-                ShortcutGrid(listOfNotNull<Triple<androidx.compose.ui.graphics.vector.ImageVector, String, () -> Unit>>(
+                ShortcutGrid(listOf<Triple<androidx.compose.ui.graphics.vector.ImageVector, String, () -> Unit>>(
+                    Triple(FitIcons.Play, "Allenamento libero") { startSession("Allenamento libero", emptyList()) },
                     Triple(FitIcons.Calendar, "Calendario") { nav.go(Routes.CALENDAR) },
                     Triple(com.fitpilot.ai.ui.theme.FitIcons.History, "Storico") { nav.go(Routes.HISTORY) },
                     Triple(FitIcons.Book, "Libreria esercizi") { nav.go(Routes.library()) },
-                    if (program != null) Triple(FitIcons.Info, "Programma") { nav.go(Routes.PROGRAM) } else null,
-                    if (program != null) Triple(FitIcons.Edit, "Giorni e obiettivi") { nav.go(Routes.PROFILE_EDIT) } else null,
-                    if (program != null) Triple(FitIcons.Dumbbell, "Attrezzatura") { nav.go(Routes.GYMS) } else null,
+                    Triple(FitIcons.Info, "Programma") { nav.go(Routes.PROGRAM) },
+                    Triple(FitIcons.Dumbbell, "Attrezzatura") { nav.go(Routes.GYMS) },
                 ))
             }
 
@@ -237,5 +213,58 @@ private fun ProgramCard(plans: List<com.fitpilot.engine.model.WeekPlan>, p: Prog
             if (plan?.phase == WeekPhase.DELOAD) InfoBanner("Settimana di scarico: volume e intensità ridotti per favorire il recupero.")
         }
         Text("Tocca per dettagli, motivazioni e rigenerazione.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+
+/**
+ * The plan at a glance: goal, week and phase, the seven days of this week (planned, done, today) and the two actions
+ * that matter: a new plan by goal, or the details of this one. With no plan it invites to create one.
+ */
+@Composable
+private fun PlanHero(
+    p: ProgramEntity?, goal: com.fitpilot.engine.model.Goal?, week: Int?, plans: List<com.fitpilot.engine.model.WeekPlan>,
+    scheduled: List<com.fitpilot.ai.data.db.ScheduledSessionEntity>, today: Long,
+    onNewPlan: () -> Unit, onDetails: () -> Unit, onCalendar: () -> Unit,
+) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp)) {
+        Column(Modifier.fillMaxWidth().padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            if (p == null) {
+                Text("Nessun piano attivo", style = MaterialTheme.typography.headlineSmall)
+                Text("Scegli il tuo obiettivo (forza, massa, dimagrimento, resistenza…) e il piano viene creato in automatico.",
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Button(onNewPlan, Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Icon(FitIcons.Plus, null); Spacer(Modifier.width(6.dp)); Text("Crea il tuo piano") }
+                return@Column
+            }
+            Text(goal?.labelIt ?: "Il tuo piano", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            Text(p.name, style = MaterialTheme.typography.titleLarge, maxLines = 2)
+            val phase = week?.let { w -> plans.firstOrNull { it.week == w }?.phase?.labelIt }
+            Text(if (week == null) "Piano concluso: creane uno nuovo per continuare a progredire." else "Settimana $week di ${p.weeks}" + (phase?.let { " · $it" } ?: "") + " · ${p.daysPerWeek} allenamenti",
+                style = MaterialTheme.typography.bodyMedium, color = if (week == null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
+            // This week: L M M G V S D with planned / done marks; tap opens the calendar.
+            val monday = mondayOf(today)
+            Row(Modifier.fillMaxWidth().clickable(onClickLabel = "Apri il calendario", onClick = onCalendar).padding(vertical = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween) {
+                listOf("L", "M", "M", "G", "V", "S", "D").forEachIndexed { i, d ->
+                    val day = monday + i
+                    val s = scheduled.firstOrNull { it.epochDay == day }
+                    val done = s?.status == "COMPLETED"
+                    val bg = when { done -> MaterialTheme.colorScheme.secondary; s != null -> MaterialTheme.colorScheme.primary; else -> MaterialTheme.colorScheme.surfaceContainerHighest }
+                    val fg = when { done -> MaterialTheme.colorScheme.onSecondary; s != null -> MaterialTheme.colorScheme.onPrimary; else -> MaterialTheme.colorScheme.onSurfaceVariant }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(Modifier.size(36.dp).clip(androidx.compose.foundation.shape.CircleShape).background(bg)
+                            .then(if (day == today) Modifier.border(2.dp, MaterialTheme.colorScheme.onSurface, androidx.compose.foundation.shape.CircleShape) else Modifier),
+                            contentAlignment = Alignment.Center) {
+                            if (done) Icon(FitIcons.Check, null, tint = fg, modifier = Modifier.size(18.dp))
+                            else Text(d, style = MaterialTheme.typography.labelLarge, color = fg)
+                        }
+                    }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                FilledTonalButton(onNewPlan, Modifier.weight(1f).heightIn(min = 48.dp)) { Icon(FitIcons.Plus, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Nuovo piano") }
+                OutlinedButton(onDetails, Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Dettagli") }
+            }
+        }
     }
 }

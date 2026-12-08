@@ -2,6 +2,7 @@ package com.fitpilot.ai
 
 import android.Manifest
 import android.util.Log
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -111,6 +112,18 @@ class UiTour {
             }
             go(Routes.TODAY)
         }
+        // "Nuovo piano": goal -> time -> plan generated automatically and shown with pictures.
+        runCatching {
+            go(Routes.PLAN_WIZARD); rule.waitText("Qual è il tuo obiettivo?", 20_000); shot("light_22_piano_obiettivo")
+            rule.clickTextNoScroll("Forza")
+            rule.clickTextNoScroll("Avanti"); rule.waitText("Quanto tempo hai?", 10_000); shot("light_23_piano_tempo")
+            rule.clickTextNoScroll("Crea il mio piano"); rule.waitText("Il tuo piano", 30_000)
+            rule.waitForIdle(); Thread.sleep(1000); shot("light_24_piano_creato")
+            val goal = runBlocking { c.repo.loadBundle(c.settings.current().activeProfileId)?.profile?.goals?.minByOrNull { it.priority }?.goal }
+            val prog = runBlocking { c.db.programs().active(c.settings.current().activeProfileId) }
+            Log.i(TAG, (if (goal == com.fitpilot.engine.model.Goal.STRENGTH && prog != null) "WIZARD PASS" else "WIZARD FAIL") + " | obiettivo=$goal programma=${prog?.name}")
+        }.onFailure { Log.e(TAG, "WIZARD FAIL", it) }
+        go(Routes.TODAY)
         // Gym mode last (it starts an ACTIVE session): light, after one logged set (rest timer), dark.
         runBlocking { c.settings.update { it.copy(themeMode = ThemeMode.LIGHT) } }
         runCatching {
@@ -126,6 +139,18 @@ class UiTour {
                 c.workouts.logSet(s.id, pe.exerciseId, 1, w, pe.repMax, rir = 2, restSeconds = pe.restSeconds)
             }
             rule.waitForIdle(); Thread.sleep(1500); shot("light_21_recupero")
+            // Moving between exercises: the arrow next to the name goes to the next exercise (swipe does the same).
+            runCatching {
+                val sid = runBlocking { c.workouts.active()!!.id }
+                val before = runBlocking { c.db.workouts().get(sid)?.currentIndex ?: 0 }
+                rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("Esercizio successivo"))[0].performClick()
+                rule.waitUntil(10_000) { runBlocking { c.db.workouts().get(sid)?.currentIndex } == before + 1 }
+                rule.waitForIdle(); Thread.sleep(800); shot("light_25_esercizio_successivo")
+                Log.i(TAG, "PAGER PASS | freccia: esercizio ${before + 1} -> ${before + 2}")
+                rule.onAllNodes(androidx.compose.ui.test.hasContentDescription("Elenco esercizi"))[0].performClick()
+                rule.waitText("Esercizi della seduta", 10_000); Thread.sleep(800); shot("light_26_elenco_esercizi")
+                Log.i(TAG, "PAGER PASS | elenco esercizi aperto")
+            }.onFailure { Log.e(TAG, "PAGER FAIL", it) }
             runBlocking { c.settings.update { it.copy(themeMode = ThemeMode.DARK) } }
             rule.waitForIdle(); Thread.sleep(1500); shot("dark_21_recupero")
         }.onFailure { Log.e(TAG, "gym tour", it) }
