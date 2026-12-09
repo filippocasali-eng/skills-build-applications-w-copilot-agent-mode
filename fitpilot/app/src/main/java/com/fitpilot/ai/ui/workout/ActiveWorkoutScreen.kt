@@ -259,7 +259,9 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
     }
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbar) },
+        // The "Serie registrata · Annulla" message is shown at the top (below the bar), not above the bottom panel:
+        // there it covered «Come si esegue / Sostituisci / Dettagli» for 10 s after every set, right when a busy
+        // machine is noticed.
         topBar = {
             Column(Modifier.background(MaterialTheme.colorScheme.background)) {
                 AppTopBar(if (plan.isNotEmpty()) "${index + 1} di ${plan.size}" else s.templateName, onBack = { nav.back() }) {
@@ -333,6 +335,7 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
             }
         },
     ) { padding ->
+        Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding())) {
             if (s.pausedAt != null) CompactNote("Allenamento in pausa: il tempo di pausa non viene conteggiato. Riprendi dal menu ⋮.")
             undoMsg?.let { m -> CompactNote(m) { undoMsg = null } }
@@ -368,6 +371,8 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
                     )
                 }
             }
+        }
+        SnackbarHost(snackbar, Modifier.align(Alignment.TopCenter).padding(top = padding.calculateTopPadding()))
         }
     }
 
