@@ -320,10 +320,16 @@ fun SegmentedChoice(options: List<String>, selected: Int, onSelect: (Int) -> Uni
 
 @Composable
 fun NumberField(label: String, value: String, onValue: (String) -> Unit, modifier: Modifier = Modifier, suffix: String? = null, isError: Boolean = false, decimal: Boolean = true) {
+    // Italian decimal comma and dot both accepted; the keyboard's "Fatto" key ends the editing (closes the keyboard).
+    val focus = androidx.compose.ui.platform.LocalFocusManager.current
     OutlinedTextField(
         value = value, onValueChange = { s -> onValue(s.filter { it.isDigit() || (decimal && (it == ',' || it == '.')) }.take(7)) },
         label = { Text(label) }, suffix = suffix?.let { { Text(it) } }, singleLine = true, isError = isError, modifier = modifier,
-        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = if (decimal) androidx.compose.ui.text.input.KeyboardType.Decimal else androidx.compose.ui.text.input.KeyboardType.Number),
+        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+            keyboardType = if (decimal) androidx.compose.ui.text.input.KeyboardType.Decimal else androidx.compose.ui.text.input.KeyboardType.Number,
+            imeAction = androidx.compose.ui.text.input.ImeAction.Done,
+        ),
+        keyboardActions = androidx.compose.foundation.text.KeyboardActions(onDone = { focus.clearFocus() }),
     )
 }
 

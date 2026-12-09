@@ -226,6 +226,12 @@ jobs:
             timeout 600 adb shell am instrument -w -e class com.fitpilot.ai.UsabilityMetricsTest com.fitpilot.ai.debug.test/androidx.test.runner.AndroidJUnitRunner > usability.txt 2>&1 || true
             adb logcat -d -s FitPilotE2E:* AndroidRuntime:E > usability-logcat.txt || true
             adb pull /sdcard/Android/data/com.fitpilot.ai.debug/files/screens screens/usability || true
+            # 1.6.0 delivery path: resume, exact load with keyboard, save, double tap, undo, edit, swap, screen lock, summary.
+            adb shell pm clear com.fitpilot.ai.debug || true
+            adb logcat -c || true
+            timeout 600 adb shell am instrument -w -e class com.fitpilot.ai.VerticalPathTest com.fitpilot.ai.debug.test/androidx.test.runner.AndroidJUnitRunner > path.txt 2>&1 || true
+            adb logcat -d -s FitPilotE2E:* FitPilot:* AndroidRuntime:E > path-logcat.txt || true
+            adb pull /sdcard/Android/data/com.fitpilot.ai.debug/files/screens screens/path || true
             adb install -r release-ci-signed.apk > smoke.txt 2>&1 || true
             adb shell am start -W -n com.fitpilot.ai/.MainActivity >> smoke.txt 2>&1 || true
             sleep 8
@@ -245,9 +251,10 @@ jobs:
           grep -h "ROBUST\|PROCESS_DEATH" upgrade-logcat.txt robust-logcat.txt 2>/dev/null | sed 's/.*FitPilotE2E: //' || true
           tail -30 robust.txt 2>/dev/null || true
           grep -h "FONTSCALE" fontscale-logcat.txt 2>/dev/null | sed 's/.*FitPilotE2E: //' || true
+          grep -h "PATH" path-logcat.txt 2>/dev/null | sed 's/.*FitPilotE2E: //' || true
           cat startup.txt 2>/dev/null || true
           grep -h -E 'AndroidRuntime|Caused by|FitPilotE2E' e2e-logcat.txt 2>/dev/null | head -60 || true
-          mkdir -p out && cp smoke.txt tour.txt e2e-logcat.txt tour-logcat.txt usability.txt usability-logcat.txt startup.txt upgrade.txt upgrade-logcat.txt robust.txt robust-logcat.txt fontscale.txt fontscale-logcat.txt out/ 2>/dev/null || true
+          mkdir -p out && cp smoke.txt tour.txt e2e-logcat.txt tour-logcat.txt usability.txt usability-logcat.txt startup.txt upgrade.txt upgrade-logcat.txt robust.txt robust-logcat.txt fontscale.txt fontscale-logcat.txt path.txt path-logcat.txt out/ 2>/dev/null || true
           (cd screens && zip -qr ../out/screenshots.zip . ) 2>/dev/null || true
           (zip -qr out/e2e-reports.zip app/build/reports/androidTests app/build/outputs/androidTest-results) 2>/dev/null || true
       - uses: actions/upload-artifact@v4

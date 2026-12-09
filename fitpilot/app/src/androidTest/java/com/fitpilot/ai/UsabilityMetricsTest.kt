@@ -165,17 +165,17 @@ class UsabilityMetricsTest {
         val startVisible = visibleNow(start)
         check("Avvio allenamento da Oggi (visibile senza scorrere: $startVisible)", if (startVisible) 1 else 2, 1)
         rule.onAllNodes(start)[0].performClick()
-        rule.waitText("Serie completata", 30_000)
+        rule.waitText("Salva serie", 30_000)
         auditTargets("Modalità palestra")
 
         // 2. Log a set with prefilled values: 1 tap on a button that is already on screen.
         val sid = runBlocking { c.workouts.active()!!.id }
         val before = runBlocking { c.db.workouts().sets(sid).size }
         val t0 = System.currentTimeMillis()
-        rule.waitEnabled("Serie completata")
-        line("INFO | pulsante Serie completata attivo (prestazioni e consigli caricati) dopo ${System.currentTimeMillis() - t0} ms dall'apertura")
-        val logVisible = visibleNow(hasText("Serie completata"))
-        rule.onAllNodes(hasText("Serie completata"))[0].performClick()
+        rule.waitEnabled("Salva serie")
+        line("INFO | pulsante Salva serie attivo (prestazioni e consigli caricati) dopo ${System.currentTimeMillis() - t0} ms dall'apertura")
+        val logVisible = visibleNow(hasText("Salva serie"))
+        rule.onAllNodes(hasText("Salva serie"))[0].performClick()
         rule.waitUntil(10_000) { runBlocking { c.db.workouts().sets(sid).size } == before + 1 }
         val set = runBlocking { c.db.workouts().sets(sid).maxBy { it.completedAt } }
         val prefilled = set.reps != null || set.durationSec != null
@@ -188,7 +188,7 @@ class UsabilityMetricsTest {
         auditTargets("Recupero")
 
         // 4. Swap an exercise in gym mode: a visible button -> 1 tap.
-        check("Cambia esercizio in palestra (pulsante visibile)", if (visibleNow(hasText("Cambia esercizio"))) 1 else 2, 1)
+        check("Sostituisci in palestra (pulsante visibile)", if (visibleNow(hasText("Sostituisci"))) 1 else 2, 1)
 
         // Finish this session through the data layer (the summary is covered by EndToEndTest), then start a new one.
         runBlocking { c.workouts.finish(sid, 7, "", SafetyAssessment.CLEAR) }
@@ -196,7 +196,7 @@ class UsabilityMetricsTest {
         // Same exercises again (what a user repeating the routine sees), opened like "resume session".
         runBlocking { startPlannedWorkout(ctx, pid, plan) }
         go(Routes.ACTIVE_WORKOUT)
-        rule.waitText("Serie completata", 30_000)
+        rule.waitText("Salva serie", 30_000)
 
         // 5. Previous performance in gym mode: shown without any tap (<= 1 tap target).
         val prevShown = runCatching { rule.waitUntil(10_000) { rule.onAllNodes(hasText("Ultima volta (", substring = true)).fetchSemanticsNodes().isNotEmpty() } }.isSuccess

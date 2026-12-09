@@ -40,6 +40,10 @@ private class SummaryData(
     val muscles: Map<Muscle, Double>, val previousVolume: Double?, val records: List<PersonalRecordEntity>, val recs: List<RecommendationEntity>,
     /** Per exercise: name id, number of work sets, best set (heaviest, then most reps). */
     val perExercise: List<Triple<String, Int, com.fitpilot.engine.model.SetRecord?>> = emptyList(),
+    /** Per exercise: comparison with the best set of the last earlier session that had it (null when not comparable). */
+    val comparison: Map<String, String> = emptyMap(),
+    /** True when this is the first completed session of the profile. */
+    val first: Boolean = false,
 )
 
 /** Built entirely from the database, so it also works after process death. */
@@ -57,11 +61,22 @@ fun WorkoutSummaryScreen(nav: NavHostController, sessionId: Long) {
         val work = sets.filter { !it.isWarmup }
         val prev = c.db.workouts().completed(pid).filter { it.templateName == s.templateName && it.id != s.id && it.startedAt < s.startedAt }.maxByOrNull { it.startedAt }
         val prevVol = prev?.let { p -> c.db.workouts().sets(p.id).map { it.toRecord() }.sumOf { AnalyticsEngine.setVolume(it, lib) } }
+        val best = { l: List<com.fitpilot.engine.model.SetRecord> -> l.maxWithOrNull(compareBy({ it.weightKg ?: 0.0 }, { it.reps ?: 0 })) }
+        // Same exercise only (never a variant), from the most recent earlier completed session that contains it.
+        val earlier = c.db.workouts().allCompletedSets(pid).filter { it.sessionId != s.id && it.completedAt < s.startedAt && !it.isWarmup }
+        val comparison = work.groupBy { it.exerciseId }.mapNotNull { (id, l) ->
+            val last = earlier.filter { it.exerciseId == id }.maxByOrNull { it.completedAt } ?: return@mapNotNull null
+            val prevBest = best(earlier.filter { it.sessionId == last.sessionId && it.exerciseId == id }.map { it.toRecord() }) ?: return@mapNotNull null
+            val today = best(l) ?: return@mapNotNull null
+            com.fitpilot.ai.data.Insights.compareBest(prevBest.weightKg, prevBest.reps, today.weightKg, today.reps)?.let { id to it }
+        }.toMap()
+        val firstSession = c.db.workouts().completed(pid).none { it.id != s.id && it.startedAt < s.startedAt }
         value = SummaryData(
             s.templateName, c.workouts.elapsedMs(s, s.endedAt ?: c.repo.now()) / 60_000, work.map { it.exerciseId }.distinct().size, work.size,
             sets.sumOf { AnalyticsEngine.setVolume(it, lib) }, s.sessionRpe, AnalyticsEngine.setsPerMuscle(sets, lib), prevVol,
             c.db.tracking().recordsForSession(sessionId), c.db.tracking().recommendations(pid).filter { it.sessionId == sessionId },
             work.groupBy { it.exerciseId }.map { (id, l) -> Triple(id, l.size, l.maxWithOrNull(compareBy({ it.weightKg ?: 0.0 }, { it.reps ?: 0 }))) },
+            comparison, firstSession,
         )
     }
     val haptics = rememberHaptics()
@@ -95,13 +110,14 @@ fun WorkoutSummaryScreen(nav: NavHostController, sessionId: Long) {
         ) {
             item {
                 Column(Modifier.fillMaxWidth().padding(vertical = Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                    Text("Allenamento completato", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
+                    // States what happened, with real data only: saved, first session, or nothing logged.
+                    val title = when { d.sets == 0 -> "Seduta chiusa senza serie"; d.first -> "Prima seduta registrata"; else -> "Allenamento salvato" }
+                    Text(title, style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
                     Text(d.name, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    d.previousVolume?.takeIf { it > 0 }?.let { pv ->
-                        val diff = (d.volume - pv) / pv * 100
-                        Text((if (diff >= 0) "+" else "−") + fmtNum(kotlin.math.abs(diff), 0) + "% di volume rispetto all'ultima volta",
-                            style = MaterialTheme.typography.titleMedium, color = if (diff >= 0) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                    if (d.sets == 0) Text("Nessuna serie confermata: non entra nei progressi.", style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    else if (d.first) Text("Da qui in poi vedrai il confronto con l'ultima volta per ogni esercizio.", style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (d.records.isNotEmpty()) Pill("${d.records.size} " + if (d.records.size == 1) "nuovo record" else "nuovi record", icon = FitIcons.Trophy,
                         container = MaterialTheme.colorScheme.tertiaryContainer, content = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.padding(top = Spacing.xs))
                 }
@@ -126,7 +142,8 @@ fun WorkoutSummaryScreen(nav: NavHostController, sessionId: Long) {
                         Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(lib[id]?.nameIt ?: id, style = MaterialTheme.typography.bodyLarge, maxLines = 2)
-                                Text("$n ${if (n == 1) "serie" else "serie"}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("$n serie" + (d.comparison[id]?.let { " · $it" } ?: ""), style = MaterialTheme.typography.bodySmall,
+                                    color = if (d.comparison[id] != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             best?.let { b ->
                                 Text(listOfNotNull(b.weightKg?.takeIf { it > 0 }?.let { fmtKg(it) }, b.reps?.let { "× $it" }, b.durationSec?.let { "$it s" }).joinToString(" "),
@@ -135,7 +152,9 @@ fun WorkoutSummaryScreen(nav: NavHostController, sessionId: Long) {
                         }
                         if (i < d.perExercise.size - 1) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     }
-                    Text("A destra la serie migliore di ogni esercizio.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("A destra la serie migliore di oggi; il confronto è con la serie migliore dell'ultima volta sullo stesso esercizio.",
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    TextButton({ nav.go(com.fitpilot.ai.ui.Routes.HISTORY) }, Modifier.heightIn(min = 48.dp)) { Text("Apri lo storico") }
                 }
             }
             item {

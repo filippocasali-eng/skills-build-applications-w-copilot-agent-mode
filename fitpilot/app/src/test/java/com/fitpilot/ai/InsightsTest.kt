@@ -99,4 +99,13 @@ class InsightsTest {
         assertNull(Insights.platesText(15.0, inc))
         assertTrue(Insights.platesText(21.0, inc)!!.startsWith("≈ "))
     }
+
+    @Test fun bestSetComparisonOnlyWhenComparable() {
+        assertEquals("Stesso carico, 2 ripetizioni in più", Insights.compareBest(40.0, 8, 40.0, 10))
+        assertEquals("+2,5 kg, stesse ripetizioni", Insights.compareBest(40.0, 8, 42.5, 8))
+        assertEquals("−5 kg, 1 ripetizione in meno", Insights.compareBest(45.0, 8, 40.0, 7))
+        assertEquals("3 ripetizioni in più", Insights.compareBest(null, 10, null, 13))
+        assertNull("load vs bodyweight is not comparable", Insights.compareBest(null, 10, 20.0, 10))
+        assertNull("no reps, no comparison", Insights.compareBest(40.0, null, 40.0, 8))
+    }
 }

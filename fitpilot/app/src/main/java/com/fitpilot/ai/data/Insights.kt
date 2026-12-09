@@ -117,6 +117,25 @@ object Insights {
         return approx + "Per lato: " + p.perSide.joinToString(" + ") { kg(it) } + " (bilanciere ${kg(inc.barbellBarKg)} kg)"
     }
 
+    /**
+     * Readable comparison of today's best set with the best set of the same exercise last time, e.g.
+     * "Stesso carico, 2 ripetizioni in più". Only when both sets are comparable (same exercise, both with load and reps,
+     * or both bodyweight reps): otherwise null, never an invented comparison or a percentage.
+     */
+    fun compareBest(prevKg: Double?, prevReps: Int?, kgToday: Double?, repsToday: Int?): String? {
+        if (prevReps == null || repsToday == null) return null
+        val loaded = (prevKg ?: 0.0) > 0 && (kgToday ?: 0.0) > 0
+        val bodyweight = (prevKg ?: 0.0) <= 0 && (kgToday ?: 0.0) <= 0
+        if (!loaded && !bodyweight) return null
+        val dr = repsToday - prevReps
+        val reps = when { dr == 0 -> "stesse ripetizioni"; dr > 0 -> "$dr ${if (dr == 1) "ripetizione" else "ripetizioni"} in più"
+            else -> "${-dr} ${if (dr == -1) "ripetizione" else "ripetizioni"} in meno" }
+        if (bodyweight) return reps.replaceFirstChar { it.uppercase() }
+        val dk = kgToday!! - prevKg!!
+        val load = when { kotlin.math.abs(dk) < 0.01 -> "Stesso carico"; dk > 0 -> "+${kg(dk)} kg"; else -> "−${kg(-dk)} kg" }
+        return "$load, $reps"
+    }
+
     private fun kg(v: Double): String =
         if (v % 1.0 == 0.0) v.toLong().toString() else String.format(Locale.ITALY, "%.2f", v).trimEnd('0').trimEnd(',')
 }

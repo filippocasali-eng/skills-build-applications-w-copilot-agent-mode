@@ -46,12 +46,12 @@ class EndToEndTest {
         }
         rule.clickTextNoScroll("Inizia allenamento")
         Log.i(TAG, "start clicked")
-        rule.waitText("Serie completata", 30_000)
+        rule.waitText("Salva serie", 30_000)
         Log.i(TAG, "gym mode open")
-        rule.clickText("Serie completata")
+        rule.clickText("Salva serie")
         rule.waitText("Recupero", 10_000)
         rule.clickTextNoScroll("Salta")
-        rule.clickText("Serie completata")
+        rule.clickText("Salva serie")
         Log.i(TAG, "sets logged")
         rule.clickTextNoScroll("Termina")
         rule.clickTextNoScroll("Termina e salva")
@@ -66,9 +66,9 @@ class EndToEndTest {
         }
         // Process-death style recovery: an ACTIVE session is restored from the database.
         rule.clickText("Inizia allenamento")
-        rule.waitText("Serie completata", 20_000)
+        rule.waitText("Salva serie", 20_000)
         rule.activityRule.scenario.recreate()
-        rule.waitText("Serie completata", 20_000)
+        rule.waitText("Salva serie", 20_000)
         Log.i(TAG, "session recovery ok")
     }
 }

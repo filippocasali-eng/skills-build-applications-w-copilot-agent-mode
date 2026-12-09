@@ -99,7 +99,7 @@ class WorkoutService : Service() {
                 b.setContentText("Recupero in corso").setWhen(restEnd).setShowWhen(true).setUsesChronometer(true)
                 if (Build.VERSION.SDK_INT >= 24) b.setChronometerCountDown(true)
                 b.addAction(0, "−15 s", action(WorkoutActionReceiver.ACTION_REST_MINUS, s.id, 2))
-                b.addAction(0, "+30 s", action(WorkoutActionReceiver.ACTION_REST_PLUS, s.id, 3))
+                b.addAction(0, "+15 s", action(WorkoutActionReceiver.ACTION_REST_PLUS, s.id, 3))
                 b.addAction(0, "Salta", action(WorkoutActionReceiver.ACTION_REST_SKIP, s.id, 4))
             }
             else -> {

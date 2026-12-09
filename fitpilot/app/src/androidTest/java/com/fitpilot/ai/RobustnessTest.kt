@@ -50,10 +50,10 @@ class RobustnessTest {
         runCatching {
             InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("input keyevent 4").close()
         }
-        rule.waitText("Serie completata", 30_000)
+        rule.waitText("Salva serie", 30_000)
         val sid = runBlocking { c.workouts.active()!!.id }
-        rule.waitEnabled("Serie completata")
-        rule.onAllNodes(hasText("Serie completata"))[0].performClick()
+        rule.waitEnabled("Salva serie")
+        rule.onAllNodes(hasText("Salva serie"))[0].performClick()
         rule.waitUntil(10_000) { runBlocking { c.db.workouts().sets(sid).size } == 1 }
         val restStarted = runCatching { rule.waitUntil(5_000) { runBlocking { c.workouts.active()?.restEndsAt } != null } }.isSuccess
         assertTrue("rest timer starts without notifications", restStarted)
@@ -104,7 +104,7 @@ class ProcessDeathSetup {
         rule.completeOnboarding()
         rule.clickTextNoScroll("Inizia allenamento")
         runCatching { InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("input keyevent 4").close() }
-        rule.waitText("Serie completata", 30_000)
+        rule.waitText("Salva serie", 30_000)
         runBlocking {
             val s = c.workouts.active()!!
             val pe = c.workouts.plan(s).first()
@@ -126,13 +126,14 @@ class ProcessDeathVerify {
         assertNotNull("active session restored after process death", s)
         assertEquals(2, runBlocking { c.db.workouts().sets(s!!.id).size })
         assertTrue("rest end time kept", (s!!.restEndsAt ?: 0) > System.currentTimeMillis())
-        rule.waitText("Riprendi allenamento", 20_000)
+        // Today names the exercise to resume ("Riprendi · <esercizio>") and one tap reopens the session.
+        rule.waitText("Riprendi ·", 20_000)
         screenshot("robust/process_death_oggi")
-        rule.clickTextNoScroll("Riprendi allenamento")
+        rule.clickTextNoScroll("Riprendi ·", substring = true)
         rule.waitText("Recupero", 20_000)
-        rule.onAllNodes(hasText("Serie completata"))[0].assertIsDisplayed()
+        rule.onAllNodes(hasText("Salva serie"))[0].assertIsDisplayed()
         screenshot("robust/process_death_ripresa")
-        Log.i(TAG, "ROBUST PASS | sessione, serie e recupero intatti dopo la chiusura forzata del processo")
+        Log.i(TAG, "ROBUST PASS | sessione, serie e recupero intatti dopo la chiusura forzata del processo; ripresa da Oggi con 1 tocco")
     }
 }
 

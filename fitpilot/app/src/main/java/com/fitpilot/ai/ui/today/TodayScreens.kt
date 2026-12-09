@@ -113,6 +113,15 @@ fun TodayScreen(nav: NavHostController) {
     val schedule by produceState(emptyList<ScheduledSessionEntity>(), program, completed?.size) { value = program?.let { c.db.programs().scheduled(it.id) }.orEmpty() }
     var starting by remember { mutableStateOf(false) }
     var showExercises by remember { mutableStateOf(false) }
+    // Open session: the exercise to resume and how many work sets are saved, so "Riprendi" says exactly where you are.
+    val resume by produceState<Pair<String?, String>?>(null, active?.id, active?.currentIndex, active?.restEndsAt) {
+        value = active?.let { s ->
+            val pl = c.workouts.plan(s)
+            val name = pl.getOrNull(s.currentIndex)?.exerciseId?.let { c.repo.library.value[it]?.nameIt }
+            val done = c.db.workouts().sets(s.id).count { !it.isWarmup }
+            name to "$done di ${pl.sumOf { it.sets }} serie salvate"
+        }
+    }
     val doneToday = completed?.firstOrNull()?.takeIf {
         java.time.Instant.ofEpochMilli(it.startedAt).atZone(c.repo.zone()).toLocalDate().toEpochDay() == today
     }
@@ -161,7 +170,8 @@ fun TodayScreen(nav: NavHostController) {
             }
             val a = active
             if (a != null) {
-                item { ResumeCard(a.templateName, java.time.Instant.ofEpochMilli(a.startedAt).atZone(c.repo.zone()).toLocalTime().withNano(0).withSecond(0).toString()) { nav.go(Routes.ACTIVE_WORKOUT) } }
+                item { ResumeCard(a.templateName, java.time.Instant.ofEpochMilli(a.startedAt).atZone(c.repo.zone()).toLocalTime().withNano(0).withSecond(0).toString(),
+                    resume?.first, resume?.second) { nav.go(Routes.ACTIVE_WORKOUT) } }
             }
             when (val r = plan) {
                 null -> item { LoadingBox("Preparo l'allenamento di oggi…") }
@@ -209,16 +219,19 @@ fun TodayScreen(nav: NavHostController) {
 }
 
 @Composable
-private fun ResumeCard(name: String, startedAt: String, onResume: () -> Unit) {
+private fun ResumeCard(name: String, startedAt: String, exercise: String?, progress: String?, onResume: () -> Unit) {
     val haptics = rememberHaptics()
     Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(28.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
             Text("Allenamento in corso", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
             Text(name, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
-            Text("Iniziato alle $startedAt. Le serie registrate sono salvate.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Iniziato alle $startedAt" + (progress?.let { " · $it" } ?: ". Le serie registrate sono salvate."),
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Button(onClick = { haptics.confirm(); onResume() }, shape = RoundedCornerShape(20.dp),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
-                Icon(FitIcons.Play, null); Spacer(Modifier.width(Spacing.s)); Text("Riprendi allenamento", style = MaterialTheme.typography.titleMedium)
+                Icon(FitIcons.Play, null); Spacer(Modifier.width(Spacing.s))
+                Text(exercise?.let { "Riprendi · $it" } ?: "Riprendi allenamento", style = MaterialTheme.typography.titleMedium, maxLines = 2,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
         }
     }

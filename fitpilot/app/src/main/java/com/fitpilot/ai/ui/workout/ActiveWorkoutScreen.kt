@@ -299,7 +299,8 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
         },
         bottomBar = {
             Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)) {
-                Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = Spacing.l, end = Spacing.l, top = Spacing.m, bottom = Spacing.s),
+                // imePadding: with the number keyboard open, the field being edited, its unit and "Salva serie" stay above it.
+                Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(start = Spacing.l, end = Spacing.l, top = Spacing.m, bottom = Spacing.s),
                     verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                     if (ex != null && input != null && current != null) {
                         LogPanel(ex, input, ctxData?.gym)
@@ -316,10 +317,10 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
                             enabled = ctxData != null && !logging,
                             shape = RoundedCornerShape(20.dp),
                             modifier = Modifier.fillMaxWidth().heightIn(min = GymTouch + 8.dp)
-                                .semantics { contentDescription = "Serie completata: registra la serie $setNumber e avvia il recupero" },
+                                .semantics { contentDescription = "Salva serie: registra la serie $setNumber e avvia il recupero" },
                         ) {
                             Icon(FitIcons.Check, null); Spacer(Modifier.width(Spacing.s))
-                            Text("Serie completata", style = MaterialTheme.typography.titleLarge)
+                            Text("Salva serie", style = MaterialTheme.typography.titleLarge)
                         }
                     }
                 }
@@ -698,8 +699,8 @@ private fun RestPanel(end: Long, total: Int, nowState: State<Long>, next: String
                 Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                     OutlinedButton({ adjust(-15) }, colors = outline, border = androidx.compose.foundation.BorderStroke(1.dp, on.copy(alpha = 0.5f)),
                         contentPadding = PaddingValues(horizontal = 10.dp), modifier = Modifier.heightIn(min = 48.dp)) { Text("−15 s") }
-                    OutlinedButton({ adjust(30) }, colors = outline, border = androidx.compose.foundation.BorderStroke(1.dp, on.copy(alpha = 0.5f)),
-                        contentPadding = PaddingValues(horizontal = 10.dp), modifier = Modifier.heightIn(min = 48.dp)) { Text("+30 s") }
+                    OutlinedButton({ adjust(15) }, colors = outline, border = androidx.compose.foundation.BorderStroke(1.dp, on.copy(alpha = 0.5f)),
+                        contentPadding = PaddingValues(horizontal = 10.dp), modifier = Modifier.heightIn(min = 48.dp)) { Text("+15 s") }
                 }
                 Button(skip, Modifier.fillMaxWidth().heightIn(min = 48.dp), colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary, contentColor = MaterialTheme.colorScheme.onSecondary)) { Text("Salta") }
             }
@@ -896,21 +897,6 @@ private fun ExercisePage(
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
             if (paired.isNotEmpty()) Text("In superserie con: ${paired.joinToString()}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
             if (roomy) picture(Modifier.weight(1f)) else picture(Modifier.height(if (rest != null) 150.dp else 140.dp))
-            rec?.takeIf { mode == SetMode.LOAD_REPS || mode == SetMode.ASSISTED_LOAD }?.let { r ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(FitIcons.Bolt, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.width(6.dp))
-                    Text("Oggi: " + (r.weightKg?.let { (if (mode == SetMode.ASSISTED_LOAD) "assistenza " else "") + fmtKg(it) + " × " } ?: "") +
-                        "${r.targetReps} · ${r.action.labelIt.lowercase()}", style = MaterialTheme.typography.bodyMedium, maxLines = 1)
-                }
-            }
-            plates?.let { t ->
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(FitIcons.Dumbbell, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.width(6.dp))
-                    Text(t, style = MaterialTheme.typography.bodyMedium, maxLines = 2, modifier = Modifier.semantics { contentDescription = "Dischi: $t" })
-                }
-            }
             val last = prev?.sets?.filter { !it.isWarmup }.orEmpty()
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(FitIcons.History, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -921,11 +907,26 @@ private fun ExercisePage(
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2,
                 )
             }
+            rec?.takeIf { mode == SetMode.LOAD_REPS || mode == SetMode.ASSISTED_LOAD }?.let { r ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(FitIcons.Bolt, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
+                    Spacer(Modifier.width(6.dp))
+                    Text("Proposta: " + (r.weightKg?.let { (if (mode == SetMode.ASSISTED_LOAD) "assistenza " else "") + fmtKg(it) + " × " } ?: "") +
+                        "${r.targetReps} · ${r.action.labelIt.lowercase()}", style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                }
+            }
+            plates?.let { t ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(FitIcons.Dumbbell, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.width(6.dp))
+                    Text(t, style = MaterialTheme.typography.bodyMedium, maxLines = 2, modifier = Modifier.semantics { contentDescription = "Dischi: $t" })
+                }
+            }
             SetChips(pe, work, mode, onEditSet)
             if (ex.unilateral) SegmentedChoice(listOf("Lato destro", "Lato sinistro"), if (side == "R") 0 else 1, { onSide(if (it == 0) "R" else "L") })
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                 ActionTile(FitIcons.Book, "Come si esegue", onHowTo, Modifier.weight(1f), compact = true)
-                ActionTile(FitIcons.Swap, "Cambia esercizio", onSwap, Modifier.weight(1f), compact = true)
+                ActionTile(FitIcons.Swap, "Sostituisci", onSwap, Modifier.weight(1f), compact = true)
                 ActionTile(FitIcons.Info, "Dettagli", onDetails, Modifier.weight(1f), compact = true)
             }
         }

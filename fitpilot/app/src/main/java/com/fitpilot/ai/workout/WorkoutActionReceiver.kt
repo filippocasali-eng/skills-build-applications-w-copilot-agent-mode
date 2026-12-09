@@ -18,7 +18,7 @@ class WorkoutActionReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 when (intent.action) {
-                    ACTION_REST_PLUS -> w.adjustRest(sid, 30)
+                    ACTION_REST_PLUS -> w.adjustRest(sid, 15)
                     ACTION_REST_MINUS -> w.adjustRest(sid, -15)
                     ACTION_REST_SKIP -> w.skipRest(sid)
                     ACTION_PAUSE -> w.pause(sid)
