@@ -157,12 +157,59 @@ fun TodayScreen(nav: NavHostController) {
         }
     }
 
+    val haptics = rememberHaptics()
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = { AppTopBar("Oggi", actions = { ProfileAvatarButton { nav.go(Routes.PROFILE) } }) },
+        // The one dominant action of each state sits at the bottom, in reach of the thumb on a tall display.
+        bottomBar = {
+            val a = active
+            val p = plan?.getOrNull()
+            if (a != null || p != null) Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.l, vertical = Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                    val big = Modifier.fillMaxWidth().heightIn(min = 64.dp)
+                    val shape = RoundedCornerShape(20.dp)
+                    when {
+                        a != null -> Button({ haptics.confirm(); nav.go(Routes.ACTIVE_WORKOUT) }, big, shape = shape) {
+                            Icon(FitIcons.Play, null); Spacer(Modifier.width(Spacing.s))
+                            Text(resume?.first?.let { "Riprendi · $it" } ?: "Riprendi allenamento", style = MaterialTheme.typography.titleMedium, maxLines = 2,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                        }
+                        p != null && !p.isToday && doneToday == null -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                            // Rest day: recovery is the suggested action; the full workout stays available next to it.
+                            Button({ haptics.confirm(); startMobility() }, Modifier.weight(1f).heightIn(min = 56.dp), enabled = !starting, shape = shape,
+                                contentPadding = PaddingValues(horizontal = Spacing.s)) {
+                                Icon(FitIcons.Heart, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Mobilità", style = MaterialTheme.typography.titleMedium, maxLines = 2)
+                            }
+                            OutlinedButton({ haptics.confirm(); start(p) }, Modifier.weight(1f).heightIn(min = 56.dp),
+                                enabled = !p.safety.blockAllTraining && p.exercises.isNotEmpty() && !starting, shape = shape, contentPadding = PaddingValues(horizontal = Spacing.s)) {
+                                Text("Inizia allenamento", style = MaterialTheme.typography.titleMedium, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                            }
+                        }
+                        p != null && doneToday != null -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                            // Session done: see the result first; another workout is still possible.
+                            Button({ haptics.confirm(); nav.go(Routes.workoutSummary(doneToday.id)) }, Modifier.weight(1f).heightIn(min = 56.dp), shape = shape,
+                                contentPadding = PaddingValues(horizontal = Spacing.s)) { Text("Vedi il risultato", style = MaterialTheme.typography.titleMedium, maxLines = 2) }
+                            OutlinedButton({ haptics.confirm(); start(p) }, Modifier.weight(1f).heightIn(min = 56.dp),
+                                enabled = !p.safety.blockAllTraining && p.exercises.isNotEmpty() && !starting, shape = shape, contentPadding = PaddingValues(horizontal = Spacing.s)) {
+                                Text("Inizia allenamento", style = MaterialTheme.typography.titleMedium, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                            }
+                        }
+                        p != null -> Button({ haptics.confirm(); start(p) }, big, enabled = !p.safety.blockAllTraining && p.exercises.isNotEmpty() && !starting, shape = shape,
+                            contentPadding = PaddingValues(horizontal = Spacing.xl)) {
+                            if (starting) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.5.dp, color = MaterialTheme.colorScheme.onPrimary)
+                            else Icon(FitIcons.Play, null)
+                            Spacer(Modifier.width(Spacing.s))
+                            Text("Inizia allenamento", style = MaterialTheme.typography.titleMedium)
+                        }
+                    }
+                }
+            }
+        },
     ) { padding ->
         LazyColumn(
-            contentPadding = PaddingValues(start = Spacing.l, end = Spacing.l, top = padding.calculateTopPadding() + Spacing.xs, bottom = Spacing.xxl),
+            // Bottom padding = action bar height, so the last row can scroll fully above it.
+            contentPadding = PaddingValues(start = Spacing.l, end = Spacing.l, top = padding.calculateTopPadding() + Spacing.xs, bottom = padding.calculateBottomPadding() + Spacing.l),
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
             item {
@@ -220,19 +267,13 @@ fun TodayScreen(nav: NavHostController) {
 
 @Composable
 private fun ResumeCard(name: String, startedAt: String, exercise: String?, progress: String?, onResume: () -> Unit) {
-    val haptics = rememberHaptics()
-    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(28.dp), modifier = Modifier.fillMaxWidth()) {
+    // Information only; the "Riprendi" action is in the bottom bar (the card is also tappable).
+    Surface(onClick = onResume, color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(28.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
-            Text("Allenamento in corso", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            Text("Allenamento in corso" + (exercise?.let { " · ora: $it" } ?: ""), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
             Text(name, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
             Text("Iniziato alle $startedAt" + (progress?.let { " · $it" } ?: ". Le serie registrate sono salvate."),
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Button(onClick = { haptics.confirm(); onResume() }, shape = RoundedCornerShape(20.dp),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)) {
-                Icon(FitIcons.Play, null); Spacer(Modifier.width(Spacing.s))
-                Text(exercise?.let { "Riprendi · $it" } ?: "Riprendi allenamento", style = MaterialTheme.typography.titleMedium, maxLines = 2,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-            }
         }
     }
 }
@@ -281,34 +322,6 @@ private fun NextStepCard(p: TodayPlan, firstEver: Boolean, doneToday: Boolean, c
                     style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (p.weekPlan?.phase == WeekPhase.DELOAD) Pill("Settimana di scarico: meno serie e carichi più leggeri", container = MaterialTheme.colorScheme.recoveryContainer, content = MaterialTheme.colorScheme.onRecoveryContainer)
-            Spacer(Modifier.height(Spacing.xs))
-            // Same label in every state (one tap from Today); on rest days and after today's session the button is secondary.
-            val label = "Inizia allenamento"
-            if (restDay && !doneToday) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                // Rest day: recovery is the suggested action; the full workout stays available next to it.
-                Button(
-                    onClick = { haptics.confirm(); onMobility() }, enabled = !starting, shape = RoundedCornerShape(20.dp),
-                    modifier = Modifier.weight(1f).heightIn(min = 56.dp), contentPadding = PaddingValues(horizontal = Spacing.s),
-                ) { Icon(FitIcons.Heart, null, Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)); Text("Mobilità", style = MaterialTheme.typography.titleMedium, maxLines = 2) }
-                OutlinedButton(
-                    onClick = { haptics.confirm(); onStart() }, enabled = canStart && !starting, shape = RoundedCornerShape(20.dp),
-                    modifier = Modifier.weight(1f).heightIn(min = 56.dp), contentPadding = PaddingValues(horizontal = Spacing.s),
-                ) { Text(label, style = MaterialTheme.typography.titleMedium, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
-            }
-            else if (doneToday) OutlinedButton(
-                onClick = { haptics.confirm(); onStart() }, enabled = canStart && !starting, shape = RoundedCornerShape(20.dp),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-            ) { Text(label, style = MaterialTheme.typography.titleMedium) }
-            else Button(
-                onClick = { haptics.confirm(); onStart() }, enabled = canStart && !starting,
-                shape = RoundedCornerShape(20.dp), contentPadding = PaddingValues(horizontal = Spacing.xl),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
-            ) {
-                if (starting) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.5.dp, color = MaterialTheme.colorScheme.onPrimary)
-                else Icon(FitIcons.Play, null)
-                Spacer(Modifier.width(Spacing.s))
-                Text(label, style = MaterialTheme.typography.titleMedium)
-            }
             // Wraps onto a second line with large fonts instead of breaking "Perché" inside the word.
             FlowRowCompat {
                 TextButton(onShowExercises, Modifier.heightIn(min = 48.dp)) {
