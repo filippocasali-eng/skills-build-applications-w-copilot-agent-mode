@@ -19,6 +19,10 @@
   - i flussi di sistema (scelta della cartella, permessi Health Connect, fotocamera per il codice a barre) non sono stati aperti nei test.
 - **Prezzo e metriche beta**: sono ipotesi da verificare (`1.6.0/BETA_CRITERI.md`).
 
+## Osservazioni aperte
+- **Sostituisci** con «Macchinario occupato» sullo squat con bilanciere propone per primi i pistol squat: corretti come movimento, ma troppo difficili per chi è alle prime armi. Scegli l'alternativa più adatta o usa la libreria.
+- Durante la seduta la riga «Proposta» non si aggiorna dopo la prima serie: resta il valore iniziale, mentre il campo tiene il carico appena usato.
+
 ## Da sapere
 - Gli APK **1.4.0 e 1.5.0** consegnati in precedenza contenevano il profilo personale precompilato: non condividerli. La 1.6.0 non lo contiene.
 - Nel test sull'emulatore la richiesta di sistema per le notifiche, che compare al primo allenamento, è stata accettata in anticipo. Sul telefono comparirà una volta: puoi rispondere come preferisci.

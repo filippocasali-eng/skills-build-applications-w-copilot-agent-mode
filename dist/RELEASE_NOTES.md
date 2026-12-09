@@ -25,7 +25,8 @@ Si installa sopra la 1.5.0 e le precedenti: stessa chiave, nessuna migrazione de
 - Il pulsante si chiama «Salva serie».
 - «Ultima volta» compare sopra la «Proposta» di oggi.
 - Toccando il numero si scrive il valore esatto con la virgola (42,5). Il tasto Fatto chiude la tastiera, e campo e pulsante restano sopra la tastiera.
-- Un doppio tocco salva una sola serie.
+- Un doppio tocco veloce salva **una sola** serie. Nelle versioni precedenti poteva salvarne due: il difetto è stato trovato dal test del percorso.
+- Il messaggio «Serie registrata · Annulla» ora compare in alto. Prima copriva per 10 secondi «Come si esegue», «Sostituisci» e «Dettagli».
 
 **Recupero**
 - Ci sono «−15 s», «+15 s» e «Salta», anche nella notifica.
