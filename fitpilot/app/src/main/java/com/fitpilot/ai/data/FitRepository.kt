@@ -33,7 +33,7 @@ import java.time.Clock
 import java.time.LocalDate
 import java.time.ZoneId
 
-/** Everything the onboarding collects. Defaults are generic; a private preset (never in git) may prefill it. */
+/** Everything the onboarding collects. Defaults are generic: the public build never ships personal data. */
 @Serializable
 data class ProfileDraft(
     val name: String = "",
@@ -106,10 +106,6 @@ class FitRepository(
     suspend fun reloadLibrary() {
         _library.value = ExerciseLibrary(db.exercises().all().mapNotNull { it.toDomain() })
     }
-
-    fun readPreset(): ProfileDraft? = runCatching {
-        context.assets.open("profile_preset.json").bufferedReader().use { AppJson.decodeFromString(ProfileDraft.serializer(), it.readText()) }
-    }.getOrNull()
 
     // ---------------------------------------------------------------- profiles
     suspend fun activeProfileId(): Long = settings.current().activeProfileId
@@ -208,7 +204,9 @@ class FitRepository(
         val b = loadBundle(pid) ?: return emptyList()
         val safety = safetyToday(pid, b.profile)
         val lib = library.value
-        return MOBILITY_IDS.mapNotNull { lib[it] }.filter { it.isAvailableWith(b.gym.equipment) && safety.allows(it) }.take(4)
+        // Same rules as the generator: equipment, safety (zones to protect) and the person's explicit exclusions.
+        return MOBILITY_IDS.mapNotNull { lib[it] }
+            .filter { it.isAvailableWith(b.gym.equipment) && safety.allows(it) && it.id !in b.profile.excludedExercises }.take(4)
             .mapIndexed { i, e ->
                 PlannedExercise(e.id, i, SlotRole.MOBILITY, sets = 2, repMin = if (e.isTimed) 30 else 6, repMax = if (e.isTimed) 45 else 10,
                     targetRir = 4, restSeconds = 15, rationale = "Giorno di riposo: movimento leggero per articolazioni e recupero, senza fatica.")

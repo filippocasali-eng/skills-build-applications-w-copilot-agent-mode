@@ -137,6 +137,49 @@ class DataLayerScenarioTest {
         val (bad, err) = nutrition.saveCustomFood("X", 100.0, 80.0, 80.0, 10.0, 0.0, 100.0)
         assertNull(bad); assertNotNull(err)
 
+        // Coach with a FAKE provider (synthetic key, no network): count every request the app would send.
+        run {
+            val sent = mutableListOf<String>()
+            com.fitpilot.ai.features.coach.GenerativeClient.transport = { url, _, body ->
+                sent += body
+                if (url.contains("timeout")) throw java.net.SocketTimeoutException()
+                200 to """{"content":[{"type":"text","text":"Risposta del provider finto."}],"stop_reason":"end_turn"}"""
+            }
+            try {
+                val coach = com.fitpilot.ai.features.coach.CoachService(repo, workouts, nutrition, SecretStore(ctx), settings,
+                    apiKey = { "chiave-finta-di-test" })
+                // 1. Provider chosen but no consent: zero requests, local answer.
+                settings.update { it.copy(coachProvider = CoachProvider.ANTHROPIC, coachConsent = false) }
+                assertEquals("LOCAL", coach.ask(pid, "Come sto andando?", useGenerative = true).source)
+                assertEquals("no request before consent", 0, sent.size)
+                // 2. Consent given: exactly one request, without name, age, height or Health Connect data.
+                settings.update { it.copy(coachConsent = true) }
+                val t = coach.ask(pid, "Come sto andando?", useGenerative = true)
+                assertEquals("ANTHROPIC", t.source)
+                assertEquals(1, sent.size)
+                val body = sent.single()
+                assertFalse("payload must not contain the profile name", Regex("Test(?![a-z])").containsMatchIn(body))
+                listOf("altezza", "heightCm", "Health Connect", "peso_kg\"").forEach { k -> assertFalse("payload must not contain $k", body.contains(k)) }
+                // 3. Pain questions stay local even with consent.
+                coach.ask(pid, "Ho dolore alla spalla quando spingo", useGenerative = true).let { assertEquals("LOCAL", it.source) }
+                assertEquals("pain handled locally", 1, sent.size)
+                // 4. Provider failure (timeout): the local coach answers, with a visible warning.
+                com.fitpilot.ai.features.coach.GenerativeClient.transport = { _, _, b -> sent += b; throw java.net.SocketTimeoutException() }
+                coach.ask(pid, "Come sto andando?", useGenerative = true).let { assertEquals("LOCAL", it.source); assertNotNull(it.warning) }
+                // 5. Consent revoked: no further requests.
+                settings.update { it.copy(coachConsent = false) }
+                val before = sent.size
+                coach.ask(pid, "Come sto andando?", useGenerative = true)
+                assertEquals("no request after revoke", before, sent.size)
+            } finally {
+                com.fitpilot.ai.features.coach.GenerativeClient.transport = { _, _, _ -> error("network disabled in tests") }
+                settings.update { it.copy(coachProvider = CoachProvider.NONE, coachConsent = false) }
+            }
+        }
+
+        // Barcode search without consent: nothing is sent, the app asks first.
+        assertTrue(nutrition.lookupBarcode("8000000000001") is com.fitpilot.ai.features.nutrition.BarcodeResult.NeedsConsent)
+
         // CSV export → import into a second profile reproduces the session
         val backup = BackupManager(ctx, repo, settings, SecretStore(ctx))
         val csv = backup.exportWorkoutsCsv(pid)
@@ -157,6 +200,11 @@ class DataLayerScenarioTest {
         assertFalse(backup.restore(enc, "sbagliata".toCharArray()).ok)
         val tampered = plain.copyOf().also { it[it.size / 2] = (it[it.size / 2] + 1).toByte() }
         assertFalse(backup.restore(tampered, null).ok)
+        // Incomplete file: refused, and the existing history is left intact.
+        val sessionsBefore = db.workouts().completed(pid).size
+        assertFalse(backup.restore(plain.copyOf(plain.size / 2), null).ok)
+        assertFalse(backup.restore(ByteArray(0), null).ok)
+        assertEquals("failed import keeps history", sessionsBefore, db.workouts().completed(pid).size)
         backup.deleteEverything()
         assertEquals(0, db.profiles().all().size)
         val res = backup.restore(enc, "segreta".toCharArray())

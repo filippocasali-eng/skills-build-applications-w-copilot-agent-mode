@@ -145,10 +145,17 @@ class UpgradeVerify {
     @Test fun dataKeptAfterUpgrade() {
         val pid = runBlocking { c.settings.current().activeProfileId }
         assertTrue("profile kept", pid > 0)
-        val completed = runBlocking { c.db.workouts().completed(pid).size }
+        val completedList = runBlocking { c.db.workouts().completed(pid) }
+        val completed = completedList.size
         assertTrue("completed sessions kept", completed >= 1)
+        val sets = runBlocking { completedList.sumOf { c.db.workouts().sets(it.id).size } }
+        assertTrue("logged sets kept", sets >= 1)
+        val program = runBlocking { c.db.programs().active(pid) }
+        assertNotNull("active program kept", program)
+        val gyms = runBlocking { c.db.profiles().gyms(pid).size }
+        assertTrue("gyms kept", gyms >= 1)
         rule.waitText("Oggi", 20_000)
         screenshot("robust/upgrade_oggi")
-        Log.i(TAG, "ROBUST PASS | aggiornamento: profilo e $completed sedute completate conservati")
+        Log.i(TAG, "ROBUST PASS | aggiornamento: profilo, $completed sedute completate, $sets serie, programma attivo e $gyms palestre conservati")
     }
 }

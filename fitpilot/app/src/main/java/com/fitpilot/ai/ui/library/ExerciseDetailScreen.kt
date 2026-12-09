@@ -98,6 +98,7 @@ fun ExerciseDetailScreen(nav: NavHostController, exerciseId: String) {
                     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { ExercisePictogram(ex.pattern) }
                     Text("Schema generico del movimento \"${ex.pattern.labelIt}\", non una foto dell'esercizio: " +
                         "i passaggi esatti sono in \"Come si esegue\".", style = MaterialTheme.typography.bodySmall)
+                    com.fitpilot.ai.ui.media.RelatedVariantSection(ex, lib)
                 }
             }
             item {

@@ -32,18 +32,17 @@ private enum class GymKind(val label: String, val equipment: Set<Equipment>) {
 }
 
 /**
- * First-launch setup (target < 3 minutes, no account, works offline). If a private preset was bundled in the APK
- * (assets/profile_preset.json, never committed to the repository) its values prefill the form and must be confirmed.
+ * First-launch setup (target < 3 minutes, no account, works offline). It always starts from neutral defaults: the
+ * public build carries no personal preset (checked on the built APK by tools/check_public_apk.py).
  */
 @Composable
 fun OnboardingScreen(onDone: () -> Unit) {
     val c = rememberContainer()
     val scope = rememberCoroutineScope()
-    val preset = remember { c.repo.readPreset() }
-    var d by remember { mutableStateOf(preset ?: ProfileDraft()) }
+    var d by remember { mutableStateOf(ProfileDraft()) }
     var step by remember { mutableIntStateOf(0) }
     var gymKind by remember { mutableStateOf(GymKind.COMMERCIAL) }
-    var experienceConfirmed by remember { mutableStateOf(preset == null) }
+    var experienceConfirmed by remember { mutableStateOf(true) }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     // At most 4 screens: who you are, goals, when and where, limits + summary.
@@ -87,12 +86,12 @@ fun OnboardingScreen(onDone: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(Spacing.m),
         ) {
             when (step) {
-                0 -> { Welcome(preset != null); Basics(d) { d = it } }
+                0 -> { Welcome(); Basics(d) { d = it } }
                 1 -> Goals(d) { d = it }
                 2 -> {
                     Availability(d) { d = it }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    ExperienceAndGym(d, gymKind, experienceConfirmed, preset != null, { d = it }, { gymKind = it }, { experienceConfirmed = it })
+                    ExperienceAndGym(d, gymKind, experienceConfirmed, false, { d = it }, { gymKind = it }, { experienceConfirmed = it })
                 }
                 3 -> Limits(d) { d = it }
             }
@@ -118,7 +117,7 @@ private fun validate(step: Int, d: ProfileDraft, expConfirmed: Boolean): String?
 private fun Title(text: String) = Text(text, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
 
 @Composable
-private fun Welcome(hasPreset: Boolean) {
+private fun Welcome() {
     // Decorative intro image (only here, never in set logging): hidden from TalkBack.
     androidx.compose.foundation.Image(
         androidx.compose.ui.res.painterResource(com.fitpilot.ai.R.drawable.fp_welcome_equipment), contentDescription = null,
@@ -141,7 +140,6 @@ private fun Welcome(hasPreset: Boolean) {
             }
         }
     }
-    if (hasPreset) InfoBanner("Ho precompilato il profilo con i dati preimpostati. Controllali e correggili nei prossimi passaggi.")
     Text("4 passaggi, circa 2 minuti.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 

@@ -407,6 +407,9 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
     if (showSwap && current != null && ex != null) {
         SwapSheet(ex, ctxData, plan.map { it.exerciseId }.toSet(), onDismiss = { showSwap = false }, onLibrary = {
             showSwap = false; pendingSwap = current.exerciseId; nav.go(Routes.library("swap:${current.exerciseId}"))
+        }, onSkip = {
+            // No compatible alternative: skip this exercise; sets already logged stay in the session.
+            showSwap = false; scope.launch { c.workouts.removeExercise(s.id, current.exerciseId) }
         }) { repl, reason ->
             showSwap = false
             scope.launch { c.workouts.swapExercise(s.id, current.exerciseId, repl, reason) }
@@ -707,7 +710,7 @@ private fun RestPanel(end: Long, total: Int, nowState: State<Long>, next: String
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SwapSheet(ex: Exercise, ctx: GymContext?, inSession: Set<String>, onDismiss: () -> Unit, onLibrary: () -> Unit, onPick: (Exercise, String) -> Unit) {
+private fun SwapSheet(ex: Exercise, ctx: GymContext?, inSession: Set<String>, onDismiss: () -> Unit, onLibrary: () -> Unit, onSkip: () -> Unit, onPick: (Exercise, String) -> Unit) {
     val c = rememberContainer()
     val lib by c.repo.library.collectAsState()
     var reason by remember { mutableStateOf(SwapReason.MACHINE_BUSY) }
@@ -727,7 +730,11 @@ private fun SwapSheet(ex: Exercise, ctx: GymContext?, inSession: Set<String>, on
                 Text("In caso di dolore propongo solo alternative che non sollecitano la zona. Non è una valutazione medica.", style = MaterialTheme.typography.bodySmall)
             }
             result.message?.let { m -> item { InfoBanner(m) } }
-            if (result.candidates.isEmpty()) item { Text("Nessuna alternativa adatta trovata con l'attrezzatura disponibile.") }
+            if (result.candidates.isEmpty()) item {
+                Text("Nessuna alternativa compatibile con attrezzatura, esclusioni e zone da proteggere. Puoi saltare questo esercizio: " +
+                    "le serie già fatte restano registrate.")
+                Button(onSkip, Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(top = Spacing.s)) { Text("Salta questo esercizio") }
+            }
             result.candidates.forEach { cand ->
                 item {
                     SectionCard(onClick = { onPick(cand.exercise, reason.labelIt.lowercase()) }) {

@@ -131,12 +131,11 @@ class DisplayFrames(val frames: List<MediaFrame>, val borrowedFrom: com.fitpilot
 fun rememberDisplayFrames(exerciseId: String): DisplayFrames {
     val ctx = LocalContext.current.applicationContext
     val lib by com.fitpilot.ai.ui.rememberContainer().repo.library.collectAsState()
-    return remember(exerciseId, lib) {
-        val own = ExerciseMediaRepo.frames(ctx, exerciseId)
-        if (own.isNotEmpty()) DisplayFrames(own, null)
-        else lib[exerciseId]?.let { ExerciseMediaRepo.similar(ctx, it, lib) }
-            ?.let { sim -> DisplayFrames(ExerciseMediaRepo.frames(ctx, sim.id), sim) } ?: DisplayFrames(emptyList(), null)
-    }
+    // 1.6.0: the execution guide shows only the exercise's own frames. Each reviewed "similar" pair differed in
+    // implement, position or decisive gesture, so a borrowed picture could teach the wrong movement; without own frames
+    // the movement pictogram and the written steps are the guide. The related variant is offered only in the exercise
+    // detail, named, in a secondary section ([RelatedVariantSection]).
+    return remember(exerciseId, lib) { DisplayFrames(ExerciseMediaRepo.frames(ctx, exerciseId), null) }
 }
 
 @Composable
@@ -312,5 +311,30 @@ fun ExerciseFramesPanel(exerciseId: String, exerciseName: String, modifier: Modi
             }
         }
         Text(frames.first().credit, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+
+/**
+ * Secondary, collapsed section of the exercise detail: pictures of a related variant (another exercise, named), for
+ * exercises without their own frames. Never shown in the workout or as the execution guide.
+ */
+@Composable
+fun RelatedVariantSection(exercise: com.fitpilot.engine.model.Exercise, lib: com.fitpilot.engine.library.ExerciseLibrary) {
+    val ctx = LocalContext.current.applicationContext
+    val variant = remember(exercise.id, lib) { ExerciseMediaRepo.similar(ctx, exercise, lib) } ?: return
+    var open by androidx.compose.runtime.saveable.rememberSaveable(exercise.id) { androidx.compose.runtime.mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth()) {
+        androidx.compose.material3.TextButton({ open = !open }, Modifier.heightIn(min = 48.dp)) {
+            Text(if (open) "Nascondi la variante correlata" else "Vedi una variante correlata: ${variant.nameIt}")
+        }
+        if (open) {
+            Text(
+                "Queste immagini mostrano «${variant.nameIt}», non «${exercise.nameIt}»: cambiano attrezzo, posizione o gesto. " +
+                    "Per eseguire «${exercise.nameIt}» segui i passaggi scritti.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            ExerciseFramesPanel(variant.id, variant.nameIt, Modifier.padding(top = 6.dp))
+        }
     }
 }

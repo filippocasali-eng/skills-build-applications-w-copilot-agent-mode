@@ -68,6 +68,10 @@ jobs:
         if: failure()
         run: |
           grep -E "^e: |What went wrong|error:|> Task .* FAILED" assemble.log | head -80 || true
+      - name: Public APK check (no personal preset or profile-shaped assets)
+        run: |
+          set -o pipefail
+          python3 -I tools/release/check_public_apk.py app/build/outputs/apk/release/app-release-unsigned.apk app/build/outputs/apk/debug/app-debug.apk | tee public-apk-check.txt
       - name: Lint
         run: |
           ./gradlew :app:lintDebug || true
@@ -102,6 +106,7 @@ jobs:
           cp app/build/outputs/apk/release/*.apk out/ 2>/dev/null || true
           cp app/build/outputs/apk/debug/*.apk out/ 2>/dev/null || true
           cp app/build/outputs/apk/androidTest/debug/*.apk out/ 2>/dev/null || true
+          cp public-apk-check.txt out/ 2>/dev/null || true
           (zip -qr out/reports.zip engine/build/reports app/build/reports app/build/test-results engine/build/test-results app/schemas *.log 2>/dev/null) || true
           ls -la out
       - uses: actions/upload-artifact@v4
@@ -135,10 +140,10 @@ jobs:
           python3 FitPilot_Upgrade_Kit/scripts/import_exercise_media.py fetch --plan fitpilot/media/exercise_media_plan.approved.json --app-module fitpilot/app --selection approved
           python3 FitPilot_Upgrade_Kit/scripts/import_exercise_media.py publish --plan fitpilot/media/exercise_media_plan.approved.json --app-module fitpilot/app
           du -sh fitpilot/app/src/main/assets/exercise_media
-      - name: Build the previous release (1.1.0, commit b038068) for the upgrade test
+      - name: Build the previous release (1.5.0, commit 3bad6aa) for the upgrade test
         working-directory: .
         run: |
-          git worktree add ../prev b038068
+          git worktree add ../prev 3bad6aa
           (cd ../prev/fitpilot && ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest)
           mkdir -p fitpilot/prev && cp ../prev/fitpilot/app/build/outputs/apk/debug/app-debug.apk fitpilot/prev/app-prev.apk
           cp ../prev/fitpilot/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk fitpilot/prev/app-prev-test.apk

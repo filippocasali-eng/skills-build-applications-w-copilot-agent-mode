@@ -93,6 +93,8 @@ class CoachService(
     private val nutrition: NutritionRepository,
     private val secrets: SecretStore,
     private val settings: SettingsStore,
+    /** Reads the stored API key of a provider; replaceable in tests (the Android Keystore is not available there). */
+    private val apiKey: (CoachProvider) -> String? = { p -> secrets.get(SecretStore.apiKeyName(p.name)) },
 ) {
     private val local get() = LocalCoach(repo.library.value)
 
@@ -178,7 +180,7 @@ class CoachService(
             val canGenerate = useGenerative && s.coachProvider != CoachProvider.NONE && s.coachConsent && localReply.intent != Intent.PAIN
             if (!canGenerate) CoachTurn(localReply.text, localReply.actions, "LOCAL")
             else {
-                val key = secrets.get(SecretStore.apiKeyName(s.coachProvider.name))
+                val key = apiKey(s.coachProvider)
                 if (key.isNullOrBlank()) CoachTurn(localReply.text, localReply.actions, "LOCAL", "Nessuna chiave API salvata: ha risposto il coach locale.")
                 else {
                     val b = repo.loadBundle(pid)
@@ -224,7 +226,15 @@ object GenerativeClient {
         }.getOrElse { Result.Fail("Connessione al servizio non riuscita.") }
     }
 
-    private fun post(url: String, headers: Map<String, String>, body: String): Pair<Int, String> {
+    /**
+     * The only way the coach reaches the network. Tests replace it with a fake provider to count requests; the real
+     * one is [httpPost]. Nothing here is ever logged (the body contains the question and the key is in a header).
+     */
+    @Volatile internal var transport: (url: String, headers: Map<String, String>, body: String) -> Pair<Int, String> = ::httpPost
+
+    private fun post(url: String, headers: Map<String, String>, body: String): Pair<Int, String> = transport(url, headers, body)
+
+    private fun httpPost(url: String, headers: Map<String, String>, body: String): Pair<Int, String> {
         val c = (URL(url).openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"; doOutput = true; connectTimeout = 15_000; readTimeout = 60_000
             setRequestProperty("Content-Type", "application/json")

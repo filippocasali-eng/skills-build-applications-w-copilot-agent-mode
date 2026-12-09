@@ -1,5 +1,5 @@
 {
- "_note": "Reviewed list: exercises without their own approved frames that may show the frames of a clearly equivalent movement, always labelled as 'movimento simile'. Ids only, no media.",
+ "_note": "1.6.0: never used as execution guide. Every pair differs in implement, position or decisive gesture (review in dist/1.6.0/RIMANDI_IMMAGINI.md). Only shown, named, as 'variante correlata' in the exercise detail. Ids only, no media.",
  "similar": {
   "decline_dumbbell_press": "dumbbell_bench_press",
   "incline_machine_chest_press": "incline_barbell_bench_press",
