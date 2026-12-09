@@ -222,12 +222,15 @@ jobs:
             adb logcat -d -s FitPilotE2E:* FitPilot:* AndroidRuntime:E > tour-logcat.txt || true
             adb pull /sdcard/Android/data/com.fitpilot.ai.debug/files/screens screens/tour || true
             adb shell pm clear com.fitpilot.ai.debug || true
+            adb shell pm grant com.fitpilot.ai.debug android.permission.POST_NOTIFICATIONS || true
             adb logcat -c || true
             timeout 600 adb shell am instrument -w -e class com.fitpilot.ai.UsabilityMetricsTest com.fitpilot.ai.debug.test/androidx.test.runner.AndroidJUnitRunner > usability.txt 2>&1 || true
             adb logcat -d -s FitPilotE2E:* AndroidRuntime:E > usability-logcat.txt || true
             adb pull /sdcard/Android/data/com.fitpilot.ai.debug/files/screens screens/usability || true
             # 1.6.0 delivery path: resume, exact load with keyboard, save, double tap, undo, edit, swap, screen lock, summary.
             adb shell pm clear com.fitpilot.ai.debug || true
+            # The system notification prompt shown at the first workout would cover the app: answer it up front.
+            adb shell pm grant com.fitpilot.ai.debug android.permission.POST_NOTIFICATIONS || true
             adb logcat -c || true
             timeout 600 adb shell am instrument -w -e class com.fitpilot.ai.VerticalPathTest com.fitpilot.ai.debug.test/androidx.test.runner.AndroidJUnitRunner > path.txt 2>&1 || true
             adb logcat -d -s FitPilotE2E:* FitPilot:* AndroidRuntime:E > path-logcat.txt || true

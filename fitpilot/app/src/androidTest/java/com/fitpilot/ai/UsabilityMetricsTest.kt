@@ -135,6 +135,15 @@ class UsabilityMetricsTest {
             }
             val n = rule.onAllNodes(m)[0]
             runCatching { n.performScrollTo() }
+            // Today keeps its main action in a bottom bar: a target scrolled under it must be brought above it,
+            // as a person would do, before tapping (otherwise the tap lands on the bar).
+            val rootH = rule.onRoot().fetchSemanticsNode().boundsInRoot.height
+            repeat(3) {
+                if (n.fetchSemanticsNode().boundsInRoot.bottom > rootH * 0.72f) runCatching {
+                    rule.onAllNodes(hasScrollToNodeAction())[0].performTouchInput { swipeUp(startY = height * 0.7f, endY = height * 0.35f) }
+                    rule.waitForIdle()
+                }
+            }
             n.performClick()
             rule.waitForIdle(); Thread.sleep(500); rule.waitForIdle()
         }

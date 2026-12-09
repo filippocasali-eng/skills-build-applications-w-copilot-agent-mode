@@ -7,6 +7,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.rule.GrantPermissionRule
 import com.fitpilot.engine.safety.SafetyAssessment
 import com.fitpilot.engine.swap.SwapEngine
 import com.fitpilot.engine.swap.SwapReason
@@ -23,7 +24,10 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class VerticalPathTest {
-    @get:Rule val rule = createAndroidComposeRule<MainActivity>()
+    // The system notification prompt (first workout) is answered up front, as on a phone where it was already allowed.
+    @get:Rule(order = 0) val notifications: GrantPermissionRule =
+        if (android.os.Build.VERSION.SDK_INT >= 33) GrantPermissionRule.grant(android.Manifest.permission.POST_NOTIFICATIONS) else GrantPermissionRule.grant()
+    @get:Rule(order = 1) val rule = createAndroidComposeRule<MainActivity>()
     private val c get() = InstrumentationRegistry.getInstrumentation().targetContext.container
     private fun shell(cmd: String) = runCatching { InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(cmd).close() }
     private fun result(name: String, ok: Boolean, detail: String) = Log.i(TAG, "PATH $name ${if (ok) "PASS" else "FAIL"} | $detail")
