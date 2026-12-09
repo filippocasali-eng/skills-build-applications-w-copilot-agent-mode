@@ -115,6 +115,8 @@ jobs:
           name: fitpilot-build
           path: fitpilot/out/
           retention-days: 14
+          # A re-run replaces the artifact, so publish never picks a failed attempt's leftovers.
+          overwrite: true
 
   emulator-e2e:
     name: End-to-end + screenshots on emulator
@@ -266,6 +268,8 @@ jobs:
           name: fitpilot-e2e
           path: fitpilot/out/
           retention-days: 14
+          # A re-run replaces the artifact, so publish never picks a failed attempt's leftovers.
+          overwrite: true
 
   publish:
     name: Publish to draft release
