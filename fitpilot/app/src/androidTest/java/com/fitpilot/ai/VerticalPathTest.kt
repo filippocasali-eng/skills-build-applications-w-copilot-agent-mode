@@ -99,7 +99,10 @@ class VerticalPathTest {
             SwapEngine.alternatives(lib[original]!!, SwapReason.MACHINE_BUSY, lib, b.gym.equipment, b.profile.excludedExercises,
                 SafetyAssessment.CLEAR, emptySet(), null, plan.map { it.exerciseId }.toSet()).candidates.map { it.exercise.nameIt }
         }
-        rule.clickText("Sostituisci")
+        // The pager keeps the neighbouring exercises composed: tap the "Sostituisci" that is on screen.
+        val swapNodes = rule.onAllNodes(hasText("Sostituisci") and hasClickAction(), useUnmergedTree = false)
+        val onScreen = (0 until swapNodes.fetchSemanticsNodes().size).first { i -> runCatching { swapNodes[i].assertIsDisplayed() }.isSuccess }
+        swapNodes[onScreen].performClick()
         rule.waitText("Sostituisci ", 10_000)
         screenshot("path/path_05_sostituisci")
         val pick = candidates.firstOrNull { rule.hasTextNow(it, false) }
