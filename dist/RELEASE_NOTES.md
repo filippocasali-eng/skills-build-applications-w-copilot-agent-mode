@@ -1,3 +1,53 @@
+# FitPilot AI 1.6.0 (versionCode 10600)
+
+Si installa sopra la 1.5.0 e le precedenti: stessa chiave, nessuna migrazione del database.
+
+**Privacy e sicurezza**
+- L'APK non contiene più alcun profilo precompilato: la prima installazione parte vuota. Un controllo automatico (`tools/release/check_public_apk.py`) blocca la pubblicazione se trova dati personali nell'APK; gira in CI e nella firma.
+- **Coach remoto**: provato con un finto servizio, senza rete. Fa zero richieste:
+  - senza consenso;
+  - dopo la revoca;
+  - per le domande che riguardano il dolore.
+
+  Con il consenso fa una sola richiesta, che non contiene nome, altezza, dati di Health Connect né peso. Se il servizio va in timeout, la risposta arriva dal coach locale.
+- **Codice a barre**: senza consenso non fa nessuna ricerca online.
+- **Backup**: un file incompleto o vuoto viene rifiutato e lo storico resta intatto.
+
+**Immagini degli esercizi**
+- La guida «Come si esegue» mostra solo le immagini dell'esercizio stesso. Le 55 coppie di «movimento simile» sono state riviste una per una e tolte dalla guida (`1.6.0/RIMANDI_IMMAGINI.md`).
+- Quando le immagini non bastano, il dettaglio dell'esercizio offre «Vedi una variante correlata», con l'avviso esplicito che le immagini mostrano un altro esercizio.
+
+**Oggi**
+- L'azione principale è in una barra in basso, a portata di pollice: «Inizia allenamento», «Mobilità» nel giorno di riposo, «Vedi il risultato» dopo l'allenamento.
+- Se una seduta è aperta, la barra mostra «Riprendi · [esercizio]».
+
+**Durante la serie**
+- Il pulsante si chiama «Salva serie».
+- «Ultima volta» compare sopra la «Proposta» di oggi.
+- Toccando il numero si scrive il valore esatto con la virgola (42,5). Il tasto Fatto chiude la tastiera, e campo e pulsante restano sopra la tastiera.
+- Un doppio tocco salva una sola serie.
+
+**Recupero**
+- Ci sono «−15 s», «+15 s» e «Salta», anche nella notifica.
+- «Annulla» toglie la serie e ferma il recupero.
+
+**Sostituisci**
+- «Cambia esercizio» ora si chiama «Sostituisci».
+- Se non esiste un'alternativa compatibile con attrezzatura e limitazioni, propone «Salta questo esercizio».
+- Le esclusioni valgono anche per la seduta di mobilità.
+
+**Riepilogo**
+- Dice «Allenamento salvato», oppure «Prima seduta registrata» la prima volta.
+- Per ogni esercizio fa un confronto leggibile con l'ultima volta, per esempio «Stesso carico, 2 ripetizioni in più» o «+2,5 kg, stesse ripetizioni», e solo quando le due serie sono confrontabili.
+- Tolte le percentuali di volume.
+- Nuovo collegamento «Apri lo storico».
+
+**Documenti nuovi in `dist/1.6.0/`**
+- Protocollo per 5 utenti.
+- Prova di 5 minuti sul Samsung S25 Ultra.
+- Criteri per beta e lancio.
+- Matrice difetto → intervento → prova → esito → residuo.
+
 # FitPilot AI 1.5.0 (versionCode 10500)
 
 Correzioni nate da un **feedback utenti simulato** (5 profili inventati, non persone reali: vedi `1.5.0/FEEDBACK_SIMULATO.md`).

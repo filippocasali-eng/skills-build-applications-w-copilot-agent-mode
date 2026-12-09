@@ -1,3 +1,29 @@
+# Limiti noti — FitPilot AI 1.6.0
+
+## Cosa non è stato verificato (NV)
+- **Samsung Galaxy S25 Ultra reale**: tutte le prove sono su **emulatore** Android 14 (Pixel 6, 1080×2400). Restano da provare sul telefono:
+  - la Samsung Keyboard con la virgola;
+  - la vibrazione;
+  - lo schermo bloccato con One UI;
+  - la navigazione a tre tasti;
+  - la fluidità a 120 Hz.
+
+  La prova di 5 minuti è in `1.6.0/VERIFICA_S25_ULTRA.md`.
+- **Utenti reali**: nessuna persona ha ancora provato la 1.6.0. Il protocollo per 5 persone è in `1.6.0/PROTOCOLLO_TEST_UTENTI.md`; il feedback della 1.5.0 era **simulato**.
+- **Revisione professionale delle immagini**: le 55 coppie «movimento simile» le ho riviste io (testo e nomi), non un preparatore. Per questo sono tutte fuori dalla guida all'esecuzione.
+- **Prestazioni**: nessuna misura con Macrobenchmark o profiler. È misurato solo l'avvio a freddo su emulatore, nel test smoke.
+- **TalkBack**: non provato con il lettore di schermo reale.
+- **Fotocamera, notifiche di sistema, Health Connect, backup automatico**:
+  - non sono stati riprogettati in questa versione;
+  - la regola sul consenso e l'assenza di rete sono provate da test automatici (finto servizio);
+  - i flussi di sistema (scelta della cartella, permessi Health Connect, fotocamera per il codice a barre) non sono stati aperti nei test.
+- **Prezzo e metriche beta**: sono ipotesi da verificare (`1.6.0/BETA_CRITERI.md`).
+
+## Da sapere
+- Gli APK **1.4.0 e 1.5.0** consegnati in precedenza contenevano il profilo personale precompilato: non condividerli. La 1.6.0 non lo contiene.
+- Nel test sull'emulatore la richiesta di sistema per le notifiche, che compare al primo allenamento, è stata accettata in anticipo. Sul telefono comparirà una volta: puoi rispondere come preferisci.
+- «Vedi una variante correlata» mostra immagini di **un altro esercizio**, con un avviso: non usarle come guida.
+
 # Limiti noti — FitPilot AI 1.5.0
 
 ## Novità 1.5.0

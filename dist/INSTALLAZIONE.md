@@ -1,22 +1,29 @@
-# Installazione di FitPilot AI 1.5.0
+# Installazione di FitPilot AI 1.6.0
 
-**Aggiornamento dalla 1.4.0, 1.3.x, 1.2.x, 1.1.0 o 1.0.0**: apri `FitPilot-AI-v1.5.0.apk` (versionCode 10500) e tocca *Aggiorna*. Non disinstallare la versione precedente:
-la firma è la stessa (impronta certificato SHA-256 `6D:B8:C1:06:…:BB:5F:6A`) e i dati (profilo, allenamenti, misure, nutrizione) restano. Per sicurezza puoi fare prima un backup da
-Profilo › Backup ed esportazione.
+File: `FitPilot-AI-v1.6.0.apk` (versionCode 10600). Lo SHA-256 è in `SHA256SUMS.txt`, alla prima riga.
 
-**Prima installazione**:
+## Aggiornamento dalla 1.5.0 o da versioni precedenti
 
-1. Copia `FitPilot-AI-v1.5.0.apk` sul telefono (o scaricalo direttamente dal telefono).
-2. Apri il file dal gestore file o dai download. Android chiederà di **consentire l'installazione da questa fonte**: abilitala per l'app da cui stai aprendo il file (es. "I miei file" su Samsung o Chrome).
-3. Tocca **Installa**. Se compare Play Protect, scegli *Installa comunque*: l'app non proviene dal Play Store, è firmata con una chiave dedicata.
-4. Apri FitPilot AI: l'onboarding ha 4 schermate. Controlla ogni passaggio, **conferma il livello di esperienza** e verifica la limitazione alla spalla destra (rimuovila se non presente).
-5. Consenti le notifiche per timer di recupero e promemoria (l'app funziona anche se le neghi: il recupero resta visibile in app).
+1. Per sicurezza, fai prima un backup da Profilo › Backup ed esportazione.
+2. Apri `FitPilot-AI-v1.6.0.apk` e tocca *Aggiorna*. **Non disinstallare** la versione precedente.
 
-Requisiti: Android 8.0 (API 26) o successivo. Per l'integrazione Health Connect serve l'app Health Connect (integrata da Android 14).
+La firma è la stessa: impronta del certificato SHA-256 `6D:B8:C1:06:…:BB:5F:6A`. Il database non cambia, quindi restano profilo, allenamenti, serie, programma, palestre, misure e nutrizione. L'aggiornamento dalla 1.5.0 è provato su emulatore: profilo, sedute completate, serie, programma attivo e palestre sono stati conservati.
 
-Verifica integrità: confronta lo SHA-256 del file con `SHA256SUMS.txt`.
+Se Android segnala «conflitto con un pacchetto esistente», **non disinstallare**: fai un backup e segnala il problema.
 
-Aggiornamenti futuri devono essere firmati con **la stessa chiave** (vedi `docs/SIGNING.md`); altrimenti serve disinstallare, perdendo i dati non salvati in backup.
+## Prima installazione
 
-Se Android segnala "conflitto con un pacchetto esistente", **non disinstallare**: fai prima un backup e segnala il problema.
-Dopo l'installazione segui `1.2.0/CHECKLIST_TELEFONO.md`.
+1. Copia l'APK sul telefono e aprilo dal gestore file. Android chiederà di consentire l'installazione da quella fonte (su Samsung: «I miei file»).
+2. Tocca **Installa**. Se compare Play Protect, scegli *Installa comunque*: l'app non viene dal Play Store ed è firmata con una chiave dedicata.
+3. L'onboarding parte **vuoto**: dalla 1.6.0 l'APK non contiene più alcun profilo precompilato. Inserisci i tuoi dati; restano solo sul telefono.
+4. Le notifiche servono per il timer di recupero. Se le neghi, l'app funziona lo stesso e il recupero resta visibile sullo schermo.
+
+Requisiti: Android 8.0 (API 26) o successivo. Health Connect è facoltativo (su Android 14 è integrato).
+
+## Importante sulle versioni precedenti
+
+Gli APK 1.4.0 e 1.5.0 consegnati in precedenza contenevano il profilo personale precompilato. Il controllo `tools/release/check_public_apk.py` lo rileva. **Non condividere quei file**: da far provare ad altre persone c'è solo la 1.6.0, che il controllo dichiara «APK PUBBLICO OK».
+
+Dopo l'installazione segui la prova di 5 minuti in `1.6.0/VERIFICA_S25_ULTRA.md`.
+
+Gli aggiornamenti futuri vanno firmati con **la stessa chiave** (vedi `docs/SIGNING.md`). Con una chiave diversa bisognerebbe disinstallare l'app, e si perderebbero i dati non salvati in un backup.
