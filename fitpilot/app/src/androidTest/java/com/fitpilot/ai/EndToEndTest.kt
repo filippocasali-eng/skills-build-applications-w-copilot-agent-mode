@@ -51,6 +51,7 @@ class EndToEndTest {
         rule.clickText("Salva serie")
         rule.waitText("Recupero", 10_000)
         rule.clickTextNoScroll("Salta")
+        Thread.sleep(600) // two separate sets, not a double tap (taps on "Salva serie" within 500 ms count as one)
         rule.clickText("Salva serie")
         Log.i(TAG, "sets logged")
         rule.clickTextNoScroll("Termina")

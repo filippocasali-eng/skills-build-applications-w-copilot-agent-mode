@@ -163,9 +163,14 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
     LaunchedEffect(record) { if (record != null) { delay(10_000); record = null } }
     // Ignores a second tap while the previous set is being written (a fast double tap must not log or overwrite twice).
     var logging by remember { mutableStateOf(false) }
+    // The write is fast enough to finish between the two taps of a double tap: a tap within 500 ms of the
+    // previous accepted one is treated as the same tap. A next set is never logged that fast in practice.
+    var lastTapAt by remember { mutableStateOf(0L) }
 
     fun log() {
         if (logging) return
+        val now = android.os.SystemClock.uptimeMillis()
+        if (now - lastTapAt < 500) return
         val pe = current ?: return
         val i = input ?: return
         val e = ex ?: return
@@ -173,6 +178,7 @@ fun ActiveWorkoutScreen(nav: NavHostController, activity: MainActivity, entry: a
         val rir = i.rir; val drop = i.drop; val side = i.side
         haptics.confirm()
         i.drop = false
+        lastTapAt = now
         logging = true
         scope.launch {
             val already = sets.count { it.exerciseId == pe.exerciseId && !it.isWarmup && it.side == side }

@@ -137,8 +137,9 @@ class UsabilityMetricsTest {
             runCatching { n.performScrollTo() }
             // Today keeps its main action in a bottom bar: a target scrolled under it must be brought above it,
             // as a person would do, before tapping (otherwise the tap lands on the bar).
+            // Only Today has that bar (first step of every path); other screens are tapped as they are.
             val rootH = rule.onRoot().fetchSemanticsNode().boundsInRoot.height
-            repeat(3) {
+            if (step == steps.first() && !step.startsWith("@") && rule.onAllNodes(hasText("Inizia allenamento")).fetchSemanticsNodes().isNotEmpty()) repeat(3) {
                 if (n.fetchSemanticsNode().boundsInRoot.bottom > rootH * 0.72f) runCatching {
                     rule.onAllNodes(hasScrollToNodeAction())[0].performTouchInput { swipeUp(startY = height * 0.7f, endY = height * 0.35f) }
                     rule.waitForIdle()
