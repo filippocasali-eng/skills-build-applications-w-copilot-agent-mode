@@ -53,6 +53,8 @@ class VerticalPathTest {
         field.performClick()
         field.performTextReplacement("40")
         field.performTextReplacement("42,5")
+        // Screenshot only once the field shows the new value (the capture is the proof for the brief).
+        rule.waitUntil(5_000) { rule.onAllNodes(hasSetTextAction() and hasText("42,5", substring = true)).fetchSemanticsNodes().isNotEmpty() }
         Thread.sleep(800)
         screenshot("path/path_02_serie_tastiera")
         val saveVisible = runCatching { rule.onAllNodes(hasText("Salva serie"))[0].assertIsDisplayed() }.isSuccess
